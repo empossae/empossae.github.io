@@ -469,24 +469,39 @@ function admHtml(){
   return `<div class="lh">Administração<span>${ACS.length} aluno(s) · ${ativos} com acesso ativo</span></div>
   <form class="adm" id="admForm" autocomplete="off">
    <label>E-mail Google do aluno<input name="em" type="email" required placeholder="nome do aluno no Gmail"></label>
-   <label>Validade<select name="va"><option value="30">30 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="0">Sem prazo</option></select></label>
+   <label>Validade<select name="va"><option value="7">7 dias (teste grátis)</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="0">Sem prazo</option></select></label>
+   <label>Cronograma<select name="pl"><option value="">Padrão (o principal)</option>${(CTX.planos||[]).map(p=>`<option value="${esc(p.k)}">${esc(p.nome)}</option>`).join('')}</select></label>
    <label>Nome ou observação<input name="ob" type="text" placeholder="Ex.: Ana, pagou Pix 12/12"></label>
    <button class="reg" type="submit">Liberar acesso</button>
   </form>
   ${admMsg?`<div class="empty" style="padding:8px 16px;color:var(--r)">${esc(admMsg)}</div>`:''}
-  <div class="adml">${ACS.length?ACS.map(a=>{const [c,s]=admStatus(a);return `<div class="admr" data-em="${esc(a.id)}"><div><b>${esc(a.id)}</b>${a.obs?`<span>${esc(a.obs)}</span>`:''}</div><span class="rmsg ${c}">${esc(s)}</span><div class="admb"><button data-adm="r30">+30 dias</button><button data-adm="tog">${a.ativo===false?'Desbloquear':'Bloquear'}</button><button data-adm="del">Remover</button></div></div>`}).join(''):'<div class="empty">Nenhum aluno liberado ainda. Use o formulário acima depois de receber o pagamento.</div>'}</div>
+  <div class="adml">${ACS.length?ACS.map(a=>{const [c,s]=admStatus(a);return `<div class="admr" data-em="${esc(a.id)}"><div><b>${esc(a.id)}</b><span>Cronograma: ${esc(planoNome(a.plano))}</span>${a.obs?`<span>${esc(a.obs)}</span>`:''}</div><span class="rmsg ${c}">${esc(s)}</span><div class="admb"><button data-adm="r30">+30 dias</button><button data-adm="tog">${a.ativo===false?'Desbloquear':'Bloquear'}</button><button data-adm="del">Remover</button></div></div>`}).join(''):'<div class="empty">Nenhum aluno liberado ainda. Use o formulário acima depois de receber o pagamento.</div>'}</div>
   <div class="lh" style="border-top:1px solid var(--line)">Conteúdo do cronograma<span>${ITEMS.filter(i=>!i.x).length} assuntos publicados</span></div>
-  <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Para trocar o conteúdo, escolha um novo arquivo conteudo-cronograma-prf.json. O progresso dos alunos é mantido.</span><label class="bk" style="width:max-content">Atualizar conteúdo<input type="file" id="admFile" accept=".json,application/json" hidden></label></div>`;
+  <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Para trocar o conteúdo, escolha um novo arquivo conteudo-cronograma-prf.json. O progresso dos alunos é mantido.</span><label class="bk" style="width:max-content">Atualizar conteúdo<input type="file" id="admFile" accept=".json,application/json" hidden></label></div>
+  <div class="lh" style="border-top:1px solid var(--line)">Outros cronogramas<span>${(CTX.planos||[]).length} plano(s) além do padrão${CTX.plano?' · você está vendo: '+esc(planoNome(CTX.plano)):''}</span></div>
+  <div class="adml">${(CTX.planos||[]).map(p=>`<div class="admr"><div><b>${esc(p.nome)}</b><span>${p.itens} atividades · código ${esc(p.k)}</span></div><span class="rmsg up">${ACS.filter(a=>a.plano===p.k).length} aluno(s)</span><div class="admb"><button data-pv="${esc(p.k)}" type="button">Ver como aluno</button></div></div>`).join('')}${CTX.plano?`<div class="admr"><div><b>Padrão (o principal)</b></div><span></span><div class="admb"><button data-pv="" type="button">Voltar ao padrão</button></div></div>`:''}</div>
+  <form class="adm" id="admPlano" autocomplete="off"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Para adicionar ou atualizar um cronograma, dê um nome e escolha o arquivo .json. Se o nome já existir, ele é atualizado e o progresso dos alunos é mantido.</span>
+   <label>Nome do cronograma<input name="pn" type="text" required placeholder="Ex.: PRF do zero"></label>
+   <label class="bk" style="width:max-content">Escolher arquivo e publicar<input type="file" id="admPlanoFile" accept=".json,application/json" hidden></label></form>`;
 }
+const planoNome=k=>{if(!k)return 'Padrão';const p=(CTX.planos||[]).find(x=>x.k===k);return p?p.nome:k};
+const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+async function publishPlano(nome,file){try{const j=JSON.parse(await file.text());if(!j||!Array.isArray(j.rows)||!Array.isArray(j.discs)||!j.rows.length)throw 0;const k=slug(nome);if(!k)throw 0;
+  await CTX.fs.collection('conteudo').doc('cronograma').set({planos:{[k]:{nome,json:JSON.stringify(j),itens:j.rows.length,atualizado:firebase.firestore.FieldValue.serverTimestamp()}}},{merge:true});return true}
+  catch(e){toast(e&&e.code?'Não foi possível publicar: '+e.code:'Arquivo inválido ou nome vazio');return false}}
 async function admSave(id,data){try{await CTX.fs.collection('acessos').doc(id).set(data,{merge:true});return true}catch(e){toast('Não foi possível salvar: '+(e.code||'erro'));return false}}
 function admBind(){
 list.addEventListener('submit',async e=>{if(e.target.id!=='admForm')return;e.preventDefault();const f=e.target;const id=f.em.value.trim().toLowerCase();if(!/^[^\s]+[@][^\s]+[.][^\s]+$/.test(id)){toast('E-mail inválido');return}
   const dias=+f.va.value;const ate=dias?endOf(addDays(today(),dias)):null;
-  if(await admSave(id,{ativo:true,ate,obs:f.ob.value.trim(),atualizado:firebase.firestore.FieldValue.serverTimestamp()})){toast('Acesso liberado'+(dias?' até '+fmtD(addDays(today(),dias)):' sem prazo'));f.reset()}});
+  if(await admSave(id,{ativo:true,ate,plano:f.pl.value,obs:f.ob.value.trim(),atualizado:firebase.firestore.FieldValue.serverTimestamp()})){toast('Acesso liberado'+(dias?' até '+fmtD(addDays(today(),dias)):' sem prazo'));f.reset();renderList()}});
+list.addEventListener('click',e=>{const v=e.target.closest('[data-pv]');if(!v)return;const u=new URL(location.href);if(v.dataset.pv)u.searchParams.set('plano',v.dataset.pv);else u.searchParams.delete('plano');location.href=u.toString()});
 list.addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');if(!b)return;const id=b.closest('.admr').dataset.em;const a=ACS.find(x=>x.id===id);if(!a)return;
   if(b.dataset.adm==='r30'){const cur=tsDate(a.ate);const base=cur&&cur>new Date()?cur:new Date();const nd=new Date(base.getFullYear(),base.getMonth(),base.getDate()+30,23,59,59);if(await admSave(id,{ativo:true,ate:firebase.firestore.Timestamp.fromDate(nd)}))toast('Renovado até '+dBR(nd))}
   else if(b.dataset.adm==='tog'){if(await admSave(id,{ativo:a.ativo===false}))toast(a.ativo===false?'Desbloqueado':'Bloqueado')}
   else if(b.dataset.adm==='del'){if(!confirm('Remover '+id+' da lista? A pessoa perde o acesso.'))return;try{await CTX.fs.collection('acessos').doc(id).delete();toast('Removido')}catch(err){toast('Não foi possível remover')}}});
+list.addEventListener('change',async e=>{if(e.target.id!=='admPlanoFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;const nm=document.querySelector('#admPlano [name=pn]').value.trim();if(!nm){toast('Digite o nome do cronograma antes de escolher o arquivo');return}
+  if(await publishPlano(nm,f)){toast('Cronograma "'+nm+'" publicado. Recarregando…');setTimeout(()=>location.reload(),1200)}});
+list.addEventListener('submit',e=>{if(e.target.id==='admPlano')e.preventDefault()});
 list.addEventListener('change',async e=>{if(e.target.id!=='admFile')return;const f=e.target.files[0];if(!f)return;if(await publishContent(CTX.fs,f)){toast('Conteúdo atualizado. Recarregando…');setTimeout(()=>location.reload(),1200)}});
 }
 /* ---------- visão ---------- */
@@ -889,17 +904,19 @@ function go(){
     show('','Verificando seu acesso…');
     const id=(u.email||'').toLowerCase();
     let isAdmin=false;try{isAdmin=(await fs.collection('admins').doc(id).get()).exists}catch(e){}
-    if(!isAdmin){let info=null;try{const s=await fs.collection('acessos').doc(id).get();info=s.exists?s.data():null}catch(e){info=null}
+    let info=null;if(!isAdmin){try{const s=await fs.collection('acessos').doc(id).get();info=s.exists?s.data():null}catch(e){info=null}
       const ate=info&&info.ate&&info.ate.toDate?info.ate.toDate():null;
       const ok=info&&info.ativo!==false&&(!ate||ate>new Date());
       if(!ok){$('gwa').href='https://wa.me/'+window.WHATSAPP+'?text='+encodeURIComponent('Olá! Quero liberar meu teste grátis do Empossaê (PRF).');
         $('gbmsg').textContent=(!info?'A conta '+id+' ainda não tem acesso liberado.':info.ativo===false?'O acesso desta conta ('+id+') está bloqueado.':'O acesso desta conta ('+id+') venceu em '+ate.toLocaleDateString('pt-BR')+'.')+' Ao pedir a liberação, informe este e-mail.';
         show('block','Acesso não liberado');return}}
-    let D=null;
-    try{const c=await fs.collection('conteudo').doc('cronograma').get();if(c.exists)D=JSON.parse(c.data().json)}catch(e){}
+    let D=null,PL={},pk='';
+    try{const c=await fs.collection('conteudo').doc('cronograma').get();if(c.exists){const cd=c.data();PL=cd.planos||{};
+      pk=isAdmin?(new URLSearchParams(location.search).get('plano')||''):((info&&info.plano)||'');if(!PL[pk])pk='';
+      D=JSON.parse(pk?PL[pk].json:cd.json)}}catch(e){}
     if(!D){if(isAdmin){show('import','Falta publicar o conteúdo');$('gfile').onchange=async e=>{const f=e.target.files[0];if(f&&await publishContent(fs,f))location.reload()}}else show('','O conteúdo ainda não foi publicado. Tente mais tarde.');return}
     started=true;$('gate').hidden=true;
-    startApp(D,{auth,fs,user:u,isAdmin});
+    startApp(D,{auth,fs,user:u,isAdmin,planos:Object.keys(PL).sort().map(k=>({k,nome:PL[k].nome||k,itens:PL[k].itens||0})),plano:pk});
   });
 }
 })();
