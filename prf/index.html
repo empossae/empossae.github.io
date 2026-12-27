@@ -89,7 +89,7 @@ button{cursor:pointer}
     <div id="gver" hidden style="font-size:15px;line-height:1.45"><p id="gvmsg" style="color:var(--ink);margin:0 0 14px"></p><button class="gbtn" id="gvok" type="button">Já confirmei</button><button class="glocal" id="gvre" type="button">Reenviar e-mail</button></div>
     <div class="gerr" id="gerr"></div>
     <div id="gin" hidden style="text-align:left;font-size:15px;line-height:1.45;margin-bottom:8px"><p style="color:var(--ink);margin:0 0 10px"><b>Abra no navegador do celular.</b> Você abriu o link dentro de um app (WhatsApp, Instagram, Facebook ou TikTok), e o navegador interno deles bloqueia o login com Google. Ou entre com seu <b>e-mail e senha</b> no formulário acima.</p><p style="margin:0 0 14px"><b>iPhone:</b> toque no ícone de <b>compartilhar</b> ou nos <b>⋯</b> e escolha <b>"Abrir no Safari"</b>.<br><b>Android:</b> toque nos <b>⋮</b> no canto de cima e escolha <b>"Abrir no Chrome"</b>.<br>Ou copie o link abaixo e cole no navegador.</p><button class="gbtn" id="gcopy" type="button">Copiar link</button></div>
-    <div id="gblock" hidden style="font-size:15px;line-height:1.45"><p id="gbmsg" style="color:var(--ink);margin:0 0 6px"></p><p style="margin:0 0 16px">Para liberar ou renovar, fale comigo:</p><a class="gbtn" id="gwa" href="#" style="text-decoration:none">WhatsApp (75) 8191-7697</a></div>
+    <div id="gblock" hidden style="font-size:15px;line-height:1.45"><p id="gbmsg" style="color:var(--ink);margin:0 0 6px"></p><p style="margin:0 0 16px">Para liberar ou renovar, fale comigo:</p><a class="gbtn" id="gwa" href="#" style="text-decoration:none">WhatsApp (71) 99355-8321</a></div>
     <div id="gimp" hidden style="font-size:15px;line-height:1.45;text-align:left"><p style="color:var(--ink);margin:0 0 10px"><b>Conteúdo ainda não publicado.</b> Escolha o arquivo <b>conteudo-cronograma-prf.json</b> para publicar o cronograma no Firebase. Isso só precisa ser feito uma vez.</p><label class="gbtn" style="cursor:pointer">Escolher arquivo<input type="file" id="gfile" accept=".json,application/json" hidden></label></div>
     <button class="glocal" id="gout" hidden>Entrar com outra conta</button>
   </div>
@@ -373,7 +373,7 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "301965112192",
   appId: "1:301965112192:web:c6f747d3d1025d811c8765"
 };
-window.WHATSAPP = '557581917697';
+window.WHATSAPP = '5571993558321';
 </script>
 <div class="toast" id="toast" hidden role="status"></div>
 <script>
@@ -872,7 +872,7 @@ function go(){
     catch(x){err(ERR[x.code]||('Não foi possível continuar ('+(x.code||'erro')+').'))}
     finally{$('gsub').disabled=false}};
   $('gforgot').onclick=async()=>{const em=$('gmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){err('Digite seu e-mail no campo acima e clique de novo em "Esqueci minha senha".');$('gmail').focus();return}
-    try{await auth.sendPasswordResetEmail(em);err('Se existir uma conta com '+em+', enviamos um link para criar uma nova senha. Veja também a caixa de spam.',true)}catch(x){err(ERR[x.code]||'Não foi possível enviar o e-mail.')}};
+    try{await auth.sendPasswordResetEmail(em);err('Se existir uma conta com '+em+', enviamos um link para criar uma nova senha. Se não chegar, olhe no Spam e toque em "Não é spam" para o link funcionar.',true)}catch(x){err(ERR[x.code]||'Não foi possível enviar o e-mail.')}};
   $('gbtn').onclick=async()=>{err('');const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
     try{await auth.signInWithPopup(pr)}catch(e){const c=e&&e.code||'';if(INAPP||/storage|popup-blocked|operation-not-supported/.test(c)){show('login','');$('gbtn').hidden=true;$('gin').hidden=false}else if(/cancelled-popup|popup-closed/.test(c))err('O login foi fechado antes de terminar. Tente de novo.');else err(ERR[c]||('Não foi possível entrar ('+c+').'))}};
   $('gout').onclick=async()=>{await auth.signOut();location.reload()};
@@ -882,7 +882,7 @@ function go(){
     if(started){location.reload();return}
     if(!u){show('login',INAPP?'':'Entre com Google ou com seu e-mail.');return}
     const porSenha=(u.providerData||[]).some(p=>p.providerId==='password')&&!(u.providerData||[]).some(p=>p.providerId==='google.com');
-    if(porSenha&&!u.emailVerified){$('gvmsg').innerHTML='Enviamos um link de confirmação para <b>'+(u.email||'').replace(/[<>&]/g,'')+'</b>. Abra o e-mail (veja também o spam), clique no link e depois toque em <b>Já confirmei</b>.';
+    if(porSenha&&!u.emailVerified){$('gvmsg').innerHTML='Enviamos um link de confirmação para <b>'+(u.email||'').replace(/[<>&]/g,'')+'</b>. Abra o e-mail, clique no link e depois toque em <b>Já confirmei</b>.<br><br><span style="color:#FFC531">Não achou?</span> Olhe na pasta <b>Spam</b>. Se estiver lá, toque em <b>"Não é spam"</b> antes, porque senão o link não fica clicável.';
       $('gvok').onclick=async()=>{await u.reload();if(auth.currentUser.emailVerified)location.reload();else err('Ainda não aparece como confirmado. Abra o link do e-mail e tente de novo.')};
       $('gvre').onclick=async()=>{try{await u.sendEmailVerification();err('E-mail reenviado para '+u.email+'.',true)}catch(x){err(ERR[x.code]||'Não foi possível reenviar agora. Espere um pouco.')}};
       show('verify','');return}
