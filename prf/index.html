@@ -62,18 +62,34 @@ button{cursor:pointer}
 .gbtn svg{width:22px;height:22px}
 .gerr{color:var(--r);font-size:14px;margin-top:14px;min-height:1em}
 .glocal{margin-top:18px;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
+.gor{display:flex;align-items:center;gap:10px;margin:18px 0 12px;color:#9ea4ab;font-size:13px}.gor:before,.gor:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.14)}
+.gtabs{display:flex;gap:6px;margin-bottom:12px}.gtabs button{flex:1;min-height:40px;background:transparent;border:1px solid rgba(255,255,255,.16);color:#c9ccd2;font-weight:600;font-size:14px;cursor:pointer}.gtabs button[aria-pressed="true"]{border-color:var(--y);color:var(--y);background:rgba(255,197,49,.08)}
+.gin{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:0 0 10px;padding:0 14px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:16px;border-radius:0}.gin:focus{outline:2px solid var(--y);outline-offset:-1px}
+.gok{color:#3dd68c!important}
 </style>
 <div class="gate" id="gate">
 <div class="gbg" aria-hidden="true"><i style="background-image:url(login-agentes.jpg)"></i><i style="background-image:url(login-anprf2.jpg)"></i><i style="background-image:url(login-pickup.jpg)"></i><i style="background-image:url(login-esp1.jpg)"></i></div>
   <div class="card">
     <div class="gtag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>Bem-vindo</div>
     <h1 id="gh1">Faça seu login</h1>
-    <p class="gsub">Cronograma <b>PRF</b> · acesso só para convidados</p>
+    <p class="gsub"><b>Empossaê</b> · Cronograma PRF</p>
     <p id="gmsg">Carregando…</p>
     <button class="gbtn" id="gbtn" hidden><svg viewBox="0 0 48 48"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.6h7.1C42.7 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c6 0 11-2 14.6-5.3l-7.1-5.6c-2 1.3-4.5 2.1-7.5 2.1-5.8 0-10.7-3.9-12.4-9.1H4.3v5.7C7.9 41.1 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.6 28.1c-.4-1.3-.7-2.7-.7-4.1s.3-2.8.7-4.1v-5.7H4.3C2.8 17.2 2 20.5 2 24s.8 6.8 2.3 9.8l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.3 0 6.2 1.1 8.5 3.3l6.3-6.3C35 4.2 30 2 24 2 15.4 2 7.9 6.9 4.3 14.2l7.3 5.7c1.7-5.2 6.6-9.1 12.4-9.1z"/></svg>Entrar com Google</button>
+    <div id="gem" hidden>
+      <div class="gor"><span>ou use seu e-mail</span></div>
+      <div class="gtabs" role="tablist"><button type="button" id="gtIn" aria-pressed="true">Entrar</button><button type="button" id="gtUp" aria-pressed="false">Criar conta</button></div>
+      <form id="gform" novalidate>
+        <input class="gin" id="gname" type="text" placeholder="Seu nome" autocomplete="name" hidden>
+        <input class="gin" id="gmail" type="email" placeholder="E-mail" autocomplete="email" required>
+        <input class="gin" id="gpass" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password" required>
+        <button class="gbtn" id="gsub" type="submit">Entrar</button>
+      </form>
+      <button class="glocal" id="gforgot" type="button">Esqueci minha senha</button>
+    </div>
+    <div id="gver" hidden style="font-size:15px;line-height:1.45"><p id="gvmsg" style="color:var(--ink);margin:0 0 14px"></p><button class="gbtn" id="gvok" type="button">Já confirmei</button><button class="glocal" id="gvre" type="button">Reenviar e-mail</button></div>
     <div class="gerr" id="gerr"></div>
-    <div id="gin" hidden style="text-align:left;font-size:15px;line-height:1.45;margin-bottom:8px"><p style="color:var(--ink);margin:0 0 10px"><b>Abra no navegador do celular.</b> Você abriu o link dentro de um app (WhatsApp, Instagram, Facebook ou TikTok), e o navegador interno deles bloqueia o login com Google.</p><p style="margin:0 0 14px"><b>iPhone:</b> toque no ícone de <b>compartilhar</b> ou nos <b>⋯</b> e escolha <b>"Abrir no Safari"</b>.<br><b>Android:</b> toque nos <b>⋮</b> no canto de cima e escolha <b>"Abrir no Chrome"</b>.<br>Ou copie o link abaixo e cole no navegador.</p><button class="gbtn" id="gcopy" type="button">Copiar link</button></div>
-    <div id="gblock" hidden style="font-size:15px;line-height:1.45"><p id="gbmsg" style="color:var(--ink);margin:0 0 6px"></p><p style="margin:0 0 16px">Para liberar ou renovar, fale comigo:</p><a class="gbtn" id="gwa" href="#" style="text-decoration:none">WhatsApp (71) 99355-8321</a></div>
+    <div id="gin" hidden style="text-align:left;font-size:15px;line-height:1.45;margin-bottom:8px"><p style="color:var(--ink);margin:0 0 10px"><b>Abra no navegador do celular.</b> Você abriu o link dentro de um app (WhatsApp, Instagram, Facebook ou TikTok), e o navegador interno deles bloqueia o login com Google. Ou entre com seu <b>e-mail e senha</b> no formulário acima.</p><p style="margin:0 0 14px"><b>iPhone:</b> toque no ícone de <b>compartilhar</b> ou nos <b>⋯</b> e escolha <b>"Abrir no Safari"</b>.<br><b>Android:</b> toque nos <b>⋮</b> no canto de cima e escolha <b>"Abrir no Chrome"</b>.<br>Ou copie o link abaixo e cole no navegador.</p><button class="gbtn" id="gcopy" type="button">Copiar link</button></div>
+    <div id="gblock" hidden style="font-size:15px;line-height:1.45"><p id="gbmsg" style="color:var(--ink);margin:0 0 6px"></p><p style="margin:0 0 16px">Para liberar ou renovar, fale comigo:</p><a class="gbtn" id="gwa" href="#" style="text-decoration:none">WhatsApp (75) 8191-7697</a></div>
     <div id="gimp" hidden style="font-size:15px;line-height:1.45;text-align:left"><p style="color:var(--ink);margin:0 0 10px"><b>Conteúdo ainda não publicado.</b> Escolha o arquivo <b>conteudo-cronograma-prf.json</b> para publicar o cronograma no Firebase. Isso só precisa ser feito uma vez.</p><label class="gbtn" style="cursor:pointer">Escolher arquivo<input type="file" id="gfile" accept=".json,application/json" hidden></label></div>
     <button class="glocal" id="gout" hidden>Entrar com outra conta</button>
   </div>
@@ -824,11 +840,12 @@ async function publishContent(fs,file){
 (function(){
 const $=id=>document.getElementById(id);
 const INAPP=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|TikTok|BytedanceWebview|Line\/|Snapchat|LinkedInApp|Twitter|WhatsApp|Telegram|; wv\)/i.test(navigator.userAgent)||/(iPhone|iPad|iPod).*AppleWebKit(?!.*Safari)/i.test(navigator.userAgent);
-function show(st,msg){for(const id of ['gbtn','gin','gblock','gimp','gout'])$(id).hidden=true;$('gate').hidden=false;$('gmsg').textContent=msg||'';if($('gh1'))$('gh1').textContent=st==='login'?'Faça seu login':st==='block'?'Acesso restrito':st==='import'?'Publicar conteúdo':'Cronograma PRF';
-  if(st==='login'){if(INAPP)$('gin').hidden=false;else $('gbtn').hidden=false}
+function show(st,msg){for(const id of ['gbtn','gin','gblock','gimp','gout','gem','gver'])$(id).hidden=true;$('gate').hidden=false;$('gmsg').textContent=msg||'';if($('gh1'))$('gh1').textContent=st==='login'?'Faça seu login':st==='block'?'Acesso restrito':st==='import'?'Publicar conteúdo':st==='verify'?'Confirme seu e-mail':'Cronograma PRF';
+  if(st==='login'){if(INAPP)$('gin').hidden=false;else $('gbtn').hidden=false;$('gem').hidden=false}
+  if(st==='verify'){$('gver').hidden=false;$('gout').hidden=false}
   if(st==='block'){$('gblock').hidden=false;$('gout').hidden=false}
   if(st==='import'){$('gimp').hidden=false;$('gout').hidden=false}}
-const err=m=>$('gerr').textContent=m;
+const err=(m,ok)=>{$('gerr').textContent=m;$('gerr').classList.toggle('gok',!!ok)};
 $('gcopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('gcopy').textContent='Link copiado ✓'}catch(e){$('gcopy').textContent=location.href}};
 const cfg=window.FIREBASE_CONFIG;
 if(!cfg){show('','Configuração do Firebase ausente.');return}
@@ -836,7 +853,26 @@ const L=['app','auth','firestore'];let n=0;
 for(const m of L){const s=document.createElement('script');s.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-'+m+'-compat.js';s.async=false;s.onload=()=>{if(++n===L.length)go()};s.onerror=()=>show('','Sem conexão com a internet. Verifique e recarregue a página.');document.head.appendChild(s)}
 function go(){
   firebase.initializeApp(cfg);const auth=firebase.auth(),fs=firebase.firestore();
-  const ERR={'auth/unauthorized-domain':'Este endereço ainda não foi liberado no Firebase (Authentication > Configurações > Domínios autorizados).','auth/popup-closed-by-user':'A janela de login foi fechada. Tente de novo.','auth/network-request-failed':'Sem internet. Tente de novo.'};
+  const ERR={'auth/unauthorized-domain':'Este endereço ainda não foi liberado no Firebase (Authentication > Configurações > Domínios autorizados).','auth/popup-closed-by-user':'A janela de login foi fechada. Tente de novo.','auth/network-request-failed':'Sem internet. Tente de novo.',
+    'auth/email-already-in-use':'Já existe uma conta com este e-mail. Use a aba Entrar.','auth/invalid-email':'E-mail inválido.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.',
+    'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'Não encontramos uma conta com este e-mail. Use a aba Criar conta.',
+    'auth/too-many-requests':'Muitas tentativas. Espere alguns minutos e tente de novo.','auth/missing-password':'Digite a senha.',
+    'auth/operation-not-allowed':'O login por e-mail ainda não foi ativado no Firebase (Authentication > Sign-in method > E-mail/senha).'};
+  let modo='in';
+  const setModo=m=>{modo=m;$('gtIn').setAttribute('aria-pressed',m==='in');$('gtUp').setAttribute('aria-pressed',m==='up');$('gname').hidden=m!=='up';$('gsub').textContent=m==='up'?'Criar conta':'Entrar';$('gpass').autocomplete=m==='up'?'new-password':'current-password';err('')};
+  $('gtIn').onclick=()=>setModo('in');$('gtUp').onclick=()=>setModo('up');
+  $('gform').onsubmit=async e=>{e.preventDefault();err('');
+    const em=$('gmail').value.trim(),pw=$('gpass').value,nm=$('gname').value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){err('Digite um e-mail válido.');return}
+    if(pw.length<6){err('A senha precisa ter pelo menos 6 caracteres.');return}
+    if(modo==='up'&&!nm){err('Digite seu nome.');return}
+    $('gsub').disabled=true;
+    try{if(modo==='up'){const r=await auth.createUserWithEmailAndPassword(em,pw);await r.user.updateProfile({displayName:nm});try{await r.user.sendEmailVerification()}catch(_){}location.reload()}
+        else await auth.signInWithEmailAndPassword(em,pw)}
+    catch(x){err(ERR[x.code]||('Não foi possível continuar ('+(x.code||'erro')+').'))}
+    finally{$('gsub').disabled=false}};
+  $('gforgot').onclick=async()=>{const em=$('gmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){err('Digite seu e-mail no campo acima e clique de novo em "Esqueci minha senha".');$('gmail').focus();return}
+    try{await auth.sendPasswordResetEmail(em);err('Se existir uma conta com '+em+', enviamos um link para criar uma nova senha. Veja também a caixa de spam.',true)}catch(x){err(ERR[x.code]||'Não foi possível enviar o e-mail.')}};
   $('gbtn').onclick=async()=>{err('');const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
     try{await auth.signInWithPopup(pr)}catch(e){const c=e&&e.code||'';if(INAPP||/storage|popup-blocked|operation-not-supported/.test(c)){show('login','');$('gbtn').hidden=true;$('gin').hidden=false}else if(/cancelled-popup|popup-closed/.test(c))err('O login foi fechado antes de terminar. Tente de novo.');else err(ERR[c]||('Não foi possível entrar ('+c+').'))}};
   $('gout').onclick=async()=>{await auth.signOut();location.reload()};
@@ -844,7 +880,12 @@ function go(){
   let started=false;
   auth.onAuthStateChanged(async u=>{
     if(started){location.reload();return}
-    if(!u){show('login','Entre com a sua conta Google para acessar o seu cronograma.');return}
+    if(!u){show('login',INAPP?'':'Entre com Google ou com seu e-mail.');return}
+    const porSenha=(u.providerData||[]).some(p=>p.providerId==='password')&&!(u.providerData||[]).some(p=>p.providerId==='google.com');
+    if(porSenha&&!u.emailVerified){$('gvmsg').innerHTML='Enviamos um link de confirmação para <b>'+(u.email||'').replace(/[<>&]/g,'')+'</b>. Abra o e-mail (veja também o spam), clique no link e depois toque em <b>Já confirmei</b>.';
+      $('gvok').onclick=async()=>{await u.reload();if(auth.currentUser.emailVerified)location.reload();else err('Ainda não aparece como confirmado. Abra o link do e-mail e tente de novo.')};
+      $('gvre').onclick=async()=>{try{await u.sendEmailVerification();err('E-mail reenviado para '+u.email+'.',true)}catch(x){err(ERR[x.code]||'Não foi possível reenviar agora. Espere um pouco.')}};
+      show('verify','');return}
     show('','Verificando seu acesso…');
     const id=(u.email||'').toLowerCase();
     let isAdmin=false;try{isAdmin=(await fs.collection('admins').doc(id).get()).exists}catch(e){}
