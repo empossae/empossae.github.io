@@ -147,11 +147,11 @@ button{cursor:pointer}
 
 
 <style>
-.painel{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"meta ciclo" "seq ciclo";grid-template-rows:auto 1fr;gap:12px;margin:6px 0 14px;align-items:start}
-.pmeta{grid-area:meta}.pciclo{grid-area:ciclo}.pstreak{grid-area:seq}
+.painel{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"meta ciclo" "seq ciclo" "cron ciclo";grid-template-rows:auto auto 1fr;gap:12px;margin:6px 0 14px;align-items:start}
+.pmeta{grid-area:meta}.pciclo{grid-area:ciclo}.pstreak{grid-area:seq}.pcrons{grid-area:cron;display:flex;flex-direction:column;gap:10px}.pcrons .ph{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600}.pcrons .ph span{font-size:12px;font-weight:400;color:var(--mute)}.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.cgrid .wk{min-width:0;background:var(--bg,transparent)}.cgrid .wk.ok b::after{content:" ✓";color:var(--g)}
 @media(min-width:701px){.painel .pstreak{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:6px 18px;text-align:left}
  .painel .pstreak .ph{flex-basis:100%}.painel .pstreak .orb{width:52px;height:52px;margin:0}.painel .pstreak .dots{margin:0 0 0 auto}}
-@media(max-width:700px){.painel{grid-template-columns:1fr;grid-template-areas:"meta" "ciclo" "seq"}}
+@media(max-width:700px){.painel{grid-template-columns:1fr;grid-template-areas:"meta" "ciclo" "seq" "cron"}}
 .pciclo{display:flex;flex-direction:column;align-items:center;gap:8px}
 .pciclo .ph{align-self:stretch;font-size:14px;font-weight:600;display:flex;justify-content:space-between}.pciclo .ph small{font-weight:400;color:var(--mute)}
 .ring{position:relative;width:210px;height:210px}.ring svg{width:100%;height:100%;display:block}
@@ -587,7 +587,8 @@ function renderPainel(){
   <div class="tiles"><div class="tile t1"><div class="ic">${IC.star}</div><div><span>Desempenho da meta</span><b>${q?(a/q*100).toFixed(1).replace('.',',')+'%':'–'}</b><small>${a} acertos de ${q}</small></div></div>
   <div class="tile t2"><div class="ic">${IC.chk}</div><div><span>Questões resolvidas</span><b>${q}</b><small>total da meta</small></div></div>
   <div class="tile t3"><div class="ic">${IC.clock}</div><div><span>Horas de estudo</span><b>${hmTxt(sec)}</b><small>total da meta</small></div></div></div></div>
-  ${cicloHtml(its)}<div class="pcard pstreak"><div class="ph">Sequência de estudos</div><div class="orb">${IC.fire}</div><b>${streak} ${streak===1?'dia':'dias'}</b><p>de estudo consecutivos</p><div class="dots">${dots}</div></div>`;
+  ${cicloHtml(its)}<div class="pcard pstreak"><div class="ph">Sequência de estudos</div><div class="orb">${IC.fire}</div><b>${streak} ${streak===1?'dia':'dias'}</b><p>de estudo consecutivos</p><div class="dots">${dots}</div></div>
+  <div class="pcard pcrons"><div class="ph">Cronogramas<span>Toque para abrir</span></div><div class="cgrid">${visW().map(v=>{const ii=ITEMS.filter(i=>i.w===v);const d=ii.filter(i=>st(i.id).st===2).length;return `<button type="button" class="wk${v===curWeek()?' cur':''}${d===ii.length?' ok':''}" data-w="${v}" aria-pressed="${v===week}"><b>${wName(v).replace('Cronograma ','Crono. ')}</b><span>${d}/${ii.length} itens</span><i style="--w:${pct(d,ii.length)}%"></i></button>`}).join('')}</div></div>`;
 }
 function _unused(){
   const b=document.getElementById('adiar');if(b)b.onclick=()=>{M.adi[w]=(M.adi[w]||0)+1;mSave();renderPainel();toast('Meta adiada para '+MES(addDays(ini,7+M.adi[w])))};
@@ -825,6 +826,7 @@ list.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const 
   else if(f==='nt')change(id,{nt:e.target.value});
 });
 document.getElementById('weeks').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;week=+b.dataset.w;view='sem';open=null;render()});
+document.getElementById('painel').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;week=+b.dataset.w;view='sem';open=null;render()});
 document.getElementById('tSem').onclick=()=>{view='sem';open=null;render()};
 document.getElementById('tRev').onclick=()=>{view='rev';open=null;render()};
 document.getElementById('tDis').onclick=()=>{view='dis';open=null;render()};
