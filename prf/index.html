@@ -260,6 +260,18 @@ button{cursor:pointer}
 .matl{flex:none;font-size:12px;font-weight:700;color:var(--y);border:1px solid var(--y);border-radius:999px;text-decoration:none;padding:1px 7px;white-space:nowrap}.matl:hover{background:rgba(245,196,0,.12)}
 .matb{display:inline-flex;align-items:center;gap:6px;justify-self:start;font-weight:700;color:#111;background:var(--y);border-radius:9px;padding:10px 16px;text-decoration:none}
 .lnk{grid-column:1/-1;display:flex;gap:8px;align-items:end;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px}.lnk label{flex:1 1 280px}.lnk button{min-height:40px;border:1px solid var(--line);background:none;border-radius:8px;padding:0 14px;font-weight:600;color:var(--ink)}
+.fcw{padding:16px;display:grid;gap:14px}.fctop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.fcstat{display:flex;gap:10px;flex-wrap:wrap}.fcstat div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:110px}.fcstat b{display:block;font:700 26px "Barlow Condensed",sans-serif}.fcstat span{font-size:12px;color:var(--mute)}
+.fcgo{background:var(--y);color:#111;border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer}.fcgo[disabled]{opacity:.45;cursor:default}
+.fcm{border:1px solid var(--line);border-radius:12px;overflow:hidden}.fcm>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:none;border:0;color:var(--ink);font-weight:700;font-size:15px;text-align:left;cursor:pointer}
+.fcm>button span{font-weight:500;font-size:13px;color:var(--mute)}.fca{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.fca b{flex:1;font-weight:500}.fca small{color:var(--mute);white-space:nowrap}
+.fca button{border:1px solid var(--y);color:var(--y);background:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.fcard{max-width:720px;margin:0 auto;width:100%;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:26px 22px;display:grid;gap:16px;text-align:center}
+.fcard .tg{font-size:12px;color:var(--mute);letter-spacing:.3px}.fcard .fq{font-size:22px;font-weight:700;line-height:1.35}.fcard .fa{font-size:20px;line-height:1.45;border-top:1px dashed var(--line);padding-top:16px}
+.fcbt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.fcbt button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;padding:10px 4px;font-weight:700;cursor:pointer}.fcbt button small{display:block;font-weight:500;color:var(--mute);font-size:11px;margin-top:2px}
+.fcbt .e1{border-color:var(--r);color:var(--r)}.fcbt .e2{border-color:var(--o);color:var(--o)}.fcbt .e3{border-color:var(--g);color:var(--g)}.fcbt .e4{border-color:var(--b);color:var(--b)}
+.fcbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;max-width:720px;margin:0 auto;width:100%}.fcbar i{display:block;height:100%;background:var(--y);width:var(--w)}
+@media(max-width:560px){.fcbt{grid-template-columns:repeat(2,1fr)}.fcard .fq{font-size:19px}.fcard .fa{font-size:17px}}
 .lsub{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:6px}
 .scol{display:none;margin-left:auto;border:1px solid var(--line);background:none;border-radius:8px;width:30px;height:30px;font-size:16px;line-height:1;color:var(--ink)}
 .snav button{position:relative}
@@ -452,6 +464,7 @@ function cloudStart(){
     if(!snap.metadata.fromCache)setSync('Sincronizado na nuvem ✓');
     const changed=[];const ids=new Set(snap.docs.map(d=>d.id));
     for(const d of snap.docs){if(!BYID[d.id]&&AL[d.id]&&BYID[AL[d.id]]&&!ids.has(AL[d.id])&&!writing[AL[d.id]]){const nid=AL[d.id];if(!S[nid]||JSON.stringify(S[nid])!==JSON.stringify(d.data())){S[nid]=Object.assign({},d.data());changed.push(nid);persist(nid)}continue}
+      if(d.id==='_fc'){const v=d.data()||{};if(JSON.stringify(v)!==JSON.stringify(FCS)){FCS=v;fcSaveLocal();if(view==='fc'&&!FCQ)renderList();renderSide()}continue}
       if(d.id==='_meta'){const v=d.data();if(JSON.stringify(v)!==JSON.stringify(M)){M=Object.assign({days:{},ini:{},adi:{}},v);try{localStorage.setItem(LSM,JSON.stringify(M))}catch(e){}renderPainel()}continue}if(!BYID[d.id]||writing[d.id])continue;const v=d.data();if(JSON.stringify(v)!==JSON.stringify(S[d.id])){S[d.id]=Object.assign({},v);changed.push(d.id)}}
     if(first&&!snap.metadata.fromCache){first=false;const have=new Set(snap.docs.map(d=>d.id));for(const id of Object.keys(S))if(BYID[id]&&!have.has(id))persist(id);week=curWeek();render()}
     lsSave();
@@ -491,7 +504,10 @@ function admHtml(){
   <div class="lh" style="border-top:1px solid var(--line)">Links das aulas<span>${Object.keys(LINKS).filter(k=>k[0]==='k').length} com link de aula · ${Object.keys(LINKS).filter(k=>k[0]==='q'&&k[1]===':').length} com link de questões · ${Object.keys(LINKS).filter(k=>/^q[1-4]:/.test(k)).length} cadernos de revisão</span></div>
   <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Para colocar vários links de uma vez: baixe a planilha, cole o link de cada aula na coluna <b>Link da aula</b> e o das questões (TEC Concursos, QConcursos…) na coluna <b>Link das questões</b> (no Excel ou Google Planilhas), salve como <b>CSV</b> e importe. Também dá para colar o link direto em cada atividade, abrindo ela no cronograma.</span>
    <button class="bk" type="button" id="admCsv" style="width:max-content">Baixar planilha dos assuntos</button>
-   <label class="bk" style="width:max-content">Importar planilha (CSV)<input type="file" id="admCsvFile" accept=".csv,text/csv" hidden></label></div>`;
+   <label class="bk" style="width:max-content">Importar planilha (CSV)<input type="file" id="admCsvFile" accept=".csv,text/csv" hidden></label></div>
+  <div class="lh" style="border-top:1px solid var(--line)">Flashcards<span>${FCD.length} assunto(s) · ${FCD.reduce((n,d)=>n+d.cards.length,0)} cards · ${[...new Set(FCD.map(d=>d.m))].join(', ')||'nenhuma matéria'}</span></div>
+  <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Escolha o arquivo de flashcards de uma matéria (.json). Se a matéria já existir, ela é atualizada e o progresso dos alunos é mantido. As outras matérias não mudam.</span>
+   <label class="bk" style="width:max-content">Publicar flashcards (.json)<input type="file" id="admFcFile" accept=".json,application/json" hidden></label></div>`;
 }
 const planoNome=k=>{if(!k)return 'Padrão';const p=(CTX.planos||[]).find(x=>x.k===k);return p?p.nome:k};
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -511,6 +527,11 @@ list.addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');i
 list.addEventListener('change',async e=>{if(e.target.id!=='admPlanoFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;const nm=document.querySelector('#admPlano [name=pn]').value.trim();if(!nm){toast('Digite o nome do cronograma antes de escolher o arquivo');return}
   if(await publishPlano(nm,f)){toast('Cronograma "'+nm+'" publicado. Recarregando…');setTimeout(()=>location.reload(),1200)}});
 list.addEventListener('submit',e=>{if(e.target.id==='admPlano')e.preventDefault()});
+list.addEventListener('change',async e=>{if(e.target.id!=='admFcFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j||!j.m||!Array.isArray(j.decks)||!j.decks.length)throw 0;
+    await CTX.fs.collection('conteudo').doc('flashcards').set({m:{[j.m]:JSON.stringify(j)}},{merge:true});
+    const s=await CTX.fs.collection('conteudo').doc('flashcards').get();fcLoad(s.data().m||{});renderList();toast('Flashcards de '+j.m+' publicados ('+j.decks.reduce((n,d)=>n+d.cards.length,0)+' cards)')}
+  catch(x){toast(x&&x.code?'Não foi possível publicar: '+x.code:'Arquivo de flashcards inválido')}});
 list.addEventListener('click',e=>{if(!e.target.closest('#admCsv'))return;const seen=new Set(),L=['Matéria;Assunto;Link da aula;Link das questões;Questões R1;Questões R2;Questões R3;Questões R4'];
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
   for(const i of ITEMS){if(i.x)continue;const k=lkey(i);if(seen.has(k))continue;seen.add(k);L.push([q(DISC[i.d]),q(String(i.a).replace(/^Questões:\s*/,'')),q(LINKS[k]||''),q(LINKS['q'+k.slice(1)]||''),...[1,2,3,4].map(n=>q(LINKS['q'+n+k.slice(1)]||''))].join(';'))}
@@ -595,7 +616,7 @@ function _unused(){
   const b=document.getElementById('adiar');if(b)b.onclick=()=>{M.adi[w]=(M.adi[w]||0)+1;mSave();renderPainel();toast('Meta adiada para '+MES(addDays(ini,7+M.adi[w])))};
 }
 function renderKpis(){
-  document.getElementById('kpis').hidden=['sem','alr','pdf','bizu','adm'].includes(view);renderPainel();if(view==='sem')renderSide();
+  document.getElementById('kpis').hidden=['sem','alr','pdf','bizu','adm','fc'].includes(view);renderPainel();if(view==='sem')renderSide();
   const its=view==='sem'?ITEMS.filter(i=>i.w===week):ITEMS.filter(i=>!i.x);
   const k=kpis(its);if(view!=='sem')k[0][1]='itens do edital concluídos';
   document.getElementById('kpis').innerHTML=k.map(([v,l])=>`<div class="kpi"><b class="num">${esc(v)}</b><span>${l}</span></div>`).join('');
@@ -631,6 +652,7 @@ function edHtml(i){
   ${noteFor(i)}
   <textarea data-f="nt" placeholder="Anotações: dúvidas, artigos para revisar, onde errou…">${esc(x.nt||'')}</textarea>
   ${lq(i)||lk(i)?`<div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center">${i.t===1&&lq(i)?`<a class="matb" href="${esc(lq(i))}" target="_blank" rel="noopener">✔ Resolver questões ↗</a>`:''}${lk(i)?`<a class="${i.t===1&&lq(i)?'matl':'matb'}" style="${i.t===1&&lq(i)?'padding:9px 14px;font-size:14px;border-radius:9px':''}" href="${esc(lk(i))}" target="_blank" rel="noopener">▶ ${i.t===1?'Rever a aula':'Abrir aula no curso'} ↗</a>`:''}${i.t!==1&&lq(i)?`<a class="matl" style="padding:9px 14px;font-size:14px;border-radius:9px" href="${esc(lq(i))}" target="_blank" rel="noopener">✔ Questões deste assunto ↗</a>`:''}</div>`:''}
+  ${fcDeckOf(i)?`<div style="grid-column:1/-1"><button class="bk" data-fc="act" data-k="${FCD.indexOf(fcDeckOf(i))}" type="button">🃏 Flashcards deste assunto (${fcDeckOf(i).cards.length})</button></div>`:''}
   ${CTX.isAdmin&&!i.x?`<div class="lnk"><span class="lsub" style="flex-basis:100%;margin:0">Links deste assunto (só o administrador vê · valem para a teoria e as questões, em todos os cronogramas)</span><label>Link da aula (curso)<input data-l type="url" placeholder="https://..." value="${esc(lk(i)||'')}"></label><label>Link das questões – 1ª vez (TEC, QConcursos…)<input data-lq type="url" placeholder="https://..." value="${esc(lq(i)||'')}"></label>${[1,2,3,4].map(n=>`<label>Caderno da revisão R${n}<input data-lr="${n}" type="url" placeholder="https://... (vazio = usa o da 1ª vez)" value="${esc(LINKS['q'+n+lkey(i).slice(1)]||'')}"></label>`).join('')}<button data-a="lnk" type="button">Salvar links</button></div>`:''}
   <button class="reg" data-a="reg">Registrar atividade</button></div>`;
 }
@@ -651,13 +673,66 @@ function revBlock(i){
   else head=`Próxima: <b>R${rv+1}</b> em <b class="${nr<=today()?'due':''}">${fmtD(nr)}</b> · cerca de ${RMIN[rv]} min de questões${rv===4?' · <b>caderno de erros</b>':''}`;
   const m=rmsg[i.id];
   return `<div class="rvb"><div>${head}${m?` <span class="rmsg ${m[0]}">${esc(m[1])}</span>`:''}</div>
-  ${x.st===2&&x.dt&&rv<5?`<ol class="rsteps"><li>Revise os <b>cards do Anki</b> desse assunto ou o seu <b>resumo</b>.</li><li>${rv===4?'Monte no TEC (ou no seu site de questões) um <b>caderno só com as questões que você errou</b> nos cadernos da 1ª vez, R1, R2, R3 e R4 deste assunto e resolva todas de novo. Use o filtro de <b>questões que errei</b> com este assunto.':lqr(i,rv+1)?`Resolva o <b>caderno da R${rv+1}</b> e refaça as <b>questões que você errou</b> antes.`:'Refaça as <b>questões que você errou</b> no caderno desse assunto.'}</li><li>Registre abaixo quantas refez e quantas acertou.</li></ol><div class="rf">${rv<4&&lqr(i,rv+1)?`<a class="matb" style="grid-column:1/-1" href="${esc(lqr(i,rv+1))}" target="_blank" rel="noopener">✔ Abrir caderno da R${rv+1} ↗</a>`:''}<label class="rck"><input type="checkbox" data-r="k"> Anki</label><label class="rck"><input type="checkbox" data-r="s"> Resumo</label><label>Questões refeitas<input data-r="q" type="number" min="1" inputmode="numeric"></label><label>Acertos<input data-r="a" type="number" min="0" inputmode="numeric"></label><button class="go" data-a="rev">Registrar R${rv+1}</button></div>`:''}
+  ${x.st===2&&x.dt&&rv<5?`<ol class="rsteps"><li>Revise os <b>flashcards</b> desse assunto${fcDeckOf(i)?` (<a href="#" data-fc="act" data-k="${FCD.indexOf(fcDeckOf(i))}">abrir flashcards</a>)`:''} ou o seu <b>resumo</b>.</li><li>${rv===4?'Monte no TEC (ou no seu site de questões) um <b>caderno só com as questões que você errou</b> nos cadernos da 1ª vez, R1, R2, R3 e R4 deste assunto e resolva todas de novo. Use o filtro de <b>questões que errei</b> com este assunto.':lqr(i,rv+1)?`Resolva o <b>caderno da R${rv+1}</b> e refaça as <b>questões que você errou</b> antes.`:'Refaça as <b>questões que você errou</b> no caderno desse assunto.'}</li><li>Registre abaixo quantas refez e quantas acertou.</li></ol><div class="rf">${rv<4&&lqr(i,rv+1)?`<a class="matb" style="grid-column:1/-1" href="${esc(lqr(i,rv+1))}" target="_blank" rel="noopener">✔ Abrir caderno da R${rv+1} ↗</a>`:''}<label class="rck"><input type="checkbox" data-r="k"> Anki</label><label class="rck"><input type="checkbox" data-r="s"> Resumo</label><label>Questões refeitas<input data-r="q" type="number" min="1" inputmode="numeric"></label><label>Acertos<input data-r="a" type="number" min="0" inputmode="numeric"></label><button class="go" data-a="rev">Registrar R${rv+1}</button></div>`:''}
   ${h.length?'<ol>'+h.map(r=>`<li>R${r.e+1} em ${fmtD(r.d)}: ${r.a}/${r.q} (${pct(r.a,r.q)}%)${r.k?' · Anki':''}${r.s?' · resumo':''}</li>`).join('')+'</ol>':''}
   <div style="font-size:13px;color:var(--mute)">80% ou mais: avança. Entre 70% e 79%: repete a etapa. Abaixo de 70%: volta uma etapa e reaparece antes.</div></div>`;
 }
 
 /* ---------- lateral, alertas, PDFs e Bizu ---------- */
 const BASED=DISC.slice(0,SIMD);let PDFS=[],BIZU={},LINKS={};
+/* ---------- flashcards ---------- */
+let FCD=[],FCS={},FCQ=null,FCshow=false,FCopen={},FCdone=0,FCtot=0;
+try{FCS=JSON.parse(localStorage.getItem(LS+'-fc')||'{}')}catch(e){FCS={}}
+function fcSaveLocal(){try{localStorage.setItem(LS+'-fc',JSON.stringify(FCS))}catch(e){}}
+const fcNorm=t=>String(t||'').replace(/^Questões:\s*/,'').trim().toLowerCase();
+function fcLoad(m){const out=[];for(const k of Object.keys(m)){try{const j=JSON.parse(m[k]);for(const [ix,dk] of (j.decks||[]).entries())out.push({m:j.m||k,ord:j.ord||99,ix,a:dk.a,src:(dk.src||[dk.a]).map(fcNorm),cards:(dk.cards||[]).map(([q,r])=>({id:'c'+hash((j.m||k)+'|'+dk.a+'|'+q),q,r}))})}catch(e){}}
+  out.sort((x,y)=>x.ord-y.ord||x.ix-y.ix);FCD=out;renderSide()}
+const fcState=c=>FCS[c.id]||null;
+const fcIsDue=c=>{const s=fcState(c);return s&&s.d<=today()};
+function fcDue(){const o=[];for(const d of FCD)for(const c of d.cards)if(fcIsDue(c))o.push(c);return o}
+const fcDeckOf=i=>{if(!i||i.x)return null;const k=fcNorm(i.a);const md=DISC[i.d];return FCD.find(d=>d.m===md&&d.src.includes(k))||null};
+function fcNext(st,g){const s=st?Object.assign({},st):{r:0,i:0,e:2.5,l:0};let i;
+  if(g===1){s.r=0;s.l=(s.l||0)+1;s.e=Math.max(1.3,s.e-.2);i=0}
+  else if(g===2){i=s.r===0?1:Math.max(1,Math.round(s.i*1.2));s.e=Math.max(1.3,s.e-.15);s.r++}
+  else if(g===3){i=s.r===0?1:s.r===1?3:Math.max(s.i+1,Math.round(s.i*s.e));s.r++}
+  else{i=s.r===0?4:Math.max(s.i+2,Math.round(s.i*s.e*1.3));s.e+=.15;s.r++}
+  s.i=i;s.d=addDays(today(),i);return s}
+const fcLbl=n=>n===0?'hoje':n===1?'1 dia':n<30?n+' dias':n<365?Math.round(n/30)+' m':(n/365).toFixed(1)+' a';
+function fcStart(cards,force){const due=cards.filter(fcIsDue),novos=cards.filter(c=>!fcState(c)).slice(0,30);FCQ=[...due,...novos];if(!FCQ.length&&force)FCQ=[...cards];FCtot=FCQ.length;FCdone=0;FCshow=false;if(!FCQ.length){FCQ=null;toast('Nada para estudar agora neste baralho ✓')}view='fc';open=null;render();scrollTo({top:0})}
+function fcHtml(){
+  if(FCQ&&FCQ.length){const c=FCQ[0],dk=FCD.find(d=>d.cards.includes(c));const st=fcState(c);
+    const ivs=[1,2,3,4].map(g=>fcNext(st,g).i);
+    return `<div class="fcw"><div class="fctop"><b>${esc(dk.m)} · ${esc(dk.a)}</b><button class="bk" data-fc="exit" type="button">Sair do estudo</button></div>
+    <div class="fcbar"><i style="--w:${pct(FCdone,FCtot)}%"></i></div><div style="text-align:center;font-size:13px;color:var(--mute)">${FCdone} de ${FCtot}${st?'':' · card novo'}</div>
+    <div class="fcard"><div class="tg">${esc(dk.m)} · ${esc(dk.a)}</div><div class="fq">${esc(c.q)}</div>
+    ${FCshow?`<div class="fa">${esc(c.r)}</div><div class="fcbt"><button class="e1" data-fc="g" data-g="1">Errei<small>${fcLbl(ivs[0])}</small></button><button class="e2" data-fc="g" data-g="2">Difícil<small>${fcLbl(ivs[1])}</small></button><button class="e3" data-fc="g" data-g="3">Bom<small>${fcLbl(ivs[2])}</small></button><button class="e4" data-fc="g" data-g="4">Fácil<small>${fcLbl(ivs[3])}</small></button></div>`
+    :`<button class="fcgo" data-fc="show" type="button">Mostrar resposta</button>`}</div></div>`}
+  if(FCQ&&!FCQ.length){FCQ=null;return `<div class="fcw"><div class="fcard"><div class="fq">Sessão concluída ✓</div><div>${FCtot} card(s) estudados. Os próximos voltam no dia certo.</div><button class="fcgo" data-fc="exit" type="button">Voltar aos baralhos</button></div></div>`}
+  if(!FCD.length)return '<div class="empty">Ainda não há flashcards publicados.</div>';
+  const all=FCD.flatMap(d=>d.cards),due=fcDue().length,novos=all.filter(c=>!fcState(c)).length;
+  const mats=[...new Set(FCD.map(d=>d.m))];
+  return `<div class="lh">Flashcards<span>Pergunta direta, resposta direta. Marque como foi: Errei, Difícil, Bom ou Fácil, e o card volta no dia certo.</span></div>
+  <div class="fcw"><div class="fctop"><div class="fcstat"><div><b>${due}</b><span>para revisar hoje</span></div><div><b>${novos}</b><span>cards novos</span></div><div><b>${all.length}</b><span>cards no total</span></div></div>
+  <button class="fcgo" data-fc="due" type="button" ${due?'':'disabled'}>Revisar os ${due} de hoje</button></div>
+  ${mats.map(m=>{const ds=FCD.filter(d=>d.m===m),cs=ds.flatMap(d=>d.cards),du=cs.filter(fcIsDue).length,nv=cs.filter(c=>!fcState(c)).length;
+    return `<div class="fcm"><button data-fc="tog" data-m="${esc(m)}" type="button">${esc(m)}<span>${du} para hoje · ${nv} novos · ${cs.length} cards ${FCopen[m]?'▾':'▸'}</span></button>
+    ${FCopen[m]?ds.map(d=>{const dd=d.cards.filter(fcIsDue).length,nn=d.cards.filter(c=>!fcState(c)).length;return `<div class="fca"><b>${esc(d.a)}</b><small>${dd} hoje · ${nn} novos</small><button data-fc="deck" data-k="${FCD.indexOf(d)}" type="button" ${dd||nn?'':'disabled style="opacity:.4"'}>Estudar</button></div>`}).join(''):''}</div>`}).join('')}</div>`;
+}
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('[data-fc]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.fc;
+  if(a==='tog'){FCopen[b.dataset.m]=!FCopen[b.dataset.m];renderList();return}
+  if(a==='deck'){fcStart(FCD[+b.dataset.k].cards);return}
+  if(a==='act'){const d=FCD[+b.dataset.k];if(d)fcStart(d.cards,true);return}
+  if(a==='due'){fcStart(fcDue());return}
+  if(a==='exit'){FCQ=null;FCshow=false;renderList();renderSide();return}
+  if(a==='show'){FCshow=true;renderList();return}
+  if(a==='g'&&FCQ&&FCQ.length){const g=+b.dataset.g,c=FCQ.shift(),ns=fcNext(fcState(c),g);FCS[c.id]=ns;fcSaveLocal();
+    if(g===1)FCQ.push(c);else FCdone++;FCshow=false;
+    if(col)col.doc('_fc').set({[c.id]:ns},{merge:true}).catch(()=>setSync('Não foi possível salvar na nuvem; ficou salvo neste aparelho.'));
+    renderList();renderSide()}
+});
+document.addEventListener('keydown',e=>{if(view!=='fc'||!FCQ||!FCQ.length||e.target.matches('input,textarea,select'))return;
+  if(!FCshow&&(e.key===' '||e.key==='Enter')){e.preventDefault();FCshow=true;renderList();return}
+  if(FCshow&&'1234'.includes(e.key)){const b=document.querySelector(`[data-fc="g"][data-g="${e.key}"]`);if(b)b.click()}});
 const lkey=i=>'k:'+i.d+'|'+String(i.a).replace(/^Aula \d+\s*[–-]\s*/,'').replace(/^Questões:\s*/,'').trim().toLowerCase();
 function lk(i){if(!i||i.x)return '';return LINKS[lkey(i)]||''}
 function lq(i){if(!i||i.x)return '';return LINKS['q'+lkey(i).slice(1)]||''}
@@ -668,6 +743,7 @@ rev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
 alr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
 dis:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
 pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 14h6M9 18h4"/></svg>',
+fc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/><path d="M7 12h6M7 15.5h4"/></svg>',
 bizu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
 adm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.9V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
 shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>'};
@@ -696,6 +772,7 @@ function renderSide(){
    <hr>
    <button data-nav="pdf" ${cur('pdf')}>${SI.pdf}PDFs${PDFS.length?`<em style="background:#22262b;color:var(--mute)">${PDFS.length}</em>`:''}</button>
    <button data-nav="bizu" ${cur('bizu')}>${SI.bizu}Bizu</button>
+   ${FCD.length?`<button data-nav="fc" ${cur('fc')}>${SI.fc}Flashcards${fcDue().length?`<em>${fcDue().length}</em>`:''}</button>`:''}
    ${CTX.isAdmin?`<hr><button data-nav="adm" ${cur('adm')}>${SI.adm}Administração</button>`:''}
   </nav>`;
   el.querySelectorAll('.snav button').forEach(b=>{if(!b.title)b.title=b.textContent.replace(/\d+$/,'').trim()});
@@ -731,6 +808,7 @@ async function pdfSave(l){try{await CTX.fs.collection('conteudo').doc('pdfs').se
 (async()=>{try{const s=await CTX.fs.collection('conteudo').doc('pdfs').get();if(s.exists)PDFS=(s.data().lista||[]).filter(p=>p&&/^https:\/\//.test(p.u||''))}catch(e){}
   try{const s=await CTX.fs.collection('conteudo').doc('bizu').get();if(s.exists)BIZU=s.data().t||{}}catch(e){}
   try{const s=await CTX.fs.collection('conteudo').doc('links').get();if(s.exists)LINKS=s.data().t||{}}catch(e){}
+  try{const s=await CTX.fs.collection('conteudo').doc('flashcards').get();if(s.exists)fcLoad(s.data().m||{})}catch(e){}
   renderList();
   if(view==='pdf'||view==='bizu')renderList();renderSide()})();
 document.getElementById('list').addEventListener('click',e=>{
@@ -759,6 +837,7 @@ function renderList(){
   }else if(view==='alr'){L.innerHTML=alrHtml();
   }else if(view==='pdf'){L.innerHTML=pdfHtml();
   }else if(view==='bizu'){L.innerHTML=bizuHtml();
+  }else if(view==='fc'){L.innerHTML=fcHtml();
   }else{
     const TOV=[[/^Proporcionalidade – (Divisão|Números) diretamente/,'Grandezas diretamente proporcionais'],[/^Proporcionalidade – (Divisão|Números) inversamente/,'Grandezas inversamente proporcionais'],
       [/^Proporcionalidade – Razão/,'Razão e proporção'],[/^Proporcionalidade – Regra de três/,'Regra de três'],
