@@ -885,7 +885,7 @@ setSync('Salvo neste aparelho');
 /* ---------- entrada: login, lista de acesso e conteúdo ---------- */
 async function publishContent(fs,file){
   try{const j=JSON.parse(await file.text());if(!j||!Array.isArray(j.rows)||!Array.isArray(j.discs)||!j.rows.length)throw 0;
-    await fs.collection('conteudo').doc('cronograma').set({json:JSON.stringify(j),itens:j.rows.length,atualizado:firebase.firestore.FieldValue.serverTimestamp()});return true}
+    await fs.collection('conteudo').doc('cronograma').set({json:JSON.stringify(j),itens:j.rows.length,atualizado:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});return true}
   catch(e){alert(e&&e.code?'Não foi possível publicar: '+e.code:'Arquivo inválido: escolha o conteudo-cronograma-prf.json');return false}
 }
 (function(){
@@ -948,7 +948,9 @@ function go(){
         show('block','Acesso não liberado');return}}
     let D=null,PL={},pk='';
     try{const c=await fs.collection('conteudo').doc('cronograma').get();if(c.exists){const cd=c.data();PL=cd.planos||{};
-      pk=isAdmin?(new URLSearchParams(location.search).get('plano')||''):((info&&info.plano)||'');if(!PL[pk])pk='';
+      pk=isAdmin?(new URLSearchParams(location.search).get('plano')||''):((info&&info.plano)||'');
+      if(!isAdmin&&pk&&!PL[pk]){show('block','Seu cronograma está sendo atualizado. Tente de novo em alguns minutos ou fale com o administrador.');return}
+      if(!PL[pk])pk='';
       D=JSON.parse(pk?PL[pk].json:cd.json)}}catch(e){}
     if(!D){if(isAdmin){show('import','Falta publicar o conteúdo');$('gfile').onchange=async e=>{const f=e.target.files[0];if(f&&await publishContent(fs,f))location.reload()}}else show('','O conteúdo ainda não foi publicado. Tente mais tarde.');return}
     started=true;$('gate').hidden=true;
