@@ -419,7 +419,11 @@ window.WHATSAPP = '5571993558321';
 <div class="toast" id="toast" hidden role="status"></div>
 <script>
 function startApp(D,CTX){
-const CONC=D.concurso||'PRF',BANCA=D.banca||'Cebraspe';document.title='Empossaê · '+CONC;
+const CONC=D.concurso||'PRF',BANCA=D.banca||'Cebraspe';
+if(D.cor&&D.cor.a){const c=D.cor,hx=h=>h.replace('#',''),rgb=h=>[0,2,4].map(i=>parseInt(hx(h).substr(i,2),16)).join(',');
+  for(const el of document.querySelectorAll('style'))el.textContent=el.textContent.replace(/#f5c400/gi,c.a).replace(/#ffc531/gi,c.a).replace(/245,\s*196,\s*0/g,rgb(c.a)).replace(/#b88a00/gi,c.d||c.a);
+  for(const el of document.querySelectorAll('[style]'))el.setAttribute('style',el.getAttribute('style').replace(/#f5c400/gi,c.a));
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c.a}document.title='Empossaê · '+CONC;
 {const h=document.querySelector('.hero');if(h){const sm=h.querySelector('small');if(sm)sm.textContent='Concurso '+CONC;if(CONC!=='PRF'){const bg=h.querySelector('.hbg');if(bg)bg.remove();h.classList.add('nobg');const t=h.querySelector('h2');if(t)t.textContent='Meta por meta, até a farda.'}}}
 const DISC=D.discs.map(x=>x[0]);const TIPOS=['Teoria','Questões','Redação'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1147,7 +1151,7 @@ body{background:linear-gradient(180deg,#0f1113 0%,#15181b 45%,#1a1d21 100%) fixe
 .gbg i:nth-child(1){animation-delay:0s}.hbg i{animation:fadeHero 16s infinite}.hbg i:nth-child(2){animation-delay:8s}
 @keyframes fadeHero{0%{opacity:0}6%{opacity:1}50%{opacity:1}56%{opacity:0}100%{opacity:0}}
 .hbg i{opacity:1!important;animation:none!important}
-.hero.nobg{background:linear-gradient(135deg,#1d2126 0%,#2a2410 100%)}.htxt,.hbg::after{animation:none;opacity:1}
+.hero.nobg{background:linear-gradient(135deg,#1d2126 0%,#252c1a 100%)}.htxt,.hbg::after{animation:none;opacity:1}
 @media (prefers-reduced-motion:reduce){.htxt,.hbg::after{opacity:1}}
 .gbg i:nth-child(2){animation-delay:7s}
 .gbg i:nth-child(3){animation-delay:14s}
