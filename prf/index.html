@@ -256,7 +256,8 @@ button{cursor:pointer}
 .as .num{text-align:right}
 @media(max-width:700px){.dacc>button{grid-template-columns:14px minmax(0,1fr) auto}.dbar{display:none}
  .as{grid-template-columns:10px minmax(0,1fr) 46px 52px;gap:8px}.as>span:nth-child(4),.as>span:nth-child(6){display:none}}
-.matl{font-size:12px;font-weight:700;color:var(--y);border:1px solid var(--y);border-radius:999px;text-decoration:none;padding:1px 7px;white-space:nowrap}.matl:hover{background:rgba(245,196,0,.12)}
+.ttw{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;min-width:0}.ttw .tit{min-width:0}
+.matl{flex:none;font-size:12px;font-weight:700;color:var(--y);border:1px solid var(--y);border-radius:999px;text-decoration:none;padding:1px 7px;white-space:nowrap}.matl:hover{background:rgba(245,196,0,.12)}
 .matb{display:inline-flex;align-items:center;gap:6px;justify-self:start;font-weight:700;color:#111;background:var(--y);border-radius:9px;padding:10px 16px;text-decoration:none}
 .lnk{grid-column:1/-1;display:flex;gap:8px;align-items:end;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px}.lnk label{flex:1 1 280px}.lnk button{min-height:40px;border:1px solid var(--line);background:none;border-radius:8px;padding:0 14px;font-weight:600;color:var(--ink)}
 .lsub{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:6px}
@@ -348,11 +349,11 @@ button{cursor:pointer}
 .due{color:var(--r);font-weight:600}
 @media(max-width:860px){
  .row{grid-template-columns:34px minmax(0,1fr) auto auto;grid-template-areas:"n disc pl chk" "n tit tit tit" "n meta meta meta";row-gap:2px;padding:10px 12px}
- .row>.n{grid-area:n;align-self:start}.row>.disc{grid-area:disc}.row>.tit{grid-area:tit}.row>.pl{grid-area:pl}.row>.chk{grid-area:chk}
+ .row>.n{grid-area:n;align-self:start}.row>.disc{grid-area:disc}.row>.tit,.row>.ttw{grid-area:tit}.row>.pl{grid-area:pl}.row>.chk{grid-area:chk}
  .row>.meta{grid-area:meta;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
  .row>.ed{grid-column:1/-1}
 }
-@media(min-width:861px){.row{grid-template-columns:38px 44px minmax(120px,190px) 96px minmax(0,1fr) 84px 82px 56px 44px;grid-template-areas:'n chk disc tipo tit rel tm pf pl'}.row>.meta{display:contents}.row>.n{grid-area:n}.row>.chk{grid-area:chk}.row>.disc{grid-area:disc}.meta>.pill{grid-area:tipo}.row>.tit{grid-area:tit}.meta>.stars{grid-area:rel}.meta>.tm{grid-area:tm}.meta>.pf{grid-area:pf}.row>.pl{grid-area:pl}.row>.ed{grid-column:1/-1}}
+@media(min-width:861px){.row{grid-template-columns:38px 44px minmax(120px,190px) 96px minmax(0,1fr) 84px 82px 56px 44px;grid-template-areas:'n chk disc tipo tit rel tm pf pl'}.row>.meta{display:contents}.row>.n{grid-area:n}.row>.chk{grid-area:chk}.row>.disc{grid-area:disc}.meta>.pill{grid-area:tipo}.row>.tit,.row>.ttw{grid-area:tit}.meta>.stars{grid-area:rel}.meta>.tm{grid-area:tm}.meta>.pf{grid-area:pf}.row>.pl{grid-area:pl}.row>.ed{grid-column:1/-1}}
 .dis{display:grid;gap:10px;padding:14px 16px}
 .dr{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 64px 70px 80px;gap:12px;align-items:center;font-size:15px}
 .dr i{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
@@ -610,8 +611,8 @@ function rowHtml(i,showWeek){
   <div class="meta"><span class="pill T${i.t}">${TIPOS[i.t]}</span>
   <span class="stars" aria-label="Relevância ${i.s} de 5">${starHtml(i.s)}</span>
   <span class="tm">${hm(x.sec)}</span>
-  <span class="pf ${p===null?'':p<70?'lo':p>=80?'hi':''}">${p===null?'–':p+'%'}</span>${i.t===1&&lq(i)?`<a class="matl" href="${esc(lq(i))}" target="_blank" rel="noopener" title="Abrir as questões deste assunto">Questões ↗</a>`:lk(i)?`<a class="matl" href="${esc(lk(i))}" target="_blank" rel="noopener" title="Abrir a aula desta atividade">Aula ↗</a>`:''}</div>
-  <button class="tit" data-a="open" aria-expanded="${open===i.id}">${esc(i.a)}${i.pf?' <span class="stg">'+weakList().length+' assunto(s)</span>':''}${nr?'<span class="stg">R'+((x.rv||0)+1)+'</span>':''}${nr&&nr<=today()?' <span class="due">· revisar '+(nr<today()?'(atrasada)':'hoje')+'</span>':''}</button>
+  <span class="pf ${p===null?'':p<70?'lo':p>=80?'hi':''}">${p===null?'–':p+'%'}</span></div>
+  <div class="ttw"><button class="tit" data-a="open" aria-expanded="${open===i.id}">${esc(i.a)}${i.pf?' <span class="stg">'+weakList().length+' assunto(s)</span>':''}${nr?'<span class="stg">R'+((x.rv||0)+1)+'</span>':''}${nr&&nr<=today()?' <span class="due">· revisar '+(nr<today()?'(atrasada)':'hoje')+'</span>':''}</button>${i.t===1&&lq(i)?`<a class="matl" href="${esc(lq(i))}" target="_blank" rel="noopener" title="Abrir as questões deste assunto">Questões ↗</a>`:lk(i)?`<a class="matl" href="${esc(lk(i))}" target="_blank" rel="noopener" title="Abrir a aula desta atividade">Aula ↗</a>`:''}</div>
   <button class="pl" data-a="play" aria-label="${on&&T.run?'Pausar':'Contar tempo neste assunto'}">${on&&T.run?IPA:IPL}</button>
   ${open===i.id?edHtml(i):''}</div>`;
 }
