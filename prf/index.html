@@ -260,6 +260,17 @@ button{cursor:pointer}
 .matl{flex:none;font-size:12px;font-weight:700;color:var(--y);border:1px solid var(--y);border-radius:999px;text-decoration:none;padding:1px 7px;white-space:nowrap}.matl:hover{background:rgba(245,196,0,.12)}
 .matb{display:inline-flex;align-items:center;gap:6px;justify-self:start;font-weight:700;color:#111;background:var(--y);border-radius:9px;padding:10px 16px;text-decoration:none}
 .lnk{grid-column:1/-1;display:flex;gap:8px;align-items:end;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px}.lnk label{flex:1 1 280px}.lnk button{min-height:40px;border:1px solid var(--line);background:none;border-radius:8px;padding:0 14px;font-weight:600;color:var(--ink)}
+.mdl{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);display:flex;justify-content:flex-end}
+.mbox.row{display:flex;flex-direction:column;align-items:stretch;gap:0;width:min(1000px,100%);height:100%;margin:0;padding:0;border:0;background:var(--panel);box-shadow:-20px 0 60px rgba(0,0,0,.45);overflow:hidden;border-radius:0}
+.mhd{padding:18px 22px 0;border-bottom:1px solid var(--line)}.mtop{display:flex;gap:12px;align-items:flex-start}.mtop>div{flex:1;min-width:0}
+.mtop h2{margin:0;font-size:22px}.mtop p{margin:4px 0 0;color:var(--mute);font-size:15px}.mbt{display:flex;gap:6px}.mbt button{width:38px;height:38px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:9px;font-size:16px;cursor:pointer}
+.mtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:14px}.mtabs button{flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:10px 12px;font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer}.mtabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--y)}
+.mbd{flex:1;overflow:auto;padding:20px 22px 28px}.mbd h3{margin:0 0 12px;font-size:17px}
+.mchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.mchips span{border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:14px;color:var(--mute)}.mchips b{color:var(--ink)}
+.mgo{display:inline-flex;align-items:center;gap:8px;background:var(--y);color:#111;font-weight:700;border-radius:10px;padding:12px 18px;text-decoration:none;border:0;cursor:pointer;font-size:15px}
+.mempty{color:var(--mute);padding:6px 0 12px}.mbd .ed{display:grid;padding:0;border:0}.mlist a{display:block;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink)}
+@media(max-width:700px){.mhd{padding:14px 14px 0}.mbd{padding:16px 14px 24px}.mtop h2{font-size:19px}}
+body.mopen{overflow:hidden}
 .fcw{padding:16px;display:grid;gap:14px}.fctop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .fcstat{display:flex;gap:10px;flex-wrap:wrap}.fcstat div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:110px}.fcstat b{display:block;font:700 26px "Barlow Condensed",sans-serif}.fcstat span{font-size:12px;color:var(--mute)}
 .fcgo{background:var(--y);color:#111;border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer}.fcgo[disabled]{opacity:.45;cursor:default}
@@ -638,11 +649,32 @@ function rowHtml(i,showWeek){
   <span class="pf ${p===null?'':p<70?'lo':p>=80?'hi':''}">${p===null?'–':p+'%'}</span></div>
   <div class="ttw"><button class="tit" data-a="open" aria-expanded="${open===i.id}">${esc(i.a)}${i.pf?' <span class="stg">'+weakList().length+' assunto(s)</span>':''}${nr?'<span class="stg">R'+((x.rv||0)+1)+'</span>':''}${nr&&nr<=today()?' <span class="due">· revisar '+(nr<today()?'(atrasada)':'hoje')+'</span>':''}</button>${view==='rev'&&(x.rv||0)<4&&lqr(i,(x.rv||0)+1)?`<a class="matl" href="${esc(lqr(i,(x.rv||0)+1))}" target="_blank" rel="noopener" title="Abrir o caderno desta revisão">Questões R${(x.rv||0)+1} ↗</a>`:i.t===1&&lq(i)?`<a class="matl" href="${esc(lq(i))}" target="_blank" rel="noopener" title="Abrir as questões deste assunto">Questões ↗</a>`:lk(i)?`<a class="matl" href="${esc(lk(i))}" target="_blank" rel="noopener" title="Abrir a aula desta atividade">Aula ↗</a>`:''}</div>
   <button class="pl" data-a="play" aria-label="${on&&T.run?'Pausar':'Contar tempo neste assunto'}">${on&&T.run?IPA:IPL}</button>
-  ${open===i.id?edHtml(i):''}</div>`;
+  </div>`;
 }
-function edHtml(i){
+let mtab=null;
+function mdlTabs(i){const t=[];if(!i.x||i.sim){if(i.t===0||lk(i))t.push(['aula','Aula'])}
+  if(!i.x)t.push(['quest','Questões']);if(fcDeckOf(i))t.push(['fc','Flashcards']);if(!i.x)t.push(['rev','Revisões']);
+  if(!i.x)t.push(['mat','Material']);t.push(['reg','Registrar']);if(CTX.isAdmin&&!i.x)t.push(['lnk','Links (admin)']);return t}
+function mdlHtml(i){const x=st(i.id),tabs=mdlTabs(i);if(!mtab||!tabs.some(t=>t[0]===mtab))mtab=view==='rev'&&!i.x?'rev':i.t===1?'quest':i.t===0?'aula':'reg';
+  const rv=x.rv||0,stage=x.st===2&&x.dt&&rv<4?rv+1:0,ql=stage?lqr(i,stage):lq(i),dk=fcDeckOf(i);
+  let b='';
+  if(mtab==='aula')b=`<h3>Aula</h3><div class="mchips"><span>Matéria: <b>${esc(DISC[i.d])}</b></span><span>Assunto: <b>${esc(String(i.a).replace(/^Questões:\s*/,''))}</b></span><span>Tipo: <b>${esc(TIPOS[i.t])}</b></span></div>
+    ${lk(i)?`<a class="mgo" href="${esc(lk(i))}" target="_blank" rel="noopener">▶ Abrir aula no curso ↗</a><p class="lsub">Abre no Caveira. É preciso estar logado na sua conta do curso.</p>`:'<p class="mempty">Ainda não há link de aula para este assunto.</p>'}`;
+  else if(mtab==='quest')b=`<h3>Questões</h3><div class="mchips"><span>Banca: <b>Cebraspe</b></span><span>Caderno: <b>${stage?'Revisão R'+stage:'1ª vez'}</b></span><span>Feitas: <b>${esc(x.q||0)}</b></span><span>Acertos: <b>${x.q?pct(+x.ac||0,+x.q)+'%':'–'}</b></span></div>
+    ${ql?`<a class="mgo" href="${esc(ql)}" target="_blank" rel="noopener">✔ Resolver questões ↗</a><p class="lsub">Depois de resolver, registre quantas fez e quantas acertou na aba Registrar${stage?' ou Revisões':''}.</p>`:'<p class="mempty">Ainda não há caderno de questões para este assunto.</p>'}`;
+  else if(mtab==='fc')b=dk?`<h3>Flashcards</h3><div class="mchips"><span>Cards: <b>${dk.cards.length}</b></span><span>Para hoje: <b>${dk.cards.filter(fcIsDue).length}</b></span><span>Novos: <b>${dk.cards.filter(c=>!fcState(c)).length}</b></span></div><button class="mgo" data-fc="act" data-k="${FCD.indexOf(dk)}" type="button">🃏 Estudar flashcards</button>`:'';
+  else if(mtab==='rev')b=`<h3>Revisões</h3>${revBlock(i)}`;
+  else if(mtab==='mat'){const pd=PDFS.filter(p=>p.d===i.d);b=`<h3>Material</h3>${BIZU[i.id]?`<div class="note" style="white-space:pre-wrap"><b>Bizu</b><br>${esc(BIZU[i.id])}</div>`:''}<div class="lsub" style="margin:10px 0 4px">PDFs de ${esc(DISC[i.d])}</div><div class="mlist">${pd.length?pd.map(p=>`<a href="${esc(p.u)}" target="_blank" rel="noopener">📄 ${esc(p.t||'PDF')}</a>`).join(''):'<p class="mempty">Nenhum PDF desta matéria.</p>'}</div>`}
+  else if(mtab==='reg')b=`<h3>Registrar atividade</h3>${edHtml(i,true)}`;
+  else if(mtab==='lnk')b=`<h3>Links deste assunto</h3>${edHtml(i).match(/<div class="lnk">[\s\S]*?<button data-a="lnk" type="button">Salvar links<\/button><\/div>/)?.[0]||''}`;
+  return `<div class="mdl" data-mclose="1"><div class="mbox row" data-id="${i.id}" role="dialog" aria-label="${esc(DISC[i.d])}">
+  <div class="mhd"><div class="mtop"><div><h2>${esc(DISC[i.d])}</h2><p>${esc(i.a)} · ${esc(wName(i.w))}</p></div><div class="mbt"><button data-a="mprev" type="button" aria-label="Anterior">‹</button><button data-a="mnext" type="button" aria-label="Próxima">›</button><button data-a="mclose" type="button" aria-label="Fechar">✕</button></div></div>
+  <div class="mtabs">${tabs.map(([k,l])=>`<button data-a="mtab" data-k="${k}" aria-pressed="${k===mtab}" type="button">${l}</button>`).join('')}</div></div>
+  <div class="mbd">${b}</div></div></div>`}
+function mdlAppend(){const L=document.getElementById('list');const on=open&&BYID[open]&&(view==='sem'||view==='rev');document.body.classList.toggle('mopen',!!on);if(on)L.insertAdjacentHTML('beforeend',mdlHtml(BYID[open]))}
+function edHtml(i,core){
   const x=st(i.id),s=Math.round(x.sec||0);
-  if(view==='rev')return `<div class="ed">${revBlock(i)}</div>`;
+  if(view==='rev'&&!core)return `<div class="ed">${revBlock(i)}</div>`;
   return `<div class="ed">
   <label>Status<select data-f="st"><option value="0"${!x.st?' selected':''}>A fazer</option><option value="1"${x.st===1?' selected':''}>Em andamento</option><option value="2"${x.st===2?' selected':''}>Concluído</option></select></label>
   <label>Questões feitas<input data-f="q" type="number" min="0" inputmode="numeric" value="${esc(x.q??'')}"></label>
@@ -651,9 +683,9 @@ function edHtml(i){
   <div class="tl"><span>Tempo líquido estudado</span><div class="tf"><label>Horas<input data-t="h" type="number" min="0" inputmode="numeric" value="${Math.floor(s/3600)}"></label><label>Minutos<input data-t="m" type="number" min="0" max="59" inputmode="numeric" value="${Math.floor(s%3600/60)}"></label><label>Segundos<input data-t="s" type="number" min="0" max="59" inputmode="numeric" value="${s%60}"></label><button data-a="add15">+15 min</button><button data-a="add30">+30 min</button></div></div>
   ${noteFor(i)}
   <textarea data-f="nt" placeholder="Anotações: dúvidas, artigos para revisar, onde errou…">${esc(x.nt||'')}</textarea>
-  ${lq(i)||lk(i)?`<div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center">${i.t===1&&lq(i)?`<a class="matb" href="${esc(lq(i))}" target="_blank" rel="noopener">✔ Resolver questões ↗</a>`:''}${lk(i)?`<a class="${i.t===1&&lq(i)?'matl':'matb'}" style="${i.t===1&&lq(i)?'padding:9px 14px;font-size:14px;border-radius:9px':''}" href="${esc(lk(i))}" target="_blank" rel="noopener">▶ ${i.t===1?'Rever a aula':'Abrir aula no curso'} ↗</a>`:''}${i.t!==1&&lq(i)?`<a class="matl" style="padding:9px 14px;font-size:14px;border-radius:9px" href="${esc(lq(i))}" target="_blank" rel="noopener">✔ Questões deste assunto ↗</a>`:''}</div>`:''}
-  ${fcDeckOf(i)?`<div style="grid-column:1/-1"><button class="bk" data-fc="act" data-k="${FCD.indexOf(fcDeckOf(i))}" type="button">🃏 Flashcards deste assunto (${fcDeckOf(i).cards.length})</button></div>`:''}
-  ${CTX.isAdmin&&!i.x?`<div class="lnk"><span class="lsub" style="flex-basis:100%;margin:0">Links deste assunto (só o administrador vê · valem para a teoria e as questões, em todos os cronogramas)</span><label>Link da aula (curso)<input data-l type="url" placeholder="https://..." value="${esc(lk(i)||'')}"></label><label>Link das questões – 1ª vez (TEC, QConcursos…)<input data-lq type="url" placeholder="https://..." value="${esc(lq(i)||'')}"></label>${[1,2,3,4].map(n=>`<label>Caderno da revisão R${n}<input data-lr="${n}" type="url" placeholder="https://... (vazio = usa o da 1ª vez)" value="${esc(LINKS['q'+n+lkey(i).slice(1)]||'')}"></label>`).join('')}<button data-a="lnk" type="button">Salvar links</button></div>`:''}
+  ${!core&&(lq(i)||lk(i))?`<div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center">${i.t===1&&lq(i)?`<a class="matb" href="${esc(lq(i))}" target="_blank" rel="noopener">✔ Resolver questões ↗</a>`:''}${lk(i)?`<a class="${i.t===1&&lq(i)?'matl':'matb'}" style="${i.t===1&&lq(i)?'padding:9px 14px;font-size:14px;border-radius:9px':''}" href="${esc(lk(i))}" target="_blank" rel="noopener">▶ ${i.t===1?'Rever a aula':'Abrir aula no curso'} ↗</a>`:''}${i.t!==1&&lq(i)?`<a class="matl" style="padding:9px 14px;font-size:14px;border-radius:9px" href="${esc(lq(i))}" target="_blank" rel="noopener">✔ Questões deste assunto ↗</a>`:''}</div>`:''}
+  ${!core&&fcDeckOf(i)?`<div style="grid-column:1/-1"><button class="bk" data-fc="act" data-k="${FCD.indexOf(fcDeckOf(i))}" type="button">🃏 Flashcards deste assunto (${fcDeckOf(i).cards.length})</button></div>`:''}
+  ${!core&&CTX.isAdmin&&!i.x?`<div class="lnk"><span class="lsub" style="flex-basis:100%;margin:0">Links deste assunto (só o administrador vê · valem para a teoria e as questões, em todos os cronogramas)</span><label>Link da aula (curso)<input data-l type="url" placeholder="https://..." value="${esc(lk(i)||'')}"></label><label>Link das questões – 1ª vez (TEC, QConcursos…)<input data-lq type="url" placeholder="https://..." value="${esc(lq(i)||'')}"></label>${[1,2,3,4].map(n=>`<label>Caderno da revisão R${n}<input data-lr="${n}" type="url" placeholder="https://... (vazio = usa o da 1ª vez)" value="${esc(LINKS['q'+n+lkey(i).slice(1)]||'')}"></label>`).join('')}<button data-a="lnk" type="button">Salvar links</button></div>`:''}
   <button class="reg" data-a="reg">Registrar atividade</button></div>`;
 }
 function weakList(){const out=[];for(const i of ITEMS){if(i.x)continue;const x=st(i.id);let q=+x.q||0,a=+x.ac||0;const h=x.rh||[];if(h.length){q=h[h.length-1].q;a=h[h.length-1].a}if(q>0&&a/q<.7)out.push([a/q,i])}
@@ -824,7 +856,8 @@ function revCount(){return ITEMS.filter(i=>{const r=nextRev(i.id);return r&&r<=t
 function swHtml(){const n=revCount();
   return `<div class="lsw"><button type="button" data-sw="sem" aria-pressed="${view==='sem'}">${esc(wName(week||curWeek()))}</button><button type="button" data-sw="rev" aria-pressed="${view==='rev'}">Revisões${n?`<em>${n}</em>`:''}</button></div>`}
 document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;view=b.dataset.sw;if(view==='sem'&&!week)week=curWeek();open=null;render()});
-function renderList(){
+function renderList(){renderListBase();mdlAppend()}
+function renderListBase(){
   const L=document.getElementById('list');
   if(view==='sem'){
     const its=ITEMS.filter(i=>i.w===week);
@@ -863,11 +896,16 @@ function render(){renderWeeks();renderKpis();renderList();for(const [k,v] of [['
 function patchRow(id){const el=document.querySelector(`.row[data-id="${id}"]`);if(!el||el.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))return;el.outerHTML=rowHtml(BYID[id],view!=='sem');}
 
 let tt=null;function toast(m){const e=document.getElementById('toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3500)}
-function setTF(id){const r=document.querySelector(`.row[data-id="${id}"]`);if(!r)return;const s=Math.round(st(id).sec||0);const f=k=>r.querySelector(`[data-t=${k}]`);if(f('h')){f('h').value=Math.floor(s/3600);f('m').value=Math.floor(s%3600/60);f('s').value=s%60}}
+function setTF(id){const r=document.querySelector(`.mbox[data-id="${id}"]`)||document.querySelector(`.row[data-id="${id}"]`);if(!r)return;const s=Math.round(st(id).sec||0);const f=k=>r.querySelector(`[data-t=${k}]`);if(f('h')){f('h').value=Math.floor(s/3600);f('m').value=Math.floor(s%3600/60);f('s').value=s%60}}
 /* ---------- eventos da lista ---------- */
 const list=document.getElementById('list');
+list.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.mclose){open=null;mtab=null;renderList();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open&&document.querySelector('.mdl')){open=null;mtab=null;renderList()}});
 list.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.row').dataset.id;const x=st(id);
+  if(b.dataset.a==='mtab'){mtab=b.dataset.k;renderList();return}
+  if(b.dataset.a==='mclose'){open=null;mtab=null;renderList();return}
+  if(b.dataset.a==='mprev'||b.dataset.a==='mnext'){const ids=[...list.querySelectorAll('.row[data-id]:not(.mbox)')].map(r=>r.dataset.id);const k=ids.indexOf(id);const n=ids[k+(b.dataset.a==='mnext'?1:-1)];if(n){open=n;mtab=null;renderList()}return}
   if(b.dataset.a==='chk'){if(x.st===2)change(id,{st:1},true);else{change(id,{st:2,dt:x.dt||today()},true);logDay(0)}render();}
   else if(b.dataset.a==='reg'){const row=b.closest('.row');const g=s=>row.querySelector(s);const v=k=>Math.max(0,Math.floor(+g(`[data-t=${k}]`).value||0));
     const p={st:+g('[data-f=st]').value,q:g('[data-f=q]').value===''?'':Math.max(0,+g('[data-f=q]').value),ac:g('[data-f=ac]').value===''?'':Math.max(0,+g('[data-f=ac]').value),sec:v('h')*3600+Math.min(59,v('m'))*60+Math.min(59,v('s')),nt:g('[data-f=nt]').value};
@@ -887,7 +925,7 @@ list.addEventListener('click',e=>{
     else if(p>=0.7){nv=rv;msg=['eq',`${Math.round(p*100)}%: repete a R${rv+1} em ${RV[rv]} ${RV[rv]===1?'dia':'dias'}.`]}
     else{nv=Math.max(0,rv-1);msg=['dn',`${Math.round(p*100)}%: ${nv===rv?'repete a R1 em 7 dias':'voltou para a R'+(nv+1)+' e reaparece em '+RV[nv]+' dias'}.`]}
     change(id,{rv:nv,ld:today(),rh:[...(x.rh||[]),Object.assign({d:today(),q,a,e:rv},rk?{k:1}:{},rs?{s:1}:{})]},true);logDay(0);rmsg[id]=msg;open=null;render();toast('Revisão registrada ✓ '+msg[1]);}
-  else if(b.dataset.a==='open'){open=open===id?null:id;renderList();}
+  else if(b.dataset.a==='open'){open=id;mtab=null;renderList();}
   else if(b.dataset.a==='play'){if(T.item===id&&T.run)pause();else start(id);}
   else if(b.dataset.a==='add15'||b.dataset.a==='add30'){change(id,{sec:(x.sec||0)+(b.dataset.a==='add15'?900:1800)},true);renderKpis();const r=document.querySelector(`.row[data-id="${id}"] .tm`);if(r)r.textContent=hm(st(id).sec);setTF(id)}
 });
