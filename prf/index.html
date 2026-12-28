@@ -450,8 +450,9 @@ function cloudStart(){
   setSync('Conectando…');let first=true;
   unsub=col.onSnapshot({includeMetadataChanges:true},snap=>{
     if(!snap.metadata.fromCache)setSync('Sincronizado na nuvem ✓');
-    const changed=[];
-    for(const d of snap.docs){if(d.id==='_meta'){const v=d.data();if(JSON.stringify(v)!==JSON.stringify(M)){M=Object.assign({days:{},ini:{},adi:{}},v);try{localStorage.setItem(LSM,JSON.stringify(M))}catch(e){}renderPainel()}continue}if(!BYID[d.id]||writing[d.id])continue;const v=d.data();if(JSON.stringify(v)!==JSON.stringify(S[d.id])){S[d.id]=Object.assign({},v);changed.push(d.id)}}
+    const changed=[];const ids=new Set(snap.docs.map(d=>d.id));
+    for(const d of snap.docs){if(!BYID[d.id]&&AL[d.id]&&BYID[AL[d.id]]&&!ids.has(AL[d.id])&&!writing[AL[d.id]]){const nid=AL[d.id];if(!S[nid]||JSON.stringify(S[nid])!==JSON.stringify(d.data())){S[nid]=Object.assign({},d.data());changed.push(nid);persist(nid)}continue}
+      if(d.id==='_meta'){const v=d.data();if(JSON.stringify(v)!==JSON.stringify(M)){M=Object.assign({days:{},ini:{},adi:{}},v);try{localStorage.setItem(LSM,JSON.stringify(M))}catch(e){}renderPainel()}continue}if(!BYID[d.id]||writing[d.id])continue;const v=d.data();if(JSON.stringify(v)!==JSON.stringify(S[d.id])){S[d.id]=Object.assign({},v);changed.push(d.id)}}
     if(first&&!snap.metadata.fromCache){first=false;const have=new Set(snap.docs.map(d=>d.id));for(const id of Object.keys(S))if(BYID[id]&&!have.has(id))persist(id);week=curWeek();render()}
     lsSave();
     if(changed.length){renderWeeks();renderKpis();if(view==='sem'&&changed.length<6)changed.forEach(patchRow);else if(!list.contains(document.activeElement)||!document.activeElement.matches('input,textarea,select'))renderList()}
