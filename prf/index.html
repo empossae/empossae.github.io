@@ -148,7 +148,7 @@ button{cursor:pointer}
 
 <style>
 .painel{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"meta ciclo" "seq ciclo" "cron ciclo";grid-template-rows:auto auto 1fr;gap:12px;margin:6px 0 14px;align-items:start}
-.pmeta{grid-area:meta}.pciclo{grid-area:ciclo}.pstreak{grid-area:seq}.pcrons{grid-area:cron;display:flex;flex-direction:column;gap:10px}.pcrons .ph{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600}.pcrons .ph span{font-size:12px;font-weight:400;color:var(--mute)}.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.cgrid .wk{min-width:0;background:var(--bg,transparent)}.cgrid .wk.ok b::after{content:" ✓";color:var(--g)}
+.pmeta{grid-area:meta}.pciclo{grid-area:ciclo}.pstreak{grid-area:seq}.pcrons{grid-area:cron;display:flex;flex-direction:column;gap:10px}.pcrons .ph{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600}.pcrons .ph span{font-size:12px;font-weight:400;color:var(--mute)}.cgrid{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:var(--y) transparent}.cgrid::-webkit-scrollbar{height:6px}.cgrid::-webkit-scrollbar-thumb{background:var(--y);border-radius:3px}.cgrid .wk{flex:0 0 128px;min-width:0;scroll-snap-align:start;background:var(--bg,transparent)}.cgrid .wk.ok b::after{content:" ✓";color:var(--g)}
 @media(min-width:701px){.painel .pstreak{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:6px 18px;text-align:left}
  .painel .pstreak .ph{flex-basis:100%}.painel .pstreak .orb{width:52px;height:52px;margin:0}.painel .pstreak .dots{margin:0 0 0 auto}}
 @media(max-width:700px){.painel{grid-template-columns:1fr;grid-template-areas:"meta" "ciclo" "seq" "cron"}}
@@ -589,6 +589,7 @@ function renderPainel(){
   <div class="tile t3"><div class="ic">${IC.clock}</div><div><span>Horas de estudo</span><b>${hmTxt(sec)}</b><small>total da meta</small></div></div></div></div>
   ${cicloHtml(its)}<div class="pcard pstreak"><div class="ph">Sequência de estudos</div><div class="orb">${IC.fire}</div><b>${streak} ${streak===1?'dia':'dias'}</b><p>de estudo consecutivos</p><div class="dots">${dots}</div></div>
   <div class="pcard pcrons"><div class="ph">Cronogramas<span>Toque para abrir</span></div><div class="cgrid">${visW().map(v=>{const ii=ITEMS.filter(i=>i.w===v);const d=ii.filter(i=>st(i.id).st===2).length;return `<button type="button" class="wk${v===curWeek()?' cur':''}${d===ii.length?' ok':''}" data-w="${v}" aria-pressed="${v===week}"><b>${wName(v).replace('Cronograma ','Crono. ')}</b><span>${d}/${ii.length} itens</span><i style="--w:${pct(d,ii.length)}%"></i></button>`}).join('')}</div></div>`;
+  {const g=el.querySelector('.cgrid'),b=g&&(g.querySelector('[aria-pressed="true"]')||g.querySelector('.cur'));if(g&&b)g.scrollLeft=Math.max(0,b.offsetLeft-g.offsetLeft-8)}
 }
 function _unused(){
   const b=document.getElementById('adiar');if(b)b.onclick=()=>{M.adi[w]=(M.adi[w]||0)+1;mSave();renderPainel();toast('Meta adiada para '+MES(addDays(ini,7+M.adi[w])))};
@@ -827,6 +828,7 @@ list.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const 
 });
 document.getElementById('weeks').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;week=+b.dataset.w;view='sem';open=null;render()});
 document.getElementById('painel').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;week=+b.dataset.w;view='sem';open=null;render()});
+document.getElementById('painel').addEventListener('wheel',e=>{const g=e.target.closest('.cgrid');if(!g||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;if(g.scrollWidth<=g.clientWidth)return;e.preventDefault();g.scrollLeft+=e.deltaY},{passive:false});
 document.getElementById('tSem').onclick=()=>{view='sem';open=null;render()};
 document.getElementById('tRev').onclick=()=>{view='rev';open=null;render()};
 document.getElementById('tDis').onclick=()=>{view='dis';open=null;render()};
