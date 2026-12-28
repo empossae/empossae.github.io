@@ -409,9 +409,9 @@ const st=id=>S[id]||{};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const addDays=(ds,n)=>{const [y,m,d]=ds.split('-').map(Number);const x=new Date(y,m-1,d+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const fmtD=ds=>ds?ds.split('-').reverse().join('/'):'';
-const RV=[7,14,30,60],RMIN=[20,20,25,30],OLDB=[0,1,7,30];
+const RV=[7,14,30,60,90],RMIN=[20,20,25,30,40],OLDB=[0,1,7,30];
 const rbase=x=>x.ld||(x.rv&&!x.rh?addDays(x.dt,OLDB[Math.min(x.rv,3)]):x.dt);
-const nextRev=id=>{if(BYID[id]&&BYID[id].x)return null;const x=st(id);if(x.st!==2||!x.dt||(x.rv||0)>=4)return null;return addDays(rbase(x),RV[x.rv||0])};
+const nextRev=id=>{if(BYID[id]&&BYID[id].x)return null;const x=st(id);if(x.st!==2||!x.dt||(x.rv||0)>=5)return null;return addDays(rbase(x),RV[x.rv||0])};
 const rmsg={};
 const hm=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
 const pct=(a,b)=>b?Math.round(a/b*100):0;
@@ -488,7 +488,7 @@ function admHtml(){
   <form class="adm" id="admPlano" autocomplete="off"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Para adicionar ou atualizar um cronograma, dê um nome e escolha o arquivo .json. Se o nome já existir, ele é atualizado e o progresso dos alunos é mantido.</span>
    <label>Nome do cronograma<input name="pn" type="text" required placeholder="Ex.: PRF do zero"></label>
    <label class="bk" style="width:max-content">Escolher arquivo e publicar<input type="file" id="admPlanoFile" accept=".json,application/json" hidden></label></form>
-  <div class="lh" style="border-top:1px solid var(--line)">Links das aulas<span>${Object.keys(LINKS).filter(k=>k[0]==='k').length} com link de aula · ${Object.keys(LINKS).filter(k=>k[0]==='q').length} com link de questões</span></div>
+  <div class="lh" style="border-top:1px solid var(--line)">Links das aulas<span>${Object.keys(LINKS).filter(k=>k[0]==='k').length} com link de aula · ${Object.keys(LINKS).filter(k=>k[0]==='q'&&k[1]===':').length} com link de questões · ${Object.keys(LINKS).filter(k=>/^q[1-4]:/.test(k)).length} cadernos de revisão</span></div>
   <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Para colocar vários links de uma vez: baixe a planilha, cole o link de cada aula na coluna <b>Link da aula</b> e o das questões (TEC Concursos, QConcursos…) na coluna <b>Link das questões</b> (no Excel ou Google Planilhas), salve como <b>CSV</b> e importe. Também dá para colar o link direto em cada atividade, abrindo ela no cronograma.</span>
    <button class="bk" type="button" id="admCsv" style="width:max-content">Baixar planilha dos assuntos</button>
    <label class="bk" style="width:max-content">Importar planilha (CSV)<input type="file" id="admCsvFile" accept=".csv,text/csv" hidden></label></div>`;
@@ -511,18 +511,18 @@ list.addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');i
 list.addEventListener('change',async e=>{if(e.target.id!=='admPlanoFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;const nm=document.querySelector('#admPlano [name=pn]').value.trim();if(!nm){toast('Digite o nome do cronograma antes de escolher o arquivo');return}
   if(await publishPlano(nm,f)){toast('Cronograma "'+nm+'" publicado. Recarregando…');setTimeout(()=>location.reload(),1200)}});
 list.addEventListener('submit',e=>{if(e.target.id==='admPlano')e.preventDefault()});
-list.addEventListener('click',e=>{if(!e.target.closest('#admCsv'))return;const seen=new Set(),L=['Matéria;Assunto;Link da aula;Link das questões'];
+list.addEventListener('click',e=>{if(!e.target.closest('#admCsv'))return;const seen=new Set(),L=['Matéria;Assunto;Link da aula;Link das questões;Questões R1;Questões R2;Questões R3;Questões R4'];
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  for(const i of ITEMS){if(i.x)continue;const k=lkey(i);if(seen.has(k))continue;seen.add(k);L.push([q(DISC[i.d]),q(String(i.a).replace(/^Questões:\s*/,'')),q(LINKS[k]||''),q(LINKS['q'+k.slice(1)]||'')].join(';'))}
+  for(const i of ITEMS){if(i.x)continue;const k=lkey(i);if(seen.has(k))continue;seen.add(k);L.push([q(DISC[i.d]),q(String(i.a).replace(/^Questões:\s*/,'')),q(LINKS[k]||''),q(LINKS['q'+k.slice(1)]||''),...[1,2,3,4].map(n=>q(LINKS['q'+n+k.slice(1)]||''))].join(';'))}
   const bl=new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='links-das-aulas.csv';document.body.appendChild(a);a.click();a.remove()});
 list.addEventListener('change',async e=>{if(e.target.id!=='admCsvFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;
   const txt=(await f.text()).replace(/^\ufeff/,'');const sep=(txt.split(/\r?\n/)[0].match(/;/g)||[]).length>=(txt.split(/\r?\n/)[0].match(/,/g)||[]).length?';':',';
   const parse=l=>{const out=[];let cur='',inq=false;for(let j=0;j<l.length;j++){const c=l[j];if(inq){if(c==='"'){if(l[j+1]==='"'){cur+='"';j++}else inq=false}else cur+=c}else if(c==='"')inq=true;else if(c===sep){out.push(cur);cur=''}else cur+=c}out.push(cur);return out.map(v=>v.trim())};
   const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   const nl=Object.assign({},LINKS);let ok=0,bad=0,sem=0;
-  for(const l of txt.split(/\r?\n/).slice(1)){if(!l.trim())continue;const [m,as,u,uq]=parse(l);const d=DISC.findIndex(x=>norm(x)===norm(m||''));
+  for(const l of txt.split(/\r?\n/).slice(1)){if(!l.trim())continue;const [m,as,u,uq,r1,r2,r3,r4]=parse(l);const d=DISC.findIndex(x=>norm(x)===norm(m||''));
     if(d<0||!as){bad++;continue}const k=lkey({d,a:as});
-    for(const [kk,v] of [[k,u],['q'+k.slice(1),uq]]){if(!v)continue;if(!/^https:\/\//.test(v)){bad++;continue}nl[kk]=v;ok++}}
+    for(const [kk,v] of [[k,u],['q'+k.slice(1),uq],['q1'+k.slice(1),r1],['q2'+k.slice(1),r2],['q3'+k.slice(1),r3],['q4'+k.slice(1),r4]]){if(!v)continue;if(!/^https:\/\//.test(v)){bad++;continue}nl[kk]=v;ok++}}
   try{await CTX.fs.collection('conteudo').doc('links').set({t:nl});LINKS=nl;renderList();toast(ok+' link(s) importado(s)'+(bad?' · '+bad+' linha(s) com erro':''))}catch(x){toast('Não foi possível salvar: '+(x.code||'erro'))}});
 list.addEventListener('change',async e=>{if(e.target.id!=='admFile')return;const f=e.target.files[0];if(!f)return;if(await publishContent(CTX.fs,f)){toast('Conteúdo atualizado. Recarregando…');setTimeout(()=>location.reload(),1200)}});
 }
@@ -613,7 +613,7 @@ function rowHtml(i,showWeek){
   <span class="stars" aria-label="Relevância ${i.s} de 5">${starHtml(i.s)}</span>
   <span class="tm">${hm(x.sec)}</span>
   <span class="pf ${p===null?'':p<70?'lo':p>=80?'hi':''}">${p===null?'–':p+'%'}</span></div>
-  <div class="ttw"><button class="tit" data-a="open" aria-expanded="${open===i.id}">${esc(i.a)}${i.pf?' <span class="stg">'+weakList().length+' assunto(s)</span>':''}${nr?'<span class="stg">R'+((x.rv||0)+1)+'</span>':''}${nr&&nr<=today()?' <span class="due">· revisar '+(nr<today()?'(atrasada)':'hoje')+'</span>':''}</button>${i.t===1&&lq(i)?`<a class="matl" href="${esc(lq(i))}" target="_blank" rel="noopener" title="Abrir as questões deste assunto">Questões ↗</a>`:lk(i)?`<a class="matl" href="${esc(lk(i))}" target="_blank" rel="noopener" title="Abrir a aula desta atividade">Aula ↗</a>`:''}</div>
+  <div class="ttw"><button class="tit" data-a="open" aria-expanded="${open===i.id}">${esc(i.a)}${i.pf?' <span class="stg">'+weakList().length+' assunto(s)</span>':''}${nr?'<span class="stg">R'+((x.rv||0)+1)+'</span>':''}${nr&&nr<=today()?' <span class="due">· revisar '+(nr<today()?'(atrasada)':'hoje')+'</span>':''}</button>${view==='rev'&&(x.rv||0)<4&&lqr(i,(x.rv||0)+1)?`<a class="matl" href="${esc(lqr(i,(x.rv||0)+1))}" target="_blank" rel="noopener" title="Abrir o caderno desta revisão">Questões R${(x.rv||0)+1} ↗</a>`:i.t===1&&lq(i)?`<a class="matl" href="${esc(lq(i))}" target="_blank" rel="noopener" title="Abrir as questões deste assunto">Questões ↗</a>`:lk(i)?`<a class="matl" href="${esc(lk(i))}" target="_blank" rel="noopener" title="Abrir a aula desta atividade">Aula ↗</a>`:''}</div>
   <button class="pl" data-a="play" aria-label="${on&&T.run?'Pausar':'Contar tempo neste assunto'}">${on&&T.run?IPA:IPL}</button>
   ${open===i.id?edHtml(i):''}</div>`;
 }
@@ -629,7 +629,7 @@ function edHtml(i){
   ${noteFor(i)}
   <textarea data-f="nt" placeholder="Anotações: dúvidas, artigos para revisar, onde errou…">${esc(x.nt||'')}</textarea>
   ${lq(i)||lk(i)?`<div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center">${i.t===1&&lq(i)?`<a class="matb" href="${esc(lq(i))}" target="_blank" rel="noopener">✔ Resolver questões ↗</a>`:''}${lk(i)?`<a class="${i.t===1&&lq(i)?'matl':'matb'}" style="${i.t===1&&lq(i)?'padding:9px 14px;font-size:14px;border-radius:9px':''}" href="${esc(lk(i))}" target="_blank" rel="noopener">▶ ${i.t===1?'Rever a aula':'Abrir aula no curso'} ↗</a>`:''}${i.t!==1&&lq(i)?`<a class="matl" style="padding:9px 14px;font-size:14px;border-radius:9px" href="${esc(lq(i))}" target="_blank" rel="noopener">✔ Questões deste assunto ↗</a>`:''}</div>`:''}
-  ${CTX.isAdmin&&!i.x?`<div class="lnk"><span class="lsub" style="flex-basis:100%;margin:0">Links deste assunto (só o administrador vê · valem para a teoria e as questões, em todos os cronogramas)</span><label>Link da aula (curso)<input data-l type="url" placeholder="https://..." value="${esc(lk(i)||'')}"></label><label>Link das questões (TEC, QConcursos…)<input data-lq type="url" placeholder="https://..." value="${esc(lq(i)||'')}"></label><button data-a="lnk" type="button">Salvar links</button></div>`:''}
+  ${CTX.isAdmin&&!i.x?`<div class="lnk"><span class="lsub" style="flex-basis:100%;margin:0">Links deste assunto (só o administrador vê · valem para a teoria e as questões, em todos os cronogramas)</span><label>Link da aula (curso)<input data-l type="url" placeholder="https://..." value="${esc(lk(i)||'')}"></label><label>Link das questões – 1ª vez (TEC, QConcursos…)<input data-lq type="url" placeholder="https://..." value="${esc(lq(i)||'')}"></label>${[1,2,3,4].map(n=>`<label>Caderno da revisão R${n}<input data-lr="${n}" type="url" placeholder="https://... (vazio = usa o da 1ª vez)" value="${esc(LINKS['q'+n+lkey(i).slice(1)]||'')}"></label>`).join('')}<button data-a="lnk" type="button">Salvar links</button></div>`:''}
   <button class="reg" data-a="reg">Registrar atividade</button></div>`;
 }
 function weakList(){const out=[];for(const i of ITEMS){if(i.x)continue;const x=st(i.id);let q=+x.q||0,a=+x.ac||0;const h=x.rh||[];if(h.length){q=h[h.length-1].q;a=h[h.length-1].a}if(q>0&&a/q<.7)out.push([a/q,i])}
@@ -644,12 +644,12 @@ function noteFor(i){
 function revBlock(i){
   const x=st(i.id),rv=x.rv||0,nr=nextRev(i.id),h=x.rh||[];
   let head;
-  if(x.st!==2||!x.dt)head='As revisões começam quando você conclui o assunto: 7, 14, 30 e 60 dias depois, ajustadas pelo seu desempenho.';
-  else if(rv>=4)head='Ciclo de revisões concluído ✓';
-  else head=`Próxima: <b>R${rv+1}</b> em <b class="${nr<=today()?'due':''}">${fmtD(nr)}</b> · cerca de ${RMIN[rv]} min de questões`;
+  if(x.st!==2||!x.dt)head='As revisões começam quando você conclui o assunto: 7, 14, 30, 60 e 90 dias depois (a R5 é o caderno com tudo o que você errou), ajustadas pelo seu desempenho.';
+  else if(rv>=5)head='Ciclo de revisões concluído ✓';
+  else head=`Próxima: <b>R${rv+1}</b> em <b class="${nr<=today()?'due':''}">${fmtD(nr)}</b> · cerca de ${RMIN[rv]} min de questões${rv===4?' · <b>caderno de erros</b>':''}`;
   const m=rmsg[i.id];
   return `<div class="rvb"><div>${head}${m?` <span class="rmsg ${m[0]}">${esc(m[1])}</span>`:''}</div>
-  ${x.st===2&&x.dt&&rv<4?`<ol class="rsteps"><li>Revise os <b>cards do Anki</b> desse assunto ou o seu <b>resumo</b>.</li><li>Refaça as <b>questões que você errou</b> no caderno desse assunto.</li><li>Registre abaixo quantas refez e quantas acertou.</li></ol><div class="rf"><label class="rck"><input type="checkbox" data-r="k"> Anki</label><label class="rck"><input type="checkbox" data-r="s"> Resumo</label><label>Questões refeitas<input data-r="q" type="number" min="1" inputmode="numeric"></label><label>Acertos<input data-r="a" type="number" min="0" inputmode="numeric"></label><button class="go" data-a="rev">Registrar R${rv+1}</button></div>`:''}
+  ${x.st===2&&x.dt&&rv<5?`<ol class="rsteps"><li>Revise os <b>cards do Anki</b> desse assunto ou o seu <b>resumo</b>.</li><li>${rv===4?'Monte no TEC (ou no seu site de questões) um <b>caderno só com as questões que você errou</b> nos cadernos da 1ª vez, R1, R2, R3 e R4 deste assunto e resolva todas de novo. Use o filtro de <b>questões que errei</b> com este assunto.':lqr(i,rv+1)?`Resolva o <b>caderno da R${rv+1}</b> e refaça as <b>questões que você errou</b> antes.`:'Refaça as <b>questões que você errou</b> no caderno desse assunto.'}</li><li>Registre abaixo quantas refez e quantas acertou.</li></ol><div class="rf">${rv<4&&lqr(i,rv+1)?`<a class="matb" style="grid-column:1/-1" href="${esc(lqr(i,rv+1))}" target="_blank" rel="noopener">✔ Abrir caderno da R${rv+1} ↗</a>`:''}<label class="rck"><input type="checkbox" data-r="k"> Anki</label><label class="rck"><input type="checkbox" data-r="s"> Resumo</label><label>Questões refeitas<input data-r="q" type="number" min="1" inputmode="numeric"></label><label>Acertos<input data-r="a" type="number" min="0" inputmode="numeric"></label><button class="go" data-a="rev">Registrar R${rv+1}</button></div>`:''}
   ${h.length?'<ol>'+h.map(r=>`<li>R${r.e+1} em ${fmtD(r.d)}: ${r.a}/${r.q} (${pct(r.a,r.q)}%)${r.k?' · Anki':''}${r.s?' · resumo':''}</li>`).join('')+'</ol>':''}
   <div style="font-size:13px;color:var(--mute)">80% ou mais: avança. Entre 70% e 79%: repete a etapa. Abaixo de 70%: volta uma etapa e reaparece antes.</div></div>`;
 }
@@ -659,6 +659,7 @@ const BASED=DISC.slice(0,SIMD);let PDFS=[],BIZU={},LINKS={};
 const lkey=i=>'k:'+i.d+'|'+String(i.a).replace(/^Aula \d+\s*[–-]\s*/,'').replace(/^Questões:\s*/,'').trim().toLowerCase();
 function lk(i){if(!i||i.x)return '';return LINKS[lkey(i)]||''}
 function lq(i){if(!i||i.x)return '';return LINKS['q'+lkey(i).slice(1)]||''}
+function lqr(i,n){if(!i||i.x)return '';return LINKS['q'+n+lkey(i).slice(1)]||lq(i)}
 const SI={meta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg>',
 cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
 rev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg>',
@@ -750,7 +751,7 @@ function renderList(){
     L.innerHTML=`<div class="lh">${swHtml()}<span>${week>LASTB?'Fechamento de edital: questões em massa, teste, pontos fracos e simulado. Ao concluir, a próxima semana é liberada.':'Siga a ordem. Terminou antes? Já pode começar o próximo.'}</span></div>`+its.map(i=>rowHtml(i,false)).join('');
   }else if(view==='rev'){
     const t=today();const revToday=i=>{const h=st(i.id).rh;return h&&h.length&&h[h.length-1].d===t};const its=ITEMS.filter(i=>{const n=nextRev(i.id);return n&&n<=t||revToday(i)}).sort((a,b)=>{const x=nextRev(a.id),y=nextRev(b.id);return x<y?-1:x>y?1:b.s-a.s});
-    const pr=prioList(its);const pend=its.filter(i=>!revToday(i));const mins=pend.reduce((s,i)=>s+RMIN[Math.min(st(i.id).rv||0,3)],0);
+    const pr=prioList(its);const pend=its.filter(i=>!revToday(i));const mins=pend.reduce((s,i)=>s+RMIN[Math.min(st(i.id).rv||0,4)],0);
     L.innerHTML=`<div class="lh"><div>${swHtml()}<small class="lsub">${pend.length} pendente${pend.length===1?'':'s'} · cerca de ${hm(mins*60)}${its.length>pend.length?' · '+(its.length-pend.length)+' feita'+(its.length-pend.length===1?'':'s')+' hoje ✓':''}</small></div><span>Faça antes do cronograma. Abra o assunto, faça as questões e registre os acertos.</span></div>`+(pr.length?`<div class="lh lpr">Prioridade: ${pr.length} assunto${pr.length===1?'':'s'} abaixo de 60%<span>Aparecem aqui todo dia, mesmo fora da data da revisão, até você passar de 60% de acerto.</span></div>`+pr.map(i=>rowHtml(i,true)).join(''):'')+(its.length?(pr.length?'<div class="lh">Revisões programadas<span>7, 14, 30 e 60 dias</span></div>':'')+its.map(i=>rowHtml(i,true)).join(''):(pr.length?'':'<div class="empty">Nenhuma revisão para hoje. Elas aparecem 7, 14, 30 e 60 dias depois que você conclui um assunto.</div>'));
   }else if(view==='adm'){L.innerHTML=admHtml()+pdfAdmHtml();
   }else if(view==='alr'){L.innerHTML=alrHtml();
@@ -793,13 +794,15 @@ list.addEventListener('click',e=>{
     const dt=g('[data-f=dt]').value;if(dt)p.dt=dt;if(p.st===2&&!p.dt)p.dt=x.dt||today();
     change(id,p,true);logDay(Math.max(0,p.sec-(x.sec||0)));open=null;render();toast('Atividade registrada ✓');}
   else if(b.dataset.a==='lnk'){if(!CTX.isAdmin)return;const row=b.closest('.row'),u=row.querySelector('[data-l]').value.trim(),uq=row.querySelector('[data-lq]').value.trim();
-    if((u&&!/^https:\/\//.test(u))||(uq&&!/^https:\/\//.test(uq))){toast('O link precisa começar com https://');return}
+    const ur=[...row.querySelectorAll('[data-lr]')].map(e=>[+e.dataset.lr,e.value.trim()]);
+    if([u,uq,...ur.map(x=>x[1])].some(v=>v&&!/^https:\/\//.test(v))){toast('O link precisa começar com https://');return}
     const k=lkey(BYID[id]),kq='q'+k.slice(1),nl=Object.assign({},LINKS);if(u)nl[k]=u;else delete nl[k];if(uq)nl[kq]=uq;else delete nl[kq];
+    for(const [n,v] of ur){const kk='q'+n+k.slice(1);if(v)nl[kk]=v;else delete nl[kk]}
     CTX.fs.collection('conteudo').doc('links').set({t:nl}).then(()=>{LINKS=nl;renderList();toast(u||uq?'Links salvos (teoria e questões deste assunto)':'Links removidos')}).catch(e=>toast('Não foi possível salvar: '+(e.code||'erro')));}
   else if(b.dataset.a==='rev'){const row=b.closest('.row');const q=+row.querySelector('[data-r=q]').value,a=+row.querySelector('[data-r=a]').value,rk=row.querySelector('[data-r=k]').checked,rs=row.querySelector('[data-r=s]').checked;
     if(!(q>0)||a<0||a>q){rmsg[id]=['dn','Preencha as questões e os acertos (acertos não pode passar das questões).'];open=id;renderList();return}
     const rv=x.rv||0,p=a/q;let nv,msg;
-    if(p>=0.8){nv=rv+1;msg=['up',`${Math.round(p*100)}%: avançou para ${nv>=4?'o fim do ciclo ✓':'R'+(nv+1)}.`]}
+    if(p>=0.8){nv=rv+1;msg=['up',`${Math.round(p*100)}%: avançou para ${nv>=5?'o fim do ciclo ✓':'R'+(nv+1)+(nv===4?' (caderno de erros)':'')}.`]}
     else if(p>=0.7){nv=rv;msg=['eq',`${Math.round(p*100)}%: repete a R${rv+1} em ${RV[rv]} ${RV[rv]===1?'dia':'dias'}.`]}
     else{nv=Math.max(0,rv-1);msg=['dn',`${Math.round(p*100)}%: ${nv===rv?'repete a R1 em 7 dias':'voltou para a R'+(nv+1)+' e reaparece em '+RV[nv]+' dias'}.`]}
     change(id,{rv:nv,ld:today(),rh:[...(x.rh||[]),Object.assign({d:today(),q,a,e:rv},rk?{k:1}:{},rs?{s:1}:{})]},true);logDay(0);rmsg[id]=msg;open=null;render();toast('Revisão registrada ✓ '+msg[1]);}
