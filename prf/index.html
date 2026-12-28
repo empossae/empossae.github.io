@@ -426,11 +426,14 @@ const ITEMS=D.rows.map(r=>({w:r[0],k:r[1],d:r[2],t:r[3],a:r[4],s:r[5],id:'i'+has
 TIPOS.push('Simulado','Teste','Pontos fracos');const SIMD=DISC.length;DISC.push('Simulado','Teste','Pontos fracos');const TSTD=SIMD+1,PFD=SIMD+2;
 for(const i of ITEMS)i.o=i.k;
 const BASEW=[...new Set(ITEMS.map(i=>i.w))],LASTB=Math.max(...BASEW);
-/* intercala as matérias dentro da meta: nunca a mesma matéria duas vezes seguidas (quando der), mantendo a ordem dos assuntos de cada matéria */
+/* espalha cada matéria ao longo da meta (começo, meio e fim), mantendo a ordem dos assuntos dela e evitando a mesma matéria seguida */
 for(const w of BASEW){const its=ITEMS.filter(i=>i.w===w).sort((x,y)=>x.k-y.k),g=new Map();for(const i of its){if(!g.has(i.d))g.set(i.d,[]);g.get(i.d).push(i)}
-  let last=null,o=0;while(o<its.length){let best=null;for(const [d,q] of g){if(!q.length)continue;if(d===last&&[...g].some(([d2,q2])=>d2!==last&&q2.length))continue;
-    if(!best||q.length>best[1].length||(q.length===best[1].length&&q[0].k<best[1][0].k))best=[d,q]}
-    const it=best[1].shift();it.o=++o;last=best[0]}}
+  const L=its.length,nd=g.size;let r=0;const pos=[];
+  for(const [d,q] of g){const f=((r*0.618)%1)*0.8+0.1;r++;q.forEach((it,j)=>pos.push([(j+f)*L/q.length,it]))}
+  pos.sort((x,y)=>x[0]-y[0]);const seq=pos.map(p=>p[1]);
+  for(let k=1;k<seq.length;k++)if(seq[k].d===seq[k-1].d){let m=k+1;while(m<seq.length&&seq[m].d===seq[k-1].d)m++;
+    if(m<seq.length){const [x]=seq.splice(m,1);seq.splice(k,0,x)}}
+  seq.forEach((it,n)=>it.o=n+1)}
 for(const w of BASEW){const its=ITEMS.filter(i=>i.w===w).sort((x,y)=>x.o-y.o);
   if(w>=2)ITEMS.push({w,o:its[Math.floor(its.length/2)].o-.5,d:TSTD,t:4,a:'Teste cumulativo: 20 a 30 questões misturando assuntos dos cronogramas 1 a '+(w-1),s:4,id:'tst'+w,x:1});
   ITEMS.push({w,o:999,d:SIMD,t:3,a:'Simulado do cronograma '+w+': questões de todas as matérias estudadas até aqui',s:5,id:'sim'+w,x:1,sim:1})}
@@ -666,7 +669,7 @@ function rowHtml(i,showWeek){
   <span class="stars" aria-label="Relevância ${i.s} de 5">${starHtml(i.s)}</span>
   <span class="tm">${hm(x.sec)}</span>
   <span class="pf ${p===null?'':p<70?'lo':p>=80?'hi':''}">${p===null?'–':p+'%'}</span></div>
-  <div class="ttw"><button class="tit" data-a="open" aria-expanded="${open===i.id}">${esc(i.a)}${i.pf?' <span class="stg">'+weakList().length+' assunto(s)</span>':''}${nr?'<span class="stg">R'+((x.rv||0)+1)+'</span>':''}${nr&&nr<=today()?' <span class="due">· revisar '+(nr<today()?'(atrasada)':'hoje')+'</span>':''}</button>${view==='rev'&&(x.rv||0)<4&&lqr(i,(x.rv||0)+1)?`<a class="matl" href="${esc(lqr(i,(x.rv||0)+1))}" target="_blank" rel="noopener" title="Abrir o caderno desta revisão">Questões R${(x.rv||0)+1} ↗</a>`:i.t===1&&lq(i)?`<a class="matl" href="${esc(lq(i))}" target="_blank" rel="noopener" title="Abrir as questões deste assunto">Questões ↗</a>`:lk(i)?`<a class="matl" href="${esc(lk(i))}" target="_blank" rel="noopener" title="Abrir a aula desta atividade">Aula ↗</a>`:''}</div>
+  <div class="ttw"><button class="tit" data-a="open" aria-expanded="${open===i.id}">${esc(i.a)}${i.pf?' <span class="stg">'+weakList().length+' assunto(s)</span>':''}${nr?'<span class="stg">R'+((x.rv||0)+1)+'</span>':''}${nr&&nr<=today()?' <span class="due">· revisar '+(nr<today()?'(atrasada)':'hoje')+'</span>':''}</button></div>
   <button class="pl" data-a="play" aria-label="${on&&T.run?'Pausar':'Contar tempo neste assunto'}">${on&&T.run?IPA:IPL}</button>
   </div>`;
 }
