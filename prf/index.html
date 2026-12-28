@@ -419,6 +419,8 @@ window.WHATSAPP = '5571993558321';
 <div class="toast" id="toast" hidden role="status"></div>
 <script>
 function startApp(D,CTX){
+const CONC=D.concurso||'PRF',BANCA=D.banca||'Cebraspe';document.title='Empossaê · '+CONC;
+{const h=document.querySelector('.hero');if(h){const sm=h.querySelector('small');if(sm)sm.textContent='Concurso '+CONC;if(CONC!=='PRF'){const bg=h.querySelector('.hbg');if(bg)bg.remove();h.classList.add('nobg');const t=h.querySelector('h2');if(t)t.textContent='Meta por meta, até a farda.'}}}
 const DISC=D.discs.map(x=>x[0]);const TIPOS=['Teoria','Questões','Redação'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.codePointAt(0))>>>0;return h.toString(36)};
@@ -438,7 +440,7 @@ for(const w of BASEW){const its=ITEMS.filter(i=>i.w===w).sort((x,y)=>x.o-y.o);
   if(w>=2)ITEMS.push({w,o:its[Math.floor(its.length/2)].o-.5,d:TSTD,t:4,a:'Teste cumulativo: 20 a 30 questões misturando assuntos dos cronogramas 1 a '+(w-1),s:4,id:'tst'+w,x:1});
   ITEMS.push({w,o:999,d:SIMD,t:3,a:'Simulado do cronograma '+w+': questões de todas as matérias estudadas até aqui',s:5,id:'sim'+w,x:1,sim:1})}
 /* fechamento de edital: semanas 11 em diante (pesos do edital: Bloco I 55, Bloco II 30, Bloco III 35) */
-const FE=[[7,'Bateria de 30 questões: CTB (normas, veículos, habilitação)',5],[0,'Bateria de 25 questões: interpretação e tipologia',5],[9,'Bateria de 20 questões: todos os assuntos',4],[1,'Bateria de 20 questões: todos os assuntos',4],[7,'Bateria de 25 questões: Resoluções do CONTRAN',5],[8,'Bateria de 20 questões: todos os assuntos',4],[3,'Bateria de 15 questões: todos os assuntos',4],['pf','Pontos fracos (parte 1): refaça questões dos assuntos listados',5],['tst','Teste cumulativo: 30 questões misturando todo o edital',4],[7,'Bateria de 30 questões: infrações, penalidades, medidas e crimes',5],[2,'Bateria de 15 questões: todos os assuntos',3],[10,'Bateria de 20 questões: todos os assuntos',4],[5,'Bateria de 15 questões: todos os assuntos',3],[12,'Bateria de 20 questões: todas as leis do edital',4],[6,'Bateria de 10 questões: interpretação de texto',3],[4,'Bateria de 10 questões: todos os assuntos',3],[11,'Bateria de 15 questões: todos os assuntos',3],[13,'Bateria de 10 questões: todos os assuntos',3],[0,'Bateria de 20 questões: gramática e reescrita',5],['pf','Pontos fracos (parte 2): refaça questões dos assuntos listados',5],[14,'Discursiva: tema livre ligado à atuação da PRF',4],['sim','Simulado completo: 120 itens certo/errado, 4h30, como na prova',5]];
+const FE=D.fe||[[7,'Bateria de 30 questões: CTB (normas, veículos, habilitação)',5],[0,'Bateria de 25 questões: interpretação e tipologia',5],[9,'Bateria de 20 questões: todos os assuntos',4],[1,'Bateria de 20 questões: todos os assuntos',4],[7,'Bateria de 25 questões: Resoluções do CONTRAN',5],[8,'Bateria de 20 questões: todos os assuntos',4],[3,'Bateria de 15 questões: todos os assuntos',4],['pf','Pontos fracos (parte 1): refaça questões dos assuntos listados',5],['tst','Teste cumulativo: 30 questões misturando todo o edital',4],[7,'Bateria de 30 questões: infrações, penalidades, medidas e crimes',5],[2,'Bateria de 15 questões: todos os assuntos',3],[10,'Bateria de 20 questões: todos os assuntos',4],[5,'Bateria de 15 questões: todos os assuntos',3],[12,'Bateria de 20 questões: todas as leis do edital',4],[6,'Bateria de 10 questões: interpretação de texto',3],[4,'Bateria de 10 questões: todos os assuntos',3],[11,'Bateria de 15 questões: todos os assuntos',3],[13,'Bateria de 10 questões: todos os assuntos',3],[0,'Bateria de 20 questões: gramática e reescrita',5],['pf','Pontos fracos (parte 2): refaça questões dos assuntos listados',5],[14,'Discursiva: tema livre ligado à atuação da PRF',4],['sim','Simulado completo: 120 itens certo/errado, 4h30, como na prova',5]];
 const FEMAX=LASTB+40;
 for(let w=LASTB+1;w<=FEMAX;w++)FE.forEach(([d,a,s],n)=>{const it={w,o:n+1,s,id:'f'+w+'-'+n,x:1,fe:1};
   if(d==='pf')Object.assign(it,{d:PFD,t:5,a,pf:1});else if(d==='tst')Object.assign(it,{d:TSTD,t:4,a});else if(d==='sim')Object.assign(it,{d:SIMD,t:3,a,sim:1});else Object.assign(it,{d,t:d===14?2:1,a});ITEMS.push(it)});
@@ -540,7 +542,7 @@ function admHtml(){
    <label class="bk" style="width:max-content">Importar planilha (CSV)<input type="file" id="admCsvFile" accept=".csv,text/csv" hidden></label></div>
   <div class="lh" style="border-top:1px solid var(--line)">Flashcards<span>${FCD.length} assunto(s) · ${FCD.reduce((n,d)=>n+d.cards.length,0)} cards · ${[...new Set(FCD.map(d=>d.m))].join(', ')||'nenhuma matéria'}</span></div>
   <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Escolha o arquivo de flashcards de uma matéria (.json). Se a matéria já existir, ela é atualizada e o progresso dos alunos é mantido. As outras matérias não mudam.</span>
-   <label class="bk" style="width:max-content">Publicar flashcards (.json)<input type="file" id="admFcFile" accept=".json,application/json" hidden></label></div>`;
+   <label class="bk" style="width:max-content">Publicar flashcards (.json, pode escolher vários)<input type="file" id="admFcFile" accept=".json,application/json" multiple hidden></label></div>`;
 }
 const planoNome=k=>{if(!k)return 'Padrão';const p=(CTX.planos||[]).find(x=>x.k===k);return p?p.nome:k};
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -560,10 +562,10 @@ list.addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');i
 list.addEventListener('change',async e=>{if(e.target.id!=='admPlanoFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;const nm=document.querySelector('#admPlano [name=pn]').value.trim();if(!nm){toast('Digite o nome do cronograma antes de escolher o arquivo');return}
   if(await publishPlano(nm,f)){toast('Cronograma "'+nm+'" publicado. Recarregando…');setTimeout(()=>location.reload(),1200)}});
 list.addEventListener('submit',e=>{if(e.target.id==='admPlano')e.preventDefault()});
-list.addEventListener('change',async e=>{if(e.target.id!=='admFcFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const j=JSON.parse(await f.text());if(!j||!j.m||!Array.isArray(j.decks)||!j.decks.length)throw 0;
-    await CTX.fs.collection('conteudo').doc('flashcards').set({m:{[j.m]:JSON.stringify(j)}},{merge:true});
-    const s=await CTX.fs.collection('conteudo').doc('flashcards').get();fcLoad(s.data().m||{});renderList();toast('Flashcards de '+j.m+' publicados ('+j.decks.reduce((n,d)=>n+d.cards.length,0)+' cards)')}
+list.addEventListener('change',async e=>{if(e.target.id!=='admFcFile')return;const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  try{const m={};let n=0;for(const f of fs){const j=JSON.parse(await f.text());if(!j||!j.m||!Array.isArray(j.decks)||!j.decks.length)throw 0;m[j.m]=JSON.stringify(j);n+=j.decks.reduce((t,d)=>t+d.cards.length,0)}
+    await CTX.fs.collection('conteudo').doc('flashcards').set({m},{merge:true});
+    const s=await CTX.fs.collection('conteudo').doc('flashcards').get();fcLoad(s.data().m||{});renderList();const k=Object.keys(m);toast((k.length===1?'Flashcards de '+k[0]:'Flashcards de '+k.length+' matérias')+' publicados ('+n+' cards)')}
   catch(x){toast(x&&x.code?'Não foi possível publicar: '+x.code:'Arquivo de flashcards inválido')}});
 list.addEventListener('click',e=>{if(!e.target.closest('#admCsv'))return;const seen=new Set(),L=['Matéria;Assunto;Link da aula;Link das questões;Questões R1;Questões R2;Questões R3;Questões R4'];
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
@@ -681,7 +683,7 @@ function mdlHtml(i){const x=st(i.id),tabs=mdlTabs(i);if(!mtab||!tabs.some(t=>t[0
   let b='';
   if(mtab==='aula')b=`<h3>Aula</h3><div class="mchips"><span>Matéria: <b>${esc(DISC[i.d])}</b></span><span>Assunto: <b>${esc(String(i.a).replace(/^Questões:\s*/,''))}</b></span><span>Tipo: <b>${esc(TIPOS[i.t])}</b></span></div>
     ${lk(i)?`<a class="mgo" href="${esc(lk(i))}" target="_blank" rel="noopener">▶ Abrir aula no curso ↗</a><p class="lsub">Abre no Caveira. É preciso estar logado na sua conta do curso.</p>`:'<p class="mempty">Ainda não há link de aula para este assunto.</p>'}`;
-  else if(mtab==='quest')b=`<h3>Questões</h3><div class="mchips"><span>Banca: <b>Cebraspe</b></span><span>Caderno: <b>${stage?'Revisão R'+stage:'1ª vez'}</b></span><span>Feitas: <b>${esc(x.q||0)}</b></span><span>Acertos: <b>${x.q?pct(+x.ac||0,+x.q)+'%':'–'}</b></span></div>
+  else if(mtab==='quest')b=`<h3>Questões</h3><div class="mchips"><span>Banca: <b>${esc(BANCA)}</b></span><span>Caderno: <b>${stage?'Revisão R'+stage:'1ª vez'}</b></span><span>Feitas: <b>${esc(x.q||0)}</b></span><span>Acertos: <b>${x.q?pct(+x.ac||0,+x.q)+'%':'–'}</b></span></div>
     ${ql?`<a class="mgo" href="${esc(ql)}" target="_blank" rel="noopener">✔ Resolver questões ↗</a><p class="lsub">Depois de resolver, aperte <b>Finalizar atividade</b> e registre quantas fez e quantas acertou.</p>`:isRev&&rv===4?'':'<p class="mempty">Ainda não há caderno de questões para este assunto.</p>'}`;
   if(mtab==='quest'&&isRev)b=`<div class="mrev"><b>Revisão R${rv+1}${rv===4?' · caderno de erros':''}</b> · cerca de ${RMIN[rv]} min${rv===4?'<br>Monte no TEC um caderno só com as questões que você errou neste assunto (1ª vez, R1 a R4) e resolva todas de novo.':'<br>Revise os flashcards ou o resumo e refaça as questões que você errou antes.'}</div>`+b;
   if(mtab==='quest'&&i.x)b=`<h3>${esc(TIPOS[i.t]||'Atividade')}</h3><p class="mempty">Quando terminar, aperte <b>Finalizar</b> para registrar.</p>`;
@@ -727,7 +729,7 @@ function weakList(){const out=[];for(const i of ITEMS){if(i.x)continue;const x=s
 function noteFor(i){
   if(i.pf){const L=weakList();return `<div class="note">${L.length?'<b>Seus pontos fracos agora</b> (abaixo de 70%, piores primeiro):<ol style="margin:6px 0 0;padding-left:20px">'+L.slice(0,12).map(([p,w])=>`<li>${esc(DISC[w.d])}: ${esc(w.a)} · <b>${Math.round(p*100)}%</b></li>`).join('')+'</ol>'+(L.length>12?`<div>e mais ${L.length-12}.</div>`:''):'Nenhum ponto fraco registrado: todos os assuntos com questões estão em 70% ou mais. Use este bloco para os assuntos de ★★★★★ que você sente menos seguros.'}</div>`}
   if(i.t===4)return '<div class="note">Teste cumulativo: questões misturando matérias e assuntos já estudados, sem consultar material. Registre questões e acertos para medir sua retenção.</div>';
-  if(i.sim)return '<div class="note">Simulado: certo/errado no estilo Cebraspe, cronometrado e sem consulta, misturando todas as matérias. Lembre que na prova um item errado anula um certo.</div>';
+  if(i.sim)return '<div class="note">'+esc(D.simtxt||'Simulado: certo/errado no estilo Cebraspe, cronometrado e sem consulta, misturando todas as matérias. Lembre que na prova um item errado anula um certo.')+'</div>';
   if(i.fe)return '<div class="note">Resolução massiva de questões: só questões, sem teoria nova. Corrija na hora e anote os erros nas anotações.</div>';
   return '';
 }
@@ -824,7 +826,7 @@ function renderSide(){
   const u=CTX.user,nm=u.displayName||(u.email||'').split('@')[0],ini=(nm.split(/\s+/).map(s=>s[0]).join('').slice(0,2)||'?').toUpperCase();
   const t=today(),nrev=revCount(),nal=alertas().length,cw=curWeek();
   const cur=k=>`aria-current="${view===k&&!(k==='sem'&&week!==cw)}"`;
-  el.innerHTML=`<div class="sbrand">${SI.shield}Cronograma <em>PRF</em><button class="sclose" data-nav="close" aria-label="Fechar menu">✕</button><button class="scol" data-nav="col" aria-label="${document.body.classList.contains('sc')?'Expandir menu':'Minimizar menu'}" title="${document.body.classList.contains('sc')?'Expandir menu':'Minimizar menu'}">${document.body.classList.contains('sc')?'»':'«'}</button></div>
+  el.innerHTML=`<div class="sbrand">${SI.shield}Cronograma <em>${esc(CONC)}</em><button class="sclose" data-nav="close" aria-label="Fechar menu">✕</button><button class="scol" data-nav="col" aria-label="${document.body.classList.contains('sc')?'Expandir menu':'Minimizar menu'}" title="${document.body.classList.contains('sc')?'Expandir menu':'Minimizar menu'}">${document.body.classList.contains('sc')?'»':'«'}</button></div>
   <div class="suser"><i>${esc(ini)}</i><div style="min-width:0"><b>${esc(nm)}</b><span>${esc(u.email||'')}</span></div></div>
   <div class="sperf"><small>Desempenho total</small><b>${q?(a/q*100).toFixed(1).replace('.',',')+'%':'–'}</b><span>${a} acertos de ${q} questões</span>
    <div class="sg"><div><strong>${hmTxt(sec)}</strong>estudadas</div><div><strong>${dn}/${tot}</strong>atividades</div></div></div>
@@ -1144,7 +1146,8 @@ body{background:linear-gradient(180deg,#0f1113 0%,#15181b 45%,#1a1d21 100%) fixe
 .gbg i,.hbg i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;animation:fadeSlide 28s infinite}
 .gbg i:nth-child(1){animation-delay:0s}.hbg i{animation:fadeHero 16s infinite}.hbg i:nth-child(2){animation-delay:8s}
 @keyframes fadeHero{0%{opacity:0}6%{opacity:1}50%{opacity:1}56%{opacity:0}100%{opacity:0}}
-.hbg i{opacity:1!important;animation:none!important}.htxt,.hbg::after{animation:none;opacity:1}
+.hbg i{opacity:1!important;animation:none!important}
+.hero.nobg{background:linear-gradient(135deg,#1d2126 0%,#2a2410 100%)}.htxt,.hbg::after{animation:none;opacity:1}
 @media (prefers-reduced-motion:reduce){.htxt,.hbg::after{opacity:1}}
 .gbg i:nth-child(2){animation-delay:7s}
 .gbg i:nth-child(3){animation-delay:14s}
