@@ -550,7 +550,11 @@ function admHtml(){
    <label class="bk" style="width:max-content">Importar planilha (CSV)<input type="file" id="admCsvFile" accept=".csv,text/csv" hidden></label></div>
   <div class="lh" style="border-top:1px solid var(--line)">Flashcards<span>${FCD.length} assunto(s) · ${FCD.reduce((n,d)=>n+d.cards.length,0)} cards · ${[...new Set(FCD.map(d=>d.m))].join(', ')||'nenhuma matéria'}</span></div>
   <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Escolha o arquivo de flashcards de uma matéria (.json). Se a matéria já existir, ela é atualizada e o progresso dos alunos é mantido. As outras matérias não mudam.</span>
-   <label class="bk" style="width:max-content">Publicar flashcards (.json, pode escolher vários)<input type="file" id="admFcFile" accept=".json,application/json" multiple hidden></label></div>`;
+   <label class="bk" style="width:max-content">Publicar flashcards (.json, pode escolher vários)<input type="file" id="admFcFile" accept=".json,application/json" multiple hidden></label></div>
+  <div class="lh" style="border-top:1px solid var(--line)">Corrigir datas das revisões<span>só na sua conta</span></div>
+  <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Atividades que você marcou como feitas <b>antes</b> desta data (por exemplo, em testes) passam a contar as revisões a partir dela. Assim, só aparecem em revisão no dia certo. Atividades que já tiveram revisão feita não mudam.</span>
+   <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">Comecei a estudar de verdade em<input type="date" id="admFixDt" value="${addDays(today(),-2)}" max="${today()}" style="padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--bg,#111);color:var(--ink)"></label>
+   <button class="bk" id="admFixBtn" type="button" style="width:max-content;align-self:end">Corrigir minhas revisões</button></div>`;
 }
 const planoNome=k=>{if(!k)return 'Padrão';const p=(CTX.planos||[]).find(x=>x.k===k);return p?p.nome:k};
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -579,6 +583,9 @@ list.addEventListener('click',e=>{if(!e.target.closest('#admCsv'))return;const s
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
   for(const i of ITEMS){if(i.x)continue;const k=lkey(i);if(seen.has(k))continue;seen.add(k);L.push([q(DISC[i.d]),q(String(i.a).replace(/^Questões:\s*/,'')),q(LINKS[k]||''),q(LINKS['q'+k.slice(1)]||''),...[1,2,3,4].map(n=>q(LINKS['q'+n+k.slice(1)]||''))].join(';'))}
   const bl=new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='links-das-aulas.csv';document.body.appendChild(a);a.click();a.remove()});
+list.addEventListener('click',e=>{if(e.target.id!=='admFixBtn')return;const d0=(document.getElementById('admFixDt')||{}).value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d0||'')){toast('Escolha a data.');return}
+  let n=0;for(const i of ITEMS){if(i.x)continue;const x=st(i.id);if(x.st===2&&x.dt&&x.dt<d0&&!(x.rv>0)&&!(x.rh&&x.rh.length)&&!x.ld){change(i.id,{dt:d0},true);n++}}
+  render();toast(n?n+' atividade(s) corrigida(s): revisões contando a partir de '+d0.split('-').reverse().join('/'):'Nenhuma atividade precisava de correção.')});
 list.addEventListener('change',async e=>{if(e.target.id!=='admCsvFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;
   const txt=(await f.text()).replace(/^\ufeff/,'');const sep=(txt.split(/\r?\n/)[0].match(/;/g)||[]).length>=(txt.split(/\r?\n/)[0].match(/,/g)||[]).length?';':',';
   const parse=l=>{const out=[];let cur='',inq=false;for(let j=0;j<l.length;j++){const c=l[j];if(inq){if(c==='"'){if(l[j+1]==='"'){cur+='"';j++}else inq=false}else cur+=c}else if(c==='"')inq=true;else if(c===sep){out.push(cur);cur=''}else cur+=c}out.push(cur);return out.map(v=>v.trim())};
@@ -680,7 +687,7 @@ function rowHtml(i,showWeek){
   <span class="stars" aria-label="Relevância ${i.s} de 5">${starHtml(i.s)}</span>
   <span class="tm">${hm(x.sec)}</span>
   <span class="pf ${p===null?'':p<70?'lo':p>=80?'hi':''}">${p===null?'–':p+'%'}</span></div>
-  <div class="ttw"><button class="tit" data-a="open" aria-expanded="${open===i.id}">${esc(i.a)}${i.pf?' <span class="stg">'+weakList().length+' assunto(s)</span>':''}${nr?'<span class="stg">R'+((x.rv||0)+1)+'</span>':''}${nr&&nr<=today()?' <span class="due">· revisar '+(nr<today()?'(atrasada)':'hoje')+'</span>':''}</button></div>
+  <div class="ttw"><button class="tit" data-a="open" aria-expanded="${open===i.id}">${esc(i.a)}${i.pf?' <span class="stg">'+weakList().length+' assunto(s)</span>':''}${nr?'<span class="stg">R'+((x.rv||0)+1)+'</span>':''}${nr&&nr<=today()?' <span class="due">· revisão</span>':''}</button></div>
   <button class="pl" data-a="play" aria-label="${on&&T.run?'Pausar':'Contar tempo neste assunto'}">${on&&T.run?IPA:IPL}</button>
   </div>`;
 }
