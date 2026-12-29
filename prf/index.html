@@ -374,10 +374,10 @@ body.mopen{overflow:hidden}
 .stars s{text-decoration:none;color:var(--line)}
 .tm,.pf{font:600 15px "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
 .pf.lo{color:var(--r)}.pf.hi{color:var(--g)}
-.chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;display:grid;place-items:center;color:transparent}
+.chk{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);background:none;display:grid;place-items:center;color:transparent;align-self:center;justify-self:center}
 .row.done .chk{background:var(--g);border-color:var(--g);color:#fff}
-.chk svg{width:20px;height:20px}
-.chk{width:20px!important;height:20px!important;border-width:1.5px!important;justify-self:center}.chk svg{width:11px!important;height:11px!important}
+.chk svg{width:9px;height:9px}
+.chk{width:16px!important;height:16px!important;border-width:1.5px!important;justify-self:center}.chk svg{width:9px!important;height:9px!important}
 .pl{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center}
 .row.on .pl{background:var(--y);border-color:var(--y);color:#111}
 .pl svg{width:16px;height:16px}
@@ -671,9 +671,10 @@ const IPA='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14
 function rowHtml(i,showWeek){
   const x=st(i.id),q=+x.q||0,a=+x.ac||0,p=q?Math.round(a/q*100):null,on=T.item===i.id;
   const nr=nextRev(i.id);
-  return `<div class="row${x.st===2?' done':''}${on?' on':''}" data-id="${i.id}">
+  const ok=view==='rev'?x.ld===today():x.st===2;
+  return `<div class="row${ok?' done':''}${on?' on':''}" data-id="${i.id}">
   <span class="n">${showWeek?i.w+'.'+i.k:i.k}</span>
-  <button class="chk" data-a="chk" aria-label="Marcar como concluído" aria-pressed="${x.st===2}">${ICK}</button>
+  <span class="chk" role="img" aria-label="${ok?(view==='rev'?'Revisão feita hoje':'Concluída'):'Pendente'}" title="${ok?'':'Toque na atividade e use Finalizar atividade'}">${ICK}</span>
   <span class="disc">${esc(DISC[i.d])}</span>
   <div class="meta"><span class="pill T${i.t}">${TIPOS[i.t]}</span>
   <span class="stars" aria-label="Relevância ${i.s} de 5">${starHtml(i.s)}</span>
@@ -969,6 +970,7 @@ list.addEventListener('click',e=>{
   if(b.dataset.a==='fsave'){const bx=b.closest('.fin'),r=finSum(bx),g=k=>bx.querySelector(`[data-g=${k}]`),ra=n=>(bx.querySelector(`input[name=${n}]:checked`)||{}).value||'';
     const sec=Math.max(0,Math.floor(+g('h').value||0))*3600+Math.min(59,Math.max(0,Math.floor(+g('m').value||0)))*60;
     if(r.a>r.q){toast('Os acertos não podem passar das questões resolvidas.');return}
+    if(!sec){toast('Coloque o tempo que você estudou (horas e minutos).');return}
     const er={};
     const isRev=x.st===2&&x.dt&&(x.rv||0)<5&&nextRev(id)<=today();
     if(isRev){if(!(r.q>0)){toast('Preencha quantas questões você resolveu na revisão.');return}
@@ -978,11 +980,11 @@ list.addEventListener('click',e=>{
       else{nv=Math.max(0,rv-1);msg=['dn',`${Math.round(p*100)}%: ${nv===rv?'repete a R1 em 7 dias':'voltou para a R'+(nv+1)+' e reaparece em '+RV[nv]+' dias'}.`]}
       const nt=g('nt').value.trim();
       change(id,Object.assign({rv:nv,ld:today(),rh:[...(x.rh||[]),Object.assign({d:today(),q:r.q,a:r.a,e:rv},sec?{t:sec}:{},ra('rb')==='s'?{s:1}:{},ra('gb')?{gb:ra('gb')}:{},Object.keys(er).length?{er}:{})]},nt?{nt:(x.nt?x.nt+'\n':'')+nt}:{}),true);logDay(sec);rmsg[id]=msg;fin=null;open=null;render();toast('Revisão registrada ✓ '+msg[1]);return}
-    const p={st:2,dt:x.dt||today(),q:g('q').value===''?'':r.q,ac:g('a').value===''?'':r.a,sec,nt:g('nt').value};
+    const p={st:2,dt:x.st===2&&x.dt?x.dt:today(),q:g('q').value===''?'':r.q,ac:g('a').value===''?'':r.a,sec,nt:g('nt').value};
     change(id,p,true);logDay(Math.max(0,sec-(x.sec||0)));fin=null;open=null;render();toast('Atividade finalizada ✓');return}
   if(b.dataset.a==='mclose'){open=null;mtab=null;renderList();return}
   if(b.dataset.a==='mprev'||b.dataset.a==='mnext'){const ids=[...list.querySelectorAll('.row[data-id]:not(.mbox)')].map(r=>r.dataset.id);const k=ids.indexOf(id);const n=ids[k+(b.dataset.a==='mnext'?1:-1)];if(n){open=n;mtab=null;fin=null;renderList()}return}
-  if(b.dataset.a==='chk'){if(x.st===2)change(id,{st:1},true);else{change(id,{st:2,dt:x.dt||today()},true);logDay(0)}render();}
+  if(b.dataset.a==='chk'){}
   else if(b.dataset.a==='reg'){const row=b.closest('.row');const g=s=>row.querySelector(s);const v=k=>Math.max(0,Math.floor(+g(`[data-t=${k}]`).value||0));
     const p={st:+g('[data-f=st]').value,q:g('[data-f=q]').value===''?'':Math.max(0,+g('[data-f=q]').value),ac:g('[data-f=ac]').value===''?'':Math.max(0,+g('[data-f=ac]').value),sec:v('h')*3600+Math.min(59,v('m'))*60+Math.min(59,v('s')),nt:g('[data-f=nt]').value};
     if(p.q!==''&&p.ac!==''&&p.ac>p.q){toast('Os acertos não podem passar das questões feitas.');return}
@@ -1008,7 +1010,7 @@ list.addEventListener('click',e=>{
 list.addEventListener('change',e=>{
   if(e.target.dataset.t){const r=e.target.closest('.row'),id=r.dataset.id;const v=k=>Math.max(0,Math.floor(+r.querySelector(`[data-t=${k}]`).value||0));const sec=v('h')*3600+Math.min(59,v('m'))*60+Math.min(59,v('s'));change(id,{sec},true);renderKpis();const tm=r.querySelector('.tm');if(tm)tm.textContent=hm(sec);setTF(id);return}
   const f=e.target.dataset.f;if(!f)return;const id=e.target.closest('.row').dataset.id;const v=e.target.value;
-  if(f==='st'){const n=+v;change(id,n===2?{st:2,dt:st(id).dt||today()}:{st:n},true)}
+  if(f==='st'){const n=+v,o=st(id);change(id,n===2?(o.st===2?{st:2}:{st:2,dt:today(),rv:0,ld:''}):{st:n,dt:'',rv:0,ld:''},true)}
   else if(f==='rv')change(id,{rv:+v},true);
   else if(f==='dt')change(id,{dt:v},true);
   else if(f==='tm'){const m=v.trim().match(/^(\d+)(?::(\d{1,2}))?$/);if(m)change(id,{sec:(+m[1])*3600+(+(m[2]||0))*60},true)}
