@@ -400,7 +400,8 @@ body.mopen{overflow:hidden}
 .bzm{margin:10px 0}
 .bzin{margin-top:14px}.bzpages{display:flex;flex-direction:column;align-items:center;gap:12px}.bzpages canvas{max-width:100%;border-radius:6px;box-shadow:0 3px 14px rgba(0,0,0,.45);background:#fff}
 .bzg{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card,#1b1e24);border:1px solid var(--line,#2a2f38);border-radius:12px;padding:12px 14px;margin:8px 0;color:inherit;font:inherit;cursor:pointer}
-.bzg:hover{border-color:var(--y)}.bzgi{font-size:22px}.bzgt{flex:1;font-weight:700;font-size:15px}.bzgt small{display:block;font-weight:500;font-size:12px;opacity:.65;margin-top:2px}.bzgo{color:var(--y);font-weight:700;font-size:13px;white-space:nowrap}
+.bzg:hover{border-color:var(--y)}.bzgi{font-size:22px}
+.bzgi svg{width:22px;height:22px;color:#ff8a80;display:block}.bzgt{flex:1;font-weight:700;font-size:15px}.bzgt small{display:block;font-weight:500;font-size:12px;opacity:.65;margin-top:2px}.bzgo{color:var(--y);font-weight:700;font-size:13px;white-space:nowrap}
 #bzv{position:fixed;inset:0;z-index:9999;background:rgba(8,9,12,.96);display:flex;flex-direction:column}
 .bzvh{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0F1115;border-bottom:3px solid var(--y);color:#fff}.bzvh b{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bzvh button{background:#1E2229;color:#fff;border:1px solid #2E333C;border-radius:9px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}.bzvh button[data-bzv=dl]{background:var(--y);color:#111;border-color:var(--y)}
@@ -1087,7 +1088,7 @@ function alrHtml(){const al=alertas();
   :'<div class="empty">Nenhum alerta. Quando você errar muito um assunto (menos de 60% em 10 questões ou mais), ele aparece aqui com o que fazer.</div>');
 }
 function pdfHtml(){esLoad();return `<div class="lh">PDFs<span>Toque na matéria para ver os arquivos.</span></div>`+BASED.map((n,d)=>{const l=PDFS.filter(p=>p.d===d),es=(ESG[n]||[]).filter(g=>g&&g.pdf),nt=l.length+es.length;
-  return `<div class="acc" data-acc><button type="button"><i>›</i>${esc(n)}<span>${nt} PDF${nt===1?'':'s'}</span></button><div class="accb">${es.map(g=>`<button type="button" class="bzg" data-bzpdf="${esc(g.pdf)}" data-bzt="${esc(g.t)}" data-kind="es">${SI.pdf}${esc(g.t)}<span>PDF de estudo</span></button>`).join('')}${nt?l.map(p=>`<a class="pdfl" href="${esc(p.u)}" target="_blank" rel="noopener">${SI.pdf}${esc(p.t)}<span>abrir ↗</span></a>`).join(''):'<div style="font-size:14px;color:var(--mute)">Nenhum PDF nesta matéria ainda.</div>'}</div></div>`}).join('')}
+  return `<div class="acc" data-acc><button type="button"><i>›</i>${esc(n)}<span>${nt} PDF${nt===1?'':'s'}</span></button><div class="accb">${es.map(g=>`<button type="button" class="bzg" data-bzpdf="${esc(g.pdf)}" data-bzt="${esc(g.t)}" data-kind="es"><span class="bzgi">${SI.pdf}</span><span class="bzgt">${esc(g.t)}</span><span class="bzgo">PDF de estudo</span></button>`).join('')}${nt?l.map(p=>`<a class="pdfl" href="${esc(p.u)}" target="_blank" rel="noopener">${SI.pdf}${esc(p.t)}<span>abrir ↗</span></a>`).join(''):'<div style="font-size:14px;color:var(--mute)">Nenhum PDF nesta matéria ainda.</div>'}</div></div>`}).join('')}
 const QBOPEN=new Set();let QBIX=null;
 function qbHtml(){if(!QBIX){qbIdx().then(ix=>{QBIX=ix||{};if(view==='qb'&&!QZ)renderList()});return `<div class="lh">Banco de questões<span>Carregando…</span></div>`}
   const mats=BASED.map((n,d)=>({n,d})).filter(o=>QBIX[o.n]);
