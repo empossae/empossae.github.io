@@ -379,6 +379,9 @@ body.mopen{overflow:hidden}
 }
 
 /* ---------- alertas, PDFs e Bizu ---------- */
+.qbr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.qbr:last-child{border-bottom:none}
+.qbn{font-size:12px;font-weight:800;color:var(--mute);min-width:22px}.qba{flex:1;min-width:0}.qba b{display:block;font-size:14.5px}.qba small{font-size:12.5px;color:var(--mute)}
+.qbgo{background:var(--y);color:#111;border:none;border-radius:8px;padding:8px 14px;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap}
 .alr{display:grid;gap:10px;padding:14px 16px 18px}
 .alc{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:#1a1d21;border:1px solid var(--line);border-left:4px solid var(--c,#ff7b72);border-radius:12px;padding:12px 14px}
 .alc .pc{font:700 28px/1 "Barlow Condensed",sans-serif;color:var(--c,#ff7b72);min-width:62px;text-align:center}
@@ -734,7 +737,7 @@ function _unused(){
   const b=document.getElementById('adiar');if(b)b.onclick=()=>{M.adi[w]=(M.adi[w]||0)+1;mSave();renderPainel();toast('Meta adiada para '+MES(addDays(ini,7+M.adi[w])))};
 }
 function renderKpis(){
-  document.getElementById('kpis').hidden=['sem','alr','pdf','bizu','adm','fc'].includes(view);renderPainel();if(view==='sem')renderSide();
+  document.getElementById('kpis').hidden=['sem','alr','pdf','bizu','adm','fc','qb'].includes(view);renderPainel();if(view==='sem')renderSide();
   const its=view==='sem'?ITEMS.filter(i=>i.w===week):ITEMS.filter(i=>!i.x);
   const k=kpis(its);if(view!=='sem')k[0][1]='itens do edital concluídos';
   document.getElementById('kpis').innerHTML=k.map(([v,l])=>`<div class="kpi"><b class="num">${esc(v)}</b><span>${l}</span></div>`).join('');
@@ -865,7 +868,7 @@ try{QR=JSON.parse(localStorage.getItem(LS+'-qr')||'{}')}catch(e){QR={}}
 const qrSave=()=>{try{localStorage.setItem(LS+'-qr',JSON.stringify(QR))}catch(e){}};
 const qslug=m=>'q-'+String(m).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 async function qbIdx(){if(QBidx)return QBidx;try{const s=await CTX.fs.collection('conteudo').doc('questoes').get();QBidx=s.exists?(s.data().idx||{}):{}}catch(e){QBidx={}}return QBidx}
-function qbMat(m){if(QB[m]!==undefined)return;if(QBload[m])return;QBload[m]=(async()=>{const ix=await qbIdx();let v=null;if(ix[m]){try{const s=await CTX.fs.collection('conteudo').doc(ix[m]).get();const j=s.exists?JSON.parse(s.data().json):null;if(j)v=(j.decks||[]).map(d=>({a:d.a,src:(d.src||[d.a]).map(fcNorm),qs:d.qs||[]}))}catch(e){}}QB[m]=v;QBload[m]=null;if(open)renderList()})()}
+function qbMat(m){if(QB[m]!==undefined)return;if(QBload[m])return;QBload[m]=(async()=>{const ix=await qbIdx();let v=null;if(ix[m]){try{const s=await CTX.fs.collection('conteudo').doc(ix[m]).get();const j=s.exists?JSON.parse(s.data().json):null;if(j)v=(j.decks||[]).map(d=>({a:d.a,src:(d.src||[d.a]).map(fcNorm),qs:d.qs||[]}))}catch(e){}}QB[m]=v;QBload[m]=null;if(open||(view==='qb'&&!QZ))renderList()})()}
 const qbOf=i=>{if(!i||i.x)return null;const m=DISC[i.d];if(QB[m]===undefined){qbMat(m);return undefined}if(!QB[m])return null;const k=fcNorm(i.a),seen=new Set(),qs=[];for(const d of QB[m])if(d.src.includes(k))for(const q of d.qs)if(!seen.has(q.id)){seen.add(q.id);qs.push(q)}return qs.length?qs:null};
 function qzPick(all,stage){if(!stage)return all.slice(0,30);const wr=all.filter(q=>QR[q.id]&&QR[q.id].w>0);if(stage===4)return wr.length?wr:all.slice();
   const last=all.filter(q=>QR[q.id]&&QR[q.id].ok===false),rest=all.filter(q=>!last.includes(q)).sort((a,b)=>((QR[a.id]||{}).d||'').localeCompare((QR[b.id]||{}).d||'')||all.indexOf(a)-all.indexOf(b));return last.concat(rest).slice(0,Math.max(10,last.length))}
@@ -969,7 +972,7 @@ const lkey=i=>'k:'+i.d+'|'+String(i.a).replace(/^Aula \d+\s*[–-]\s*/,'').repla
 function lk(i){if(!i||i.x)return '';return LINKS[lkey(i)]||''}
 function lq(i){if(!i||i.x)return '';return LINKS['q'+lkey(i).slice(1)]||''}
 function lqr(i,n){if(!i||i.x)return '';return LINKS['q'+n+lkey(i).slice(1)]||lq(i)}
-const SI={meta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg>',
+const SI={qb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg>',meta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg>',
 cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
 rev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg>',
 alr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
@@ -1004,6 +1007,7 @@ function renderSide(){
    <hr>
    <button data-nav="pdf" ${cur('pdf')}>${SI.pdf}PDFs${PDFS.length?`<em style="background:#22262b;color:var(--mute)">${PDFS.length}</em>`:''}</button>
    <button data-nav="bizu" ${cur('bizu')}>${SI.bizu}Bizu</button>
+   <button data-nav="qb" ${cur('qb')}>${SI.qb}Banco de questões</button>
    ${FCD.length?`<button data-nav="fc" ${cur('fc')}>${SI.fc}Flashcards${fcDue().length?`<em>${fcDue().length}</em>`:''}</button>`:''}
    ${CTX.isAdmin?`<hr><button data-nav="adm" ${cur('adm')}>${SI.adm}Administração</button>`:''}
   </nav>`;
@@ -1030,6 +1034,19 @@ function alrHtml(){const al=alertas();
 }
 function pdfHtml(){return `<div class="lh">PDFs<span>Toque na matéria para ver os arquivos. Eles abrem numa nova aba.</span></div>`+BASED.map((n,d)=>{const l=PDFS.filter(p=>p.d===d);
   return `<div class="acc" data-acc><button type="button"><i>›</i>${esc(n)}<span>${l.length} PDF${l.length===1?'':'s'}</span></button><div class="accb">${l.length?l.map(p=>`<a class="pdfl" href="${esc(p.u)}" target="_blank" rel="noopener">${SI.pdf}${esc(p.t)}<span>abrir ↗</span></a>`).join(''):'<div style="font-size:14px;color:var(--mute)">Nenhum PDF nesta matéria ainda.</div>'}</div></div>`}).join('')}
+const QBOPEN=new Set();let QBIX=null;
+function qbHtml(){if(!QBIX){qbIdx().then(ix=>{QBIX=ix||{};if(view==='qb'&&!QZ)renderList()});return `<div class="lh">Banco de questões<span>Carregando…</span></div>`}
+  const mats=BASED.map((n,d)=>({n,d})).filter(o=>QBIX[o.n]);
+  if(!mats.length)return `<div class="lh">Banco de questões<span>As questões das matérias vão aparecer aqui assim que forem publicadas.</span></div>`;
+  return `<div class="lh">Banco de questões<span>Questões reais da Cebraspe, separadas por matéria e assunto, na ordem do curso. Toque na matéria e escolha o assunto.</span></div>`+mats.map(({n,d})=>{qbMat(n);const L=QB[n],op=QBOPEN.has(n);
+    let rows='',tot=0,feitas=0,acs=0;
+    if(L===undefined)rows='<div class="mut" style="padding:6px 0">Carregando questões…</div>';
+    else if(!L)rows='<div class="mut" style="padding:6px 0">Nenhuma questão nesta matéria ainda.</div>';
+    else{const seen=new Set(),its=ITEMS.filter(i=>i.d===d&&!i.x).filter(i=>{const k=fcNorm(abase(i.a));if(seen.has(k))return false;const qs=qbOf(i);if(!qs)return false;seen.add(k);return true});
+      const all=new Set();rows=its.map((i,k)=>{const qs=qbOf(i),f=qs.filter(q=>QR[q.id]),a=f.filter(q=>QR[q.id].ok).length;qs.forEach(q=>all.add(q.id));
+        return `<div class="qbr"><span class="qbn">${String(k+1).padStart(2,'0')}</span><div class="qba"><b>${esc(abase(i.a))}</b><small>${qs.length} ${qs.length===1?'questão':'questões'}${f.length?` · ${f.length} feita${f.length===1?'':'s'} · ${pct(a,f.length)}% de acerto`:''}</small></div><button type="button" class="qbgo" data-qbgo="${esc(i.id)}">Resolver ›</button></div>`}).join('')||'<div class="mut">Nenhuma questão nesta matéria ainda.</div>';
+      tot=all.size;all.forEach(id=>{if(QR[id]){feitas++;if(QR[id].ok)acs++}})}
+    return `<div class="acc${op?' open':''}" data-acc data-qbm="${esc(n)}"><button type="button"><i>›</i>${esc(n)}<span>${L?tot+' questões'+(feitas?' · '+feitas+' feitas':''):''}</span></button><div class="accb">${rows}</div></div>`}).join('')}
 function bizuHtml(){return `<div class="lh">Bizu<span>Resumo dos assuntos de cada matéria. Toque na matéria para abrir.</span></div>`+BASED.map((n,d)=>{const its=ITEMS.filter(i=>i.d===d&&!i.x);if(!its.length)return '';const fe=its.filter(i=>BIZU[i.id]).length;
   return `<div class="acc" data-acc><button type="button"><i>›</i>${esc(n)}<span>${fe}/${its.length} resumos</span></button><div class="accb">${its.map(i=>`<div class="bz"><b>${esc(i.a)}</b><p>${BIZU[i.id]?esc(BIZU[i.id]):'Resumo em breve.'}</p></div>`).join('')}</div></div>`}).join('')}
 function pdfAdmHtml(){return `<div class="lh" style="border-top:1px solid var(--line)">PDFs<span>${PDFS.length} arquivo(s). Cole o link de compartilhamento do Google Drive.</span></div>
@@ -1046,7 +1063,8 @@ async function pdfSave(l){try{await CTX.fs.collection('conteudo').doc('pdfs').se
   if(view==='pdf'||view==='bizu')renderList();renderSide()})();
 document.getElementById('list').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){const i=BYID[g.dataset.go];week=i.w;view='sem';open=i.id;render();setTimeout(()=>{const r=document.querySelector(`.row[data-id="${i.id}"]`);if(r)r.scrollIntoView({block:'center'})},50);return}
-  const ac=e.target.closest('[data-acc]>button');if(ac){ac.parentElement.classList.toggle('open');return}
+  const qg=e.target.closest('[data-qbgo]');if(qg){qzOpen(qg.dataset.qbgo);return}
+  const ac=e.target.closest('[data-acc]>button');if(ac){const P=ac.parentElement;P.classList.toggle('open');if(P.dataset.qbm){if(P.classList.contains('open'))QBOPEN.add(P.dataset.qbm);else QBOPEN.delete(P.dataset.qbm)}return}
   const pd=e.target.closest('[data-pdfdel]');if(pd&&CTX.isAdmin){const k=+pd.dataset.pdfdel;if(!confirm('Remover o PDF "'+PDFS[k].t+'"?'))return;pdfSave(PDFS.filter((_,j)=>j!==k)).then(ok=>{if(ok){toast('PDF removido');renderList();renderSide()}})}
 });
 document.getElementById('list').addEventListener('submit',async e=>{if(e.target.id!=='pdfForm')return;e.preventDefault();const f=e.target;const u=f.u.value.trim();
@@ -1071,6 +1089,7 @@ function renderListBase(){
   }else if(view==='alr'){L.innerHTML=alrHtml();
   }else if(view==='pdf'){L.innerHTML=pdfHtml();
   }else if(view==='bizu'){L.innerHTML=bizuHtml();
+  }else if(view==='qb'){L.innerHTML=qbHtml();
   }else if(view==='fc'){L.innerHTML=fcHtml();
   }else{
     const TOV=[[/^Proporcionalidade – (Divisão|Números) diretamente/,'Grandezas diretamente proporcionais'],[/^Proporcionalidade – (Divisão|Números) inversamente/,'Grandezas inversamente proporcionais'],
