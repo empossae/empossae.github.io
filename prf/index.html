@@ -1095,7 +1095,7 @@ async function bzOpen(f,t){let ov=document.getElementById('bzv');if(ov)ov.remove
   ov.innerHTML=`<div class="bzvh"><b>${esc(t||'Bizu')}</b><button type="button" data-bzv="dl">Baixar</button><button type="button" data-bzv="x" aria-label="Fechar">✕</button></div><div class="bzvb"><p class="bzvl">Abrindo o PDF…</p></div>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';const B=ov.querySelector('.bzvb');
   ov.addEventListener('click',async e=>{const a=e.target.closest('[data-bzv]');if(!a)return;if(a.dataset.bzv==='x'){ov.remove();document.body.style.overflow='';return}
-    try{const u=await bzBytes(f);const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));const l=document.createElement('a');l.href=url;l.download=f;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}catch(x){toast('Não foi possível baixar o PDF')}});
+    try{const u=await bzBytes(f);const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));const nm='Bizu - '+String(t||'Empossae').normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim()+'.pdf';const l=document.createElement('a');l.href=url;l.download=nm;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),300000)}catch(x){toast('Não foi possível baixar o PDF')}});
   try{const [u,lib]=await Promise.all([bzBytes(f),pdfjsLoad()]);const doc=await lib.getDocument({data:u.slice()}).promise;B.innerHTML='';
     const W=Math.min(B.clientWidth-24,640),dpr=Math.min(window.devicePixelRatio||1,2);
     for(let p=1;p<=doc.numPages;p++){if(!document.body.contains(ov))return;const pg=await doc.getPage(p);const v0=pg.getViewport({scale:1}),sc=W/v0.width,v=pg.getViewport({scale:sc*dpr});
