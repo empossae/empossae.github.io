@@ -285,6 +285,30 @@ button{cursor:pointer}
 .qzr{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:14px 16px}.qzr b.v{display:block;font-size:17px;margin-bottom:6px}.qzr b.v.ok{color:#3fbf73}.qzr b.v.bad{color:#ff6b6b}.qzr p{margin:6px 0 0;line-height:1.55;font-size:15px}.qzr .nt{color:var(--y);font-size:14px}
 .qzend{text-align:center;padding:24px 4px}.qzend .big{font-size:44px;font-weight:800;color:var(--y)}.qzend p{color:var(--mute)}
 .mqz{margin-bottom:10px}
+body.qzon{overflow:hidden}#qzv{position:fixed;inset:0;z-index:300;background:var(--bg,#16191d);overflow:auto;color:var(--ink)}
+.qzh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--panel,#1d2126);border-bottom:1px solid var(--line)}
+.qzbk{background:none;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer}.qzbk:hover{border-color:var(--y)}
+.qzcad{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qzpg{max-width:860px;margin:0 auto;padding:18px 18px 60px}
+.qzhd{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.qzn{font-size:17px;font-weight:800}.qzn span{font-size:13px;font-weight:500;color:var(--mute)}.okc{color:#3fbf73}.erc{color:#ff6b6b}
+.qzmat{font-size:12px;color:var(--mute);margin-top:3px}.qzmat b{color:var(--ink);font-weight:600}
+.qzar{display:flex;gap:6px;align-items:flex-start}.qzar button{width:38px;height:34px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:16px}.qzar button:disabled{opacity:.35;cursor:default}
+.qzsrc{font-size:13px;letter-spacing:.2px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--mute)}.qzsrc b{color:var(--ink)}.qzsrc b.ine{color:var(--y)}
+.qzt{font-size:19px;line-height:1.6;margin:18px 0}
+.qzops{display:flex;flex-direction:column;gap:8px}.qzop{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:17px;cursor:pointer}
+.qzop:hover:not(:disabled){border-color:var(--y)}.qzop.sel{border-color:var(--y);background:rgba(245,196,0,.08)}.qzop:disabled{cursor:default}
+.qzop.gab{border-color:#3fbf73;background:rgba(63,191,115,.14)}.qzop.wr{border-color:#ff6b6b;background:rgba(255,107,107,.12)}
+.qzl{width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:0 0 auto}
+.qzop.sel .qzl,.qzop.gab .qzl{background:var(--y);color:#111;border-color:var(--y)}.qzop.gab .qzl{background:#3fbf73;border-color:#3fbf73}.qzop.wr .qzl{background:#ff6b6b;color:#111;border-color:#ff6b6b}
+.qzact,.qznav,.qzbar2{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.qznav{justify-content:space-between;border-top:1px solid var(--line);padding-top:16px;margin-top:22px}
+.qzres{margin-top:16px;font-size:18px;font-weight:800}.qzres.ok{color:#3fbf73}.qzres.bad{color:#ff6b6b}
+.qzlk{background:none;border:none;color:var(--y);text-decoration:underline;font-size:15px;font-weight:700;cursor:pointer;padding:0 4px}
+.qzcom{margin-top:12px;border:1px solid var(--line);border-left:4px solid var(--y);border-radius:10px;padding:14px 16px}.qzcom b{font-size:14px}.qzcom p{margin:8px 0 0;line-height:1.6;font-size:16px}.qzcom .nt{color:var(--y)}
+.qzgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}.qzgrid button{min-width:36px;height:32px;border-radius:7px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:700;cursor:pointer}
+.qzgrid button.ok{background:rgba(63,191,115,.18);color:#3fbf73;border-color:#3fbf73}.qzgrid button.bad{background:rgba(255,107,107,.15);color:#ff6b6b;border-color:#ff6b6b}.qzgrid button.cur{outline:2px solid var(--y);outline-offset:1px;color:var(--ink)}
+.qzfoot{margin-top:16px;text-align:right}.qzend .qzmeta{color:var(--mute);font-size:13px}
+@media(max-width:600px){.qzt{font-size:17px}.qzcad{display:none}.qznav button{flex:1}}
 @media(max-width:700px){.fbd{grid-template-columns:1fr}.fin{padding:0}.fbox{border-radius:0;height:100%}.mft{padding:12px 14px}.mfin{flex:1}}
 .mdl{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);display:flex;justify-content:center;align-items:center;padding:24px}
 .mbox.row{display:flex;flex-direction:column;align-items:stretch;gap:0;width:min(900px,100%);height:min(720px,100%);margin:0;padding:0;border:1px solid var(--line);background:var(--panel);box-shadow:0 20px 70px rgba(0,0,0,.5);overflow:hidden;border-radius:16px;position:relative}
@@ -726,7 +750,7 @@ function mdlHtml(i){const x=st(i.id),tabs=mdlTabs(i);if(!mtab||!tabs.some(t=>t[0
   <div class="mtabs">${tabs.map(([k,l])=>`<button data-a="mtab" data-k="${k}" aria-pressed="${k===mtab}" type="button">${l}</button>`).join('')}</div></div>
   <div class="mbd">${b}</div>
   <div class="mft">${x.st===2&&!isRev?`<span class="mok">✓ Concluída${x.dt&&rv<5?` · próxima revisão R${rv+1} em ${fmtD(nextRev(i.id))}`:''}</span>`:''}<button class="mfin" data-a="fin" type="button">✓ ${x.st===2&&!isRev?'Editar registro':'Finalizar atividade'}</button></div>
-  ${fin===i.id?finHtml(i,isRev):''}${tecg?tecHtml():''}${QZ&&QZ.item===i.id?qzHtml():''}</div></div>`}
+  ${fin===i.id?finHtml(i,isRev):''}${tecg?tecHtml():''}</div></div>`}
 const ERS=[['dc','Desconhecimento'],['es','Esquecimento'],['cc','Confusão conceitual'],['ei','Erro de interpretação'],['fa','Falta de atenção'],['ft','Falta de tempo']];
 let fin=null,tecg=false,tecU='',tecN='',tecM='';
 const abase=a=>String(a).replace(/^Aula \d+\s*[–-]\s*/,'').replace(/^Questões:\s*/,'').trim();
@@ -818,20 +842,52 @@ function qbMat(m){if(QB[m]!==undefined)return;if(QBload[m])return;QBload[m]=(asy
 const qbOf=i=>{if(!i||i.x)return null;const m=DISC[i.d];if(QB[m]===undefined){qbMat(m);return undefined}if(!QB[m])return null;const k=fcNorm(i.a),seen=new Set(),qs=[];for(const d of QB[m])if(d.src.includes(k))for(const q of d.qs)if(!seen.has(q.id)){seen.add(q.id);qs.push(q)}return qs.length?qs:null};
 function qzPick(all,stage){if(!stage)return all.slice(0,30);const wr=all.filter(q=>QR[q.id]&&QR[q.id].w>0);if(stage===4)return wr.length?wr:all.slice();
   const last=all.filter(q=>QR[q.id]&&QR[q.id].ok===false),rest=all.filter(q=>!last.includes(q)).sort((a,b)=>((QR[a.id]||{}).d||'').localeCompare((QR[b.id]||{}).d||'')||all.indexOf(a)-all.indexOf(b));return last.concat(rest).slice(0,Math.max(10,last.length))}
-const QZF=q=>q.f||'Inédita Empossaê';
-function qzHtml(){const z=QZ,n=z.qs.length;
-  if(z.k>=n){const a=z.qs.filter(q=>z.ans[q.id]===q.g).length,mins=Math.max(1,Math.round((Date.now()-z.t0)/60000)),wr=z.qs.filter(q=>z.ans[q.id]!==q.g);
-   return `<div class="fin" data-qzx="1"><div class="fbox qzb"><div class="fhd"><h3>Resultado</h3><button data-a="qzx" type="button" aria-label="Fechar">✕</button></div>
-   <div class="qzw"><div class="qzend"><div class="big">${a}/${n}</div><p>${pct(a,n)}% de acertos · cerca de ${mins} min</p>${pct(a,n)>=80?'<p>Excelente! 🎯</p>':pct(a,n)>=70?'<p>Bom resultado. Revise o comentário das que errou.</p>':'<p>Vale reler a teoria e os comentários das questões que você errou.</p>'}</div></div>
-   <div class="fft tecf">${wr.length?`<button class="fcl" data-a="qzerr" type="button">Refazer as ${wr.length} erradas</button>`:''}<button class="fsv" data-a="qzreg" type="button">Registrar no Finalizar</button></div></div></div>`}
-  const q=z.qs[z.k],r=z.ans[q.id],done=r!==undefined,ok=r===q.g,G={C:'Certo',E:'Errado'};
-  const bt=(v)=>`<button data-a="qzans" data-v="${v}" type="button"${done?' disabled':''} class="${done&&v===q.g?'ok':done&&v===r?'bad':''}">${G[v]}</button>`;
-  return `<div class="fin" data-qzx="1"><div class="fbox qzb"><div class="fhd"><h3>Questão ${z.k+1} de ${n}</h3><button data-a="qzx" type="button" aria-label="Fechar">✕</button></div>
-  <div class="qzbar"><i style="width:${Math.round(z.k/n*100)}%"></i></div>
-  <div class="qzw"><span class="qzf${q.f?'':' ine'}">${esc(QZF(q))}</span>${q.x?`<div class="qzx">${esc(q.x)}</div>`:''}<p class="qzt">${esc(q.t)}</p>
-  <div class="qzce">${bt('C')}${bt('E')}</div>
-  ${done?`<div class="qzr"><b class="v ${ok?'ok':'bad'}">${ok?'✔ Você acertou!':'✘ Você errou.'} Gabarito: ${G[q.g]}</b>${q.c?`<p>${esc(q.c)}</p>`:''}${q.nt?`<p class="nt">⚠ ${esc(q.nt)}</p>`:''}</div>`:''}</div>
-  <div class="fft tecf"><button class="fcl" data-a="qzx" type="button">Sair</button>${done?`<button class="fsv" data-a="qznx" type="button">${z.k+1<n?'Próxima ›':'Ver resultado'}</button>`:''}</div></div></div>`}
+const QZM=q=>{if(q.b)return{b:q.b,y:q.y||'',o:q.o||''};const m=/^(.+?) · (.+?) (\d{4})$/.exec(q.f||'');return m?{b:m[1],o:m[2],y:m[3]}:{b:'Inédita Empossaê',y:'',o:''}};
+const qzKey=(id,stg)=>LS+'-qz-'+id+'-'+stg;
+function qzStore(){if(!QZ)return;try{localStorage.setItem(qzKey(QZ.item,QZ.stg),JSON.stringify({ids:QZ.qs.map(q=>q.id),k:QZ.k,ans:QZ.ans,t0:QZ.t0}))}catch(e){}}
+function qzOpen(id){const it=ITEMS.find(z=>z.id===id),all=qbOf(it);if(!all)return;const x=st(id),rv=x.rv||0,isR=x.st===2&&x.dt&&rv<5&&nextRev(id)<=today(),stg=isR?Math.min(4,rv+1):0;
+  let sv=null;try{sv=JSON.parse(localStorage.getItem(qzKey(id,stg))||'null')}catch(e){}
+  let qs=null;if(sv&&Array.isArray(sv.ids)){const by={};all.forEach(q=>by[q.id]=q);qs=sv.ids.map(k=>by[k]).filter(Boolean);if(!qs.length)qs=null}
+  QZ=qs?{item:id,stg,qs,k:Math.min(sv.k||0,qs.length-1),ans:sv.ans||{},t0:sv.t0||Date.now()}:{item:id,stg,qs:qzPick(all,stg),k:0,ans:{},t0:Date.now()};
+  QZ.sel=null;QZ.show=false;QZ.end=false;if(T.item===id&&T.run)pause();qzStore();qzRender()}
+function qzClose(){QZ=null;const v=document.getElementById('qzv');if(v)v.remove();document.body.classList.remove('qzon')}
+function qzRender(){let v=document.getElementById('qzv');if(!QZ){if(v)v.remove();return}
+  if(!v){v=document.createElement('div');v.id='qzv';document.body.appendChild(v);v.addEventListener('click',qzClick)}document.body.classList.add('qzon');
+  const z=QZ,n=z.qs.length,it=ITEMS.find(q=>q.id===z.item),mat=DISC[it.d],ass=abase(it.a),G={C:'Certo',E:'Errado'};
+  const res=z.qs.filter(q=>z.ans[q.id]!==undefined).length,ac=z.qs.filter(q=>z.ans[q.id]===q.g).length,er=res-ac;
+  const stl=z.stg?'Revisão R'+z.stg:'1ª vez',pl=(k,a,b)=>k+' '+(k===1?a:b);
+  const top=`<div class="qzh"><button class="qzbk" data-q="x" type="button">← Voltar ao cronograma</button><span class="qzcad">Caderno · ${esc(cname(it,z.stg))}</span></div>`;
+  const grid=`<div class="qzgrid">${z.qs.map((q,k)=>{const r=z.ans[q.id];return `<button type="button" data-q="go" data-k="${k}" class="${r===undefined?'':r===q.g?'ok':'bad'}${k===z.k&&!z.end?' cur':''}">${k+1}</button>`}).join('')}</div>`;
+  if(z.end){const mins=Math.max(1,Math.round((Date.now()-z.t0)/60000)),wr=z.qs.filter(q=>z.ans[q.id]!==undefined&&z.ans[q.id]!==q.g);
+    v.innerHTML=`${top}<div class="qzpg"><div class="qzend"><div class="qzmeta">${esc(mat)} · ${esc(ass)} · ${stl}</div><div class="big">${pct(ac,res)}%</div><p>${pl(ac,'acerto','acertos')} em ${pl(res,'questão resolvida','questões resolvidas')} · ${pl(er,'erro','erros')}${res<n?' · '+(n-res)+' sem responder':''}</p><p>Caderno com ${n} questões · cerca de ${mins} min</p></div>${grid}
+    <div class="qzbar2">${wr.length?`<button class="fcl" data-q="err" type="button">${wr.length===1?'Refazer a errada':'Refazer as '+wr.length+' erradas'}</button>`:''}<button class="fcl" data-q="go" data-k="0" type="button">Revisar o caderno</button><button class="fsv" data-q="reg" type="button">Registrar no Finalizar</button></div></div>`;return}
+  const q=z.qs[z.k],r=z.ans[q.id],done=r!==undefined,ok=r===q.g,M=QZM(q),sel=done?r:z.sel;
+  const opt=k=>`<button type="button" class="qzop${sel===k?' sel':''}${done&&k===q.g?' gab':''}${done&&k===r&&!ok?' wr':''}" data-q="sel" data-v="${k}"${done?' disabled':''}><span class="qzl">${k}</span>${G[k]}</button>`;
+  v.innerHTML=`${top}<div class="qzpg">
+   <div class="qzhd"><div><div class="qzn">Questão ${z.k+1} de ${n} <span>(${pl(res,'resolvida','resolvidas')}, <b class="okc">${pl(ac,'acerto','acertos')}</b> e <b class="erc">${pl(er,'erro','erros')}</b>)</span></div>
+   <div class="qzmat">Matéria: <b>${esc(mat)}</b></div><div class="qzmat">Assunto: <b>${esc(ass)}</b></div></div>
+   <div class="qzar"><button type="button" data-q="pv" aria-label="Questão anterior"${z.k?'':' disabled'}>←</button><button type="button" data-q="nx" aria-label="Próxima questão">→</button></div></div>
+   <div class="qzsrc">${q.f?`<b>${/cebraspe/i.test(M.b)?'CEBRASPE (CESPE)':esc(String(M.b).toUpperCase())}</b>${M.y?' - <b>'+esc(M.y)+'</b>':''}${M.o?' - '+esc(M.o):''}`:'<b class="ine">QUESTÃO INÉDITA EMPOSSAÊ</b> - estilo '+esc(BANCA)}</div>
+   ${q.x?`<div class="qzx">${esc(q.x)}</div>`:''}<p class="qzt">${esc(q.t)}</p>
+   <div class="qzops">${opt('C')}${opt('E')}</div>
+   ${done?`<div class="qzres ${ok?'ok':'bad'}">${ok?'✔ Você acertou! Boa!':'✘ Você errou. Gabarito: '+G[q.g]+'.'} <button type="button" class="qzlk" data-q="com">${z.show?'Ocultar comentário':'Ver comentário'}</button></div>
+     ${z.show?`<div class="qzcom"><b>Comentário da questão · Gabarito: ${G[q.g]}</b><p>${esc(q.c||'Sem comentário.')}</p>${q.nt?`<p class="nt">⚠ ${esc(q.nt)}</p>`:''}</div>`:''}`
+    :`<div class="qzact"><button class="fsv" type="button" data-q="ans"${sel?'':' disabled'}>Responder</button><button class="fcl" type="button" data-q="nx">Pular para a próxima →</button></div>`}
+   <div class="qznav"><button class="fcl" type="button" data-q="pv"${z.k?'':' disabled'}>← Anterior</button>${z.k+1<n?`<button class="${done?'fsv':'fcl'}" type="button" data-q="nx">Próxima →</button>`:`<button class="fsv" type="button" data-q="end">Finalizar caderno</button>`}</div>
+   ${grid}<div class="qzfoot"><button class="qzlk" type="button" data-q="end">Encerrar e ver resultado</button></div></div>`}
+function qzClick(e){const b=e.target.closest('[data-q]');if(!b||!QZ)return;const z=QZ,a=b.dataset.q,n=z.qs.length,top=()=>{const p=document.querySelector('#qzv');if(p)p.scrollTop=0;window.scrollTo(0,0)};
+  if(a==='x'){qzStore();qzClose();renderList();return}
+  if(a==='sel'){z.sel=b.dataset.v;qzRender();return}
+  if(a==='ans'){const q=z.qs[z.k];if(z.ans[q.id]!==undefined||!z.sel)return;z.ans[q.id]=z.sel;const ok=z.sel===q.g,o=QR[q.id]||{n:0,w:0};o.n++;if(!ok)o.w++;o.ok=ok;o.d=today();QR[q.id]=o;qrSave();z.show=false;qzStore();qzRender();return}
+  if(a==='com'){z.show=!z.show;qzRender();return}
+  if(a==='nx'){if(z.k+1<n){z.k++;z.sel=null;z.show=false;z.end=false;qzStore();qzRender();top()}else{z.end=true;qzRender();top()}return}
+  if(a==='pv'){if(z.k>0){z.k--;z.sel=null;z.show=false;qzStore();qzRender();top()}return}
+  if(a==='go'){z.k=+b.dataset.k;z.sel=null;z.show=false;z.end=false;qzStore();qzRender();top();return}
+  if(a==='end'){z.end=true;qzRender();top();return}
+  if(a==='err'){z.qs=z.qs.filter(q=>z.ans[q.id]!==undefined&&z.ans[q.id]!==q.g);z.ans={};z.k=0;z.end=false;z.sel=null;z.t0=Date.now();qzStore();qzRender();top();return}
+  if(a==='reg'){const res=z.qs.filter(q=>z.ans[q.id]!==undefined),ac=res.filter(q=>z.ans[q.id]===q.g).length,id=z.item;
+    finPre={id,q:res.length,a:ac,sec:Math.max(60,Math.round((Date.now()-z.t0)/60000)*60)};try{localStorage.removeItem(qzKey(id,z.stg))}catch(e){}
+    qzClose();open=id;fin=id;renderList();const bx=document.querySelector('.fin');if(bx)finSum(bx);return}}
 const fcDeckOf=i=>{if(!i||i.x)return null;const k=fcNorm(i.a);const md=DISC[i.d];return FCD.find(d=>d.m===md&&d.src.includes(k))||null};
 function fcNext(st,g){const s=st?Object.assign({},st):{r:0,i:0,e:2.5,l:0};let i;
   if(g===1){s.r=0;s.l=(s.l||0)+1;s.e=Math.max(1.3,s.e-.2);i=0}
@@ -1012,19 +1068,13 @@ function setTF(id){const r=document.querySelector(`.mbox[data-id="${id}"]`)||doc
 const list=document.getElementById('list');
 list.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.tecx){tecg=false;renderList();return}if(e.target.dataset&&e.target.dataset.fin){fin=null;renderList();return}if(e.target.dataset&&e.target.dataset.mclose){open=null;fin=null;mtab=null;renderList();}});
 list.addEventListener('input',e=>{const bx=e.target.closest('.fin');if(bx&&e.target.dataset.g){const r=finSum(bx);if(r.t>r.err){for(const [k] of [...ERS].reverse()){const el=bx.querySelector(`[data-e=${k}]`);while(+el.textContent>0&&finSum(bx).t>finSum(bx).err)el.textContent=+el.textContent-1}finSum(bx)}}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open&&document.querySelector('.mdl')){if(QZ)QZ=null;else if(tecg)tecg=false;else if(fin)fin=null;else{open=null;mtab=null}renderList()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&QZ){qzStore();qzClose();renderList();return}if(e.key==='Escape'&&open&&document.querySelector('.mdl')){if(tecg)tecg=false;else if(fin)fin=null;else{open=null;mtab=null}renderList()}});
 list.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.row').dataset.id;const x=st(id);
   if(b.dataset.a==='mtab'){mtab=b.dataset.k;renderList();return}
   if(b.dataset.a==='fin'){if(T.item===id&&T.run)pause();fin=id;renderList();const bx=document.querySelector('.fin');if(bx)finSum(bx);return}
   if(b.dataset.a==='fcancel'){fin=null;finPre=null;renderList();return}
-  if(b.dataset.a==='qzgo'){const it=ITEMS.find(z=>z.id===id),all=qbOf(it);if(!all)return;const rv=x.rv||0,isR=x.st===2&&x.dt&&rv<5&&nextRev(id)<=today(),stg=isR&&rv<4?rv+1:isR&&rv===4?4:0;
-    QZ={item:id,qs:qzPick(all,stg),k:0,ans:{},t0:Date.now()};if(T.item===id&&T.run)pause();renderList();return}
-  if(b.dataset.a==='qzans'&&QZ){const q=QZ.qs[QZ.k];if(QZ.ans[q.id]!==undefined)return;const v=b.dataset.v;QZ.ans[q.id]=v;const ok=v===q.g,o=QR[q.id]||{n:0,w:0};o.n++;if(!ok)o.w++;o.ok=ok;o.d=today();QR[q.id]=o;qrSave();renderList();return}
-  if(b.dataset.a==='qznx'&&QZ){QZ.k++;renderList();const w=document.querySelector('.qzw');if(w)w.scrollTop=0;return}
-  if(b.dataset.a==='qzerr'&&QZ){QZ.qs=QZ.qs.filter(q=>QZ.ans[q.id]!==q.g);QZ.k=0;QZ.ans={};renderList();return}
-  if(b.dataset.a==='qzreg'&&QZ){const a=QZ.qs.filter(q=>QZ.ans[q.id]===q.g).length;finPre={id,q:QZ.qs.length,a,sec:Math.max(60,Math.round((Date.now()-QZ.t0)/60000)*60)};QZ=null;fin=id;renderList();const bx=document.querySelector('.fin');if(bx)finSum(bx);return}
-  if(b.dataset.a==='qzx'){if(QZ&&Object.keys(QZ.ans).length&&QZ.k<QZ.qs.length&&!confirm('Sair agora? As respostas que você já deu ficam salvas no seu histórico, mas a contagem desta rodada não vai para o Finalizar.'))return;QZ=null;renderList();return}
+  if(b.dataset.a==='qzgo'){qzOpen(id);return}
   if(b.dataset.a==='tecgo'){let ok=false;try{ok=!!localStorage.getItem(LS+'-tecok')}catch(e){}if(ok){cpN(b.dataset.nm);window.open(b.dataset.u,'_blank','noopener');toast('Nome do caderno copiado: '+(b.dataset.nm||'')+'. No TEC, é só colar.');return}cpN(b.dataset.nm);tecU=b.dataset.u;tecN=b.dataset.nm||'';tecM=b.dataset.m||'';tecg=true;renderList();return}
   if(b.dataset.a==='teccp'){const t=tecN;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Nome copiado: '+t),()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('tecNm'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);document.execCommand('copy');toast('Nome copiado')});return}
   if(b.dataset.a==='tecx'){if(b.classList.contains('tecgo'))cpN(tecN);const c=document.getElementById('tecNo');if(c){try{c.checked?localStorage.setItem(LS+'-tecok','1'):localStorage.removeItem(LS+'-tecok')}catch(e){}}tecg=false;tecU='';setTimeout(renderList,0);return}
