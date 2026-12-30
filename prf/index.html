@@ -308,12 +308,15 @@ body.qzon{overflow:hidden}#qzv{position:fixed;inset:0;z-index:300;background:var
 .qzgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}.qzgrid button{min-width:36px;height:32px;border-radius:7px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:700;cursor:pointer}
 .qzgrid button.ok{background:rgba(63,191,115,.18);color:#3fbf73;border-color:#3fbf73}.qzgrid button.bad{background:rgba(255,107,107,.15);color:#ff6b6b;border-color:#ff6b6b}.qzgrid button.cur{outline:2px solid var(--y);outline-offset:1px;color:var(--ink)}
 .qzfoot{margin-top:16px;text-align:right}
-.qcard{border:1px solid var(--line);border-radius:12px;padding:0 0 4px;margin-top:14px;background:var(--panel)}
+.qzst{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.qzfin{text-align:center;border-top:1px solid var(--line);margin-top:26px;padding-top:18px;color:var(--mute)}.qzfin .qzgrid{justify-content:center;margin:12px 0 18px}
+@media(max-width:700px){.qzh{flex-wrap:wrap}.qzst{margin-left:0;width:100%}}
+.qcard{border:1px solid var(--line);border-radius:12px;padding:0 0 4px;margin-top:18px;background:var(--panel)}
 .qchead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(127,127,127,.06);border-radius:12px 12px 0 0}
 .qcnum{min-width:26px;height:26px;border-radius:6px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
 .qccode{font-size:12px;font-weight:800;padding:4px 8px;border-radius:6px;background:rgba(127,127,127,.15)}
 .qcpath{font-size:13px;color:var(--mute)}.qcpath b{color:var(--ink)}.qcpath i{font-style:normal;margin:0 4px}
-.qcmeta{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px 0;font-size:13px;color:var(--mute)}.qcmeta b{color:var(--ink)}.qcmeta em{font-style:normal;color:var(--y);font-weight:700}
+.qcmeta{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px 0;font-size:13px;color:var(--mute)}.qcmeta b{color:var(--ink);font-weight:700}
 .qcard .qzt,.qcard .qzx{margin-left:14px;margin-right:14px}.qcard .qzt{margin-top:14px}
 .qcops{display:flex;flex-direction:column;gap:6px;padding:0 14px}
 .qcop{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink);font-size:17px;cursor:pointer}
@@ -323,7 +326,7 @@ body.qzon{overflow:hidden}#qzv{position:fixed;inset:0;z-index:300;background:var
 .qcop.sel .qcl{background:var(--y);color:#111;border-color:var(--y)}.qcop.gab .qcl{background:#3fbf73;color:#fff;border-color:#3fbf73}.qcop.wr .qcl{background:#ff6b6b;color:#111;border-color:#ff6b6b}
 .qck{margin-left:auto;font-style:normal;color:#3fbf73;font-weight:900}
 .qcact{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px}
-.qcresp{background:#f08a2c;color:#fff;border:none;border-radius:8px;padding:10px 20px;font-weight:800;font-size:15px;cursor:pointer}.qcresp:disabled{opacity:.45;cursor:default}
+.qcresp{background:var(--y);color:#111;border:none;border-radius:8px;padding:10px 20px;font-weight:800;font-size:15px;cursor:pointer}.qcresp:disabled{opacity:.45;cursor:default}
 .qcmsg{font-weight:800}.qcmsg.ok{color:#3fbf73}.qcmsg.bad{color:#ff6b6b}.qcmsg.mut,.mut{color:var(--mute);font-weight:500;font-size:14px}
 .qctabs{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);margin:0 14px}
 .qctab{flex:1;background:none;border:none;color:var(--ink);padding:12px 8px;font-weight:700;font-size:14px;cursor:pointer;border-bottom:2px solid transparent}.qctab.on{border-bottom-color:var(--y);color:var(--y)}
@@ -873,49 +876,49 @@ function qzOpen(id){const it=ITEMS.find(z=>z.id===id),all=qbOf(it);if(!all)retur
   let sv=null;try{sv=JSON.parse(localStorage.getItem(qzKey(id,stg))||'null')}catch(e){}
   let qs=null;if(sv&&Array.isArray(sv.ids)){const by={};all.forEach(q=>by[q.id]=q);qs=sv.ids.map(k=>by[k]).filter(Boolean);if(!qs.length)qs=null}
   QZ=qs?{item:id,stg,qs,k:Math.min(sv.k||0,qs.length-1),ans:sv.ans||{},t0:sv.t0||Date.now()}:{item:id,stg,qs:qzPick(all,stg),k:0,ans:{},t0:Date.now()};
-  QZ.sel=null;QZ.tab=null;QZ.end=false;if(T.item===id&&T.run)pause();qzStore();qzRender()}
+  QZ.sel={};QZ.tab={};QZ.end=false;if(T.item===id&&T.run)pause();qzStore();qzRender();const k0=QZ.qs.findIndex(q=>QZ.ans[q.id]===undefined);if(k0>0)qzScroll(k0)}
 function qzClose(){QZ=null;const v=document.getElementById('qzv');if(v)v.remove();document.body.classList.remove('qzon')}
-function qzRender(){let v=document.getElementById('qzv');if(!QZ){if(v)v.remove();return}
-  if(!v){v=document.createElement('div');v.id='qzv';document.body.appendChild(v);v.addEventListener('click',qzClick)}document.body.classList.add('qzon');
-  const z=QZ,n=z.qs.length,it=ITEMS.find(q=>q.id===z.item),mat=DISC[it.d],ass=abase(it.a),G={C:'Certo',E:'Errado'};
-  const res=z.qs.filter(q=>z.ans[q.id]!==undefined).length,ac=z.qs.filter(q=>z.ans[q.id]===q.g).length,er=res-ac;
-  const stl=z.stg?'Revisão R'+z.stg:'1ª vez',pl=(k,a,b)=>k+' '+(k===1?a:b);
-  const top=`<div class="qzh"><button class="qzbk" data-q="x" type="button">← Voltar ao cronograma</button><span class="qzcad">Caderno · ${esc(cname(it,z.stg))}</span></div>`;
-  const grid=`<div class="qzgrid">${z.qs.map((q,k)=>{const r=z.ans[q.id];return `<button type="button" data-q="go" data-k="${k}" class="${r===undefined?'':r===q.g?'ok':'bad'}${k===z.k&&!z.end?' cur':''}">${k+1}</button>`}).join('')}</div>`;
-  if(z.end){const mins=Math.max(1,Math.round((Date.now()-z.t0)/60000)),wr=z.qs.filter(q=>z.ans[q.id]!==undefined&&z.ans[q.id]!==q.g);
-    v.innerHTML=`${top}<div class="qzpg"><div class="qzend"><div class="qzmeta">${esc(mat)} · ${esc(ass)} · ${stl}</div><div class="big">${pct(ac,res)}%</div><p>${pl(ac,'acerto','acertos')} em ${pl(res,'questão resolvida','questões resolvidas')} · ${pl(er,'erro','erros')}${res<n?' · '+(n-res)+' sem responder':''}</p><p>Caderno com ${n} questões · cerca de ${mins} min</p></div>${grid}
-    <div class="qzbar2">${wr.length?`<button class="fcl" data-q="err" type="button">${wr.length===1?'Refazer a errada':'Refazer as '+wr.length+' erradas'}</button>`:''}<button class="fcl" data-q="go" data-k="0" type="button">Revisar o caderno</button><button class="fsv" data-q="reg" type="button">Registrar no Finalizar</button></div></div>`;return}
-  const q=z.qs[z.k],r=z.ans[q.id],done=r!==undefined,ok=r===q.g,M=QZM(q),sel=done?r:z.sel,ine=!q.f,aul=lk(it),st0=QR[q.id]||{n:0,w:0};
+function qzCtx(){const z=QZ,it=ITEMS.find(q=>q.id===z.item);return{z,it,mat:DISC[it.d],ass:abase(it.a),G:{C:'Certo',E:'Errado'},pl:(k,a,b)=>k+' '+(k===1?a:b)}}
+function qzCount(){const z=QZ,res=z.qs.filter(q=>z.ans[q.id]!==undefined).length,ac=z.qs.filter(q=>z.ans[q.id]===q.g).length;return{res,ac,er:res-ac}}
+function qzStat(){const {pl}=qzCtx(),{res,ac,er}=qzCount(),n=QZ.qs.length;return `${pl(res,'resolvida','resolvidas')} de ${n} · <b class="okc">${pl(ac,'acerto','acertos')}</b> · <b class="erc">${pl(er,'erro','erros')}</b>`}
+function qzGrid(){const z=QZ;return `<div class="qzgrid">${z.qs.map((q,k)=>{const r=z.ans[q.id];return `<button type="button" data-q="go" data-k="${k}" class="${r===undefined?'':r===q.g?'ok':'bad'}">${k+1}</button>`}).join('')}</div>`}
+function qzCard(k){const {z,it,mat,ass,G}=qzCtx(),q=z.qs[k],r=z.ans[q.id],done=r!==undefined,ok=r===q.g,M=QZM(q),sel=done?r:z.sel[q.id],ine=!q.f,aul=lk(it),st0=QR[q.id]||{n:0,w:0},tb=z.tab[q.id]||null;
   const code='Q'+String(q.id).slice(1,8).toUpperCase();
-  const opt=k=>`<button type="button" class="qcop${sel===k&&!done?' sel':''}${done&&k===q.g?' gab':''}${done&&k===r&&!ok?' wr':''}" data-q="sel" data-v="${k}"${done?' disabled':''}><span class="qcl">${k}</span><span>${G[k]}</span>${done&&k===q.g?'<i class="qck">✓</i>':''}</button>`;
-  const tab=(k,l,n)=>`<button type="button" class="qctab${z.tab===k?' on':''}" data-q="tab" data-t="${k}">${l}${n!==undefined?` <span class="qcbd">${n}</span>`:''}</button>`;
+  const opt=v=>`<button type="button" class="qcop${sel===v&&!done?' sel':''}${done&&v===q.g?' gab':''}${done&&v===r&&!ok?' wr':''}" data-q="sel" data-k="${k}" data-v="${v}"${done?' disabled':''}><span class="qcl">${v}</span><span>${G[v]}</span>${done&&v===q.g?'<i class="qck">✓</i>':''}</button>`;
+  const tab=(t,l,c)=>`<button type="button" class="qctab${tb===t?' on':''}" data-q="tab" data-k="${k}" data-t="${t}">${l}${c?` <span class="qcbd">${c}</span>`:''}</button>`;
   let pane='';
-  if(z.tab==='com')pane=done?`<div class="qcpane"><b>Gabarito: ${G[q.g]}</b><p>${esc(q.c||'Sem comentário.')}</p>${q.nt?`<p class="nt">⚠ ${esc(q.nt)}</p>`:''}</div>`:`<div class="qcpane"><p class="mut">Responda a questão para ver o gabarito comentado.</p></div>`;
-  else if(z.tab==='aula')pane=`<div class="qcpane">${aul?`<p>Aula deste assunto no curso:</p><a class="fsv qcaul" href="${esc(aul)}" target="_blank" rel="noopener">▶ Assistir à aula de ${esc(ass)} ↗</a>`:'<p class="mut">A aula deste assunto ainda não foi cadastrada.</p>'}</div>`;
-  else if(z.tab==='est'){const ac0=st0.n-st0.w;pane=`<div class="qcpane"><div class="qcst"><div><b>${st0.n}</b><span>vezes resolvida</span></div><div><b class="okc">${ac0}</b><span>acertos</span></div><div><b class="erc">${st0.w}</b><span>erros</span></div><div><b>${st0.n?pct(ac0,st0.n)+'%':'—'}</b><span>aproveitamento</span></div></div><p class="mut">Neste caderno: ${pl(res,'resolvida','resolvidas')}, ${pl(ac,'acerto','acertos')} e ${pl(er,'erro','erros')}${res?' ('+pct(ac,res)+'% de acertos)':''}.</p></div>`}
-  v.innerHTML=`${top}<div class="qzpg">
-   <div class="qzhd"><div><div class="qzn">Questão ${z.k+1} de ${n} <span>(${pl(res,'resolvida','resolvidas')}, <b class="okc">${pl(ac,'acerto','acertos')}</b> e <b class="erc">${pl(er,'erro','erros')}</b>)</span></div></div>
-   <div class="qzar"><button type="button" data-q="pv" aria-label="Questão anterior"${z.k?'':' disabled'}>←</button><button type="button" data-q="nx" aria-label="Próxima questão">→</button></div></div>
-   <div class="qcard">
-    <div class="qchead"><span class="qcnum">${z.k+1}</span><span class="qccode">${code}</span><span class="qcpath">${esc(mat)} <i>›</i> <b>${esc(ass)}</b></span></div>
-    <div class="qcmeta">${ine?`<span>Banca: <em>Inédita Empossaê</em></span><span>Estilo: <em>${esc(BANCA)}</em></span>`:`<span>Ano: <b>${esc(M.y)}</b></span><span>Banca: <em>${/cebraspe/i.test(M.b)?'Cebraspe':esc(M.b)}</em></span><span>Órgão: <em>${esc(M.o)}</em></span><span>Prova: <em>${esc(q.pv||('Cebraspe - '+M.y+' - '+M.o))}</em></span>`}</div>
+  if(tb==='com')pane=done?`<div class="qcpane"><b>Gabarito: ${G[q.g]}</b><p>${esc(q.c||'Sem comentário.')}</p>${q.nt?`<p class="nt">⚠ ${esc(q.nt)}</p>`:''}</div>`:`<div class="qcpane"><p class="mut">Responda a questão para ver o gabarito comentado.</p></div>`;
+  else if(tb==='aula')pane=`<div class="qcpane">${aul?`<p>Aula deste assunto no curso:</p><a class="fsv qcaul" href="${esc(aul)}" target="_blank" rel="noopener">▶ Assistir à aula de ${esc(ass)} ↗</a>`:'<p class="mut">A aula deste assunto ainda não foi cadastrada.</p>'}</div>`;
+  else if(tb==='est'){const a0=st0.n-st0.w;pane=`<div class="qcpane"><div class="qcst"><div><b>${st0.n}</b><span>vezes resolvida</span></div><div><b class="okc">${a0}</b><span>acertos</span></div><div><b class="erc">${st0.w}</b><span>erros</span></div><div><b>${st0.n?pct(a0,st0.n)+'%':'—'}</b><span>aproveitamento</span></div></div></div>`}
+  return `<div class="qcard" id="qc-${k}">
+    <div class="qchead"><span class="qcnum">${k+1}</span><span class="qccode">${code}</span><span class="qcpath">${esc(mat)} <i>›</i> <b>${esc(ass)}</b></span></div>
+    <div class="qcmeta">${ine?`<span>Banca: <b>Inédita Empossaê</b></span><span>Estilo: <b>${esc(BANCA)}</b></span>`:`<span>Ano: <b>${esc(M.y)}</b></span><span>Banca: <b>${/cebraspe/i.test(M.b)?'Cebraspe':esc(M.b)}</b></span><span>Órgão: <b>${esc(M.o)}</b></span><span>Prova: <b>${esc(q.pv||('Cebraspe - '+M.y+' - '+M.o))}</b></span>`}</div>
     ${q.x?`<div class="qzx">${esc(q.x)}</div>`:''}<p class="qzt">${esc(q.t)}</p>
     <div class="qcops">${opt('C')}${opt('E')}</div>
-    <div class="qcact"><button class="qcresp" type="button" data-q="ans"${sel&&!done?'':' disabled'}>Responder</button>${done?`<span class="qcmsg ${ok?'ok':'bad'}">${ok?'✔ Parabéns! Você acertou 🎉':'✘ Você errou. Gabarito: '+G[q.g]}</span>`:'<span class="qcmsg mut">Escolha Certo ou Errado e clique em Responder.</span>'}</div>
-    <div class="qctabs">${tab('com','💬 Gabarito comentado')}${tab('aula','▶ Aula')}${tab('est','📊 Estatísticas',st0.n||undefined)}</div>${pane}
-   </div>
-   <div class="qznav"><button class="fcl" type="button" data-q="pv"${z.k?'':' disabled'}>← Anterior</button>${z.k+1<n?`<button class="${done?'fsv':'fcl'}" type="button" data-q="nx">${done?'Próxima →':'Pular →'}</button>`:`<button class="fsv" type="button" data-q="end">Finalizar caderno</button>`}</div>
-   ${grid}<div class="qzfoot"><button class="qzlk" type="button" data-q="end">Encerrar e ver resultado</button></div></div>`}
-function qzClick(e){const b=e.target.closest('[data-q]');if(!b||!QZ)return;const z=QZ,a=b.dataset.q,n=z.qs.length,top=()=>{const p=document.querySelector('#qzv');if(p)p.scrollTop=0;window.scrollTo(0,0)};
+    <div class="qcact"><button class="qcresp" type="button" data-q="ans" data-k="${k}"${sel&&!done?'':' disabled'}>Responder</button>${done?`<span class="qcmsg ${ok?'ok':'bad'}">${ok?'✔ Parabéns! Você acertou 🎉':'✘ Você errou. Gabarito: '+G[q.g]}</span>`:''}</div>
+    <div class="qctabs">${tab('com','💬 Gabarito comentado')}${tab('aula','▶ Aula')}${tab('est','📊 Estatísticas',st0.n)}</div>${pane}
+  </div>`}
+function qzUpd(k){const c=document.getElementById('qc-'+k);if(c)c.outerHTML=qzCard(k);const s=document.getElementById('qzst');if(s)s.innerHTML=qzStat();const g=document.querySelector('#qzv .qzgrid');if(g)g.outerHTML=qzGrid()}
+function qzScroll(k){const v=document.getElementById('qzv'),c=document.getElementById('qc-'+k);if(!v)return;if(!c||!k){v.scrollTop=0;return}v.scrollTop=c.offsetTop-70}
+function qzRender(){let v=document.getElementById('qzv');if(!QZ){if(v)v.remove();return}
+  if(!v){v=document.createElement('div');v.id='qzv';document.body.appendChild(v);v.addEventListener('click',qzClick)}document.body.classList.add('qzon');
+  const {z,it,mat,ass,pl}=qzCtx(),n=z.qs.length,{res,ac,er}=qzCount();
+  const stl=z.stg?'Revisão R'+z.stg:'1ª vez';
+  const top=`<div class="qzh"><button class="qzbk" data-q="x" type="button">← Voltar ao cronograma</button><span class="qzcad">Caderno · ${esc(cname(it,z.stg))}</span>${z.end?'':`<span class="qzst" id="qzst">${qzStat()}</span>`}</div>`;
+  if(z.end){const mins=Math.max(1,Math.round((Date.now()-z.t0)/60000)),wr=z.qs.filter(q=>z.ans[q.id]!==undefined&&z.ans[q.id]!==q.g);
+    v.innerHTML=`${top}<div class="qzpg"><div class="qzend"><div class="qzmeta">${esc(mat)} · ${esc(ass)} · ${stl}</div><div class="big">${pct(ac,res)}%</div><p>${pl(ac,'acerto','acertos')} em ${pl(res,'questão resolvida','questões resolvidas')} · ${pl(er,'erro','erros')}${res<n?' · '+(n-res)+' sem responder':''}</p><p>Caderno com ${n} questões · cerca de ${mins} min</p></div>${qzGrid()}
+    <div class="qzbar2">${wr.length?`<button class="fcl" data-q="err" type="button">${wr.length===1?'Refazer a errada':'Refazer as '+wr.length+' erradas'}</button>`:''}<button class="fcl" data-q="go" data-k="0" type="button">Revisar o caderno</button><button class="fsv" data-q="reg" type="button">Registrar no Finalizar</button></div></div>`;return}
+  v.innerHTML=`${top}<div class="qzpg"><div class="qzhd"><div class="qzn">${esc(mat)} › ${esc(ass)} <span>· ${stl} · ${pl(n,'questão','questões')}</span></div></div>
+   <div class="qclist">${z.qs.map((q,k)=>qzCard(k)).join('')}</div>
+   <div class="qzfin"><p>Chegou ao fim do caderno.</p>${qzGrid()}<button class="fsv" type="button" data-q="end">Encerrar e ver resultado</button></div></div>`}
+function qzClick(e){const b=e.target.closest('[data-q]');if(!b||!QZ)return;const z=QZ,a=b.dataset.q,k=+b.dataset.k,q=z.qs[k];
   if(a==='x'){qzStore();qzClose();renderList();return}
-  if(a==='sel'){z.sel=b.dataset.v;qzRender();return}
-  if(a==='ans'){const q=z.qs[z.k];if(z.ans[q.id]!==undefined||!z.sel)return;z.ans[q.id]=z.sel;const ok=z.sel===q.g,o=QR[q.id]||{n:0,w:0};o.n++;if(!ok)o.w++;o.ok=ok;o.d=today();QR[q.id]=o;qrSave();z.tab='com';qzStore();qzRender();return}
-  if(a==='tab'){z.tab=z.tab===b.dataset.t?null:b.dataset.t;qzRender();return}
-  if(a==='nx'){if(z.k+1<n){z.k++;z.sel=null;z.tab=null;z.end=false;qzStore();qzRender();top()}else{z.end=true;qzRender();top()}return}
-  if(a==='pv'){if(z.k>0){z.k--;z.sel=null;z.tab=null;qzStore();qzRender();top()}return}
-  if(a==='go'){z.k=+b.dataset.k;z.sel=null;z.tab=null;z.end=false;qzStore();qzRender();top();return}
-  if(a==='end'){z.end=true;qzRender();top();return}
-  if(a==='err'){z.qs=z.qs.filter(q=>z.ans[q.id]!==undefined&&z.ans[q.id]!==q.g);z.ans={};z.k=0;z.end=false;z.sel=null;z.t0=Date.now();qzStore();qzRender();top();return}
+  if(a==='sel'){if(z.ans[q.id]!==undefined)return;z.sel[q.id]=b.dataset.v;qzUpd(k);return}
+  if(a==='ans'){const sv=z.sel[q.id];if(z.ans[q.id]!==undefined||!sv)return;z.ans[q.id]=sv;const ok=sv===q.g,o=QR[q.id]||{n:0,w:0};o.n++;if(!ok)o.w++;o.ok=ok;o.d=today();QR[q.id]=o;qrSave();z.tab[q.id]='com';z.k=k;qzStore();qzUpd(k);return}
+  if(a==='tab'){z.tab[q.id]=z.tab[q.id]===b.dataset.t?null:b.dataset.t;qzUpd(k);return}
+  if(a==='go'){if(z.end){z.end=false;qzRender()}qzScroll(k);return}
+  if(a==='end'){z.end=true;qzRender();qzScroll(0);return}
+  if(a==='err'){z.qs=z.qs.filter(q=>z.ans[q.id]!==undefined&&z.ans[q.id]!==q.g);z.ans={};z.k=0;z.end=false;z.sel={};z.tab={};z.t0=Date.now();qzStore();qzRender();qzScroll(0);return}
   if(a==='reg'){const res=z.qs.filter(q=>z.ans[q.id]!==undefined),ac=res.filter(q=>z.ans[q.id]===q.g).length,id=z.item;
     finPre={id,q:res.length,a:ac,sec:Math.max(60,Math.round((Date.now()-z.t0)/60000)*60)};try{localStorage.removeItem(qzKey(id,z.stg))}catch(e){}
     qzClose();open=id;fin=id;renderList();const bx=document.querySelector('.fin');if(bx)finSum(bx);return}}
