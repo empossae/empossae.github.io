@@ -1091,8 +1091,8 @@ const bzOf=i=>{if(!i||i.x||!BZ)return '';const m=BZ[DISC[i.d]];return m?(m[fcNor
 let BZPDF={},PDFJS=null;
 function pdfjsLoad(){if(PDFJS)return PDFJS;PDFJS=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
   sc.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)};sc.onerror=()=>{PDFJS=null;no()};document.head.appendChild(sc)});return PDFJS}
-async function bzBytes(f){const key=f.replace(/\.pdf$/,'');if(BZPDF[key])return BZPDF[key];const ids=BZP[key]||['bzp-'+key.replace(/[^\w-]/g,'-').slice(0,120)];
-  const ss=await Promise.all(ids.map(d=>CTX.fs.collection('conteudo').doc(d).get()));const b=ss.map(d=>d.exists?d.data().b:'').join('');if(!b)throw 0;const bin=atob(b),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return BZPDF[key]=u}
+async function bzBytes(f){const key=f.replace(/\.pdf$/,'');if(BZPDF[key])return BZPDF[key];let ss;if(BZP[key])ss=await Promise.all(BZP[key].map(d=>CTX.fs.collection('conteudo').doc(d).get()));
+  else{const id='bzp-'+key.replace(/[^\w-]/g,'-').slice(0,120);ss=[];for(let k=1;k<9;k++){const d=await CTX.fs.collection('conteudo').doc(k>1?id+'-'+k:id).get();if(!d.exists)break;ss.push(d)}}const b=ss.map(d=>d.exists?d.data().b:'').join('');if(!b)throw 0;const bin=atob(b),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return BZPDF[key]=u}
 const BZDOM={};
 async function bzInline(){const el=document.querySelector('.bzin[data-bzin]');if(!el||el.dataset.done)return;const f=el.dataset.bzin;el.dataset.done='1';
   if(BZDOM[f]){el.innerHTML='';el.appendChild(BZDOM[f]);return}if(BZDOM['~'+f])return;BZDOM['~'+f]=1;
