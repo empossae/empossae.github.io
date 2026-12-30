@@ -633,6 +633,7 @@ function admHtml(){
   <div class="lh" style="border-top:1px solid var(--line)">Bizu<span>${BZ?Object.keys(BZ).length+' matéria(s)':'—'}</span></div>
   <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Escolha o arquivo de Bizu de uma ou mais matérias (.json). A matéria enviada é substituída; as outras não mudam.</span>
    <label class="bk" style="width:max-content">Publicar Bizu (.json e .pdf, pode escolher vários)<input type="file" id="admBzFile" multiple hidden></label></div>
+   <div class="lh" style="border-top:1px solid var(--line)">PDF de estudo<span>Escolha os PDFs de estudo (estudo-*.pdf). Cada PDF já traz a matéria e o assunto; o que for enviado substitui o anterior de mesmo nome.</span></div><div style="padding:0 4px 14px"><label class="bk" style="width:max-content">Publicar PDF de estudo (.pdf, pode escolher vários)<input type="file" id="admEsFile" multiple hidden></label></div>
   <div class="lh" style="border-top:1px solid var(--line)">Corrigir datas das revisões<span>só na sua conta</span></div>
   <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Atividades que você marcou como feitas <b>antes</b> desta data (por exemplo, em testes) passam a contar as revisões a partir dela. Assim, só aparecem em revisão no dia certo. Atividades que já tiveram revisão feita não mudam.</span>
    <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">Comecei a estudar de verdade em<input type="date" id="admFixDt" value="${addDays(today(),-2)}" max="${today()}" style="padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--bg,#111);color:var(--ink)"></label>
@@ -676,6 +677,19 @@ list.addEventListener('change',async e=>{if(e.target.id!=='admBzFile')return;con
       const ids=parts.map((p,k)=>k?id+'-'+(k+1):id);for(let k=0;k<parts.length;k++)await CTX.fs.collection('conteudo').doc(ids[k]).set({json:JSON.stringify({m:j.m,itens:parts[k]})});ix[j.m]=ids.length>1?ids:id}
     const pay={};if(Object.keys(ix).length)pay.idx=ix;if(Object.keys(gx).length)pay.g=gx;if(Object.keys(px).length)pay.pdf=px;if(!Object.keys(pay).length)throw 0;await CTX.fs.collection('conteudo').doc('bizus').set(pay,{merge:true});BZ=null;BZPDF={};bzLoad();const k=Object.keys(ix);toast('Bizu publicado: '+tot+' arquivo'+(tot>1?'s':'')+' ('+[np?np+' PDF'+(np>1?'s':''):'',jss.length?jss.length+' índice'+(jss.length>1?'s':'')+' .json':''].filter(Boolean).join(' + ')+')')}
   catch(x){toast(x&&x.code?'Não foi possível publicar: '+x.code:'Arquivo de Bizu inválido')}});
+list.addEventListener('change',async e=>{if(e.target.id!=='admEsFile')return;const fs=[...e.target.files].filter(f=>/\.pdf$/i.test(f.name));e.target.value='';if(!fs.length){toast('Escolha arquivos .pdf');return}
+  try{const lib=await pdfjsLoad();const s0=await CTX.fs.collection('conteudo').doc('estudos').get();const sd=s0.exists?s0.data():{};const G={};for(const m of Object.keys(sd.g||{})){try{G[m]=JSON.parse(sd.g[m])}catch(x){G[m]=[]}}
+    const px={},touched=new Set();let nf=0;
+    for(const f of fs){toast('Enviando PDF de estudo: '+(++nf)+' de '+fs.length+'…');const b=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(f)});
+      if(!b.startsWith('JVBER'))throw 0;const bin=atob(b),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+      const doc=await lib.getDocument({data:u}).promise;const md=await doc.getMetadata();const inf=md&&md.info||{};let src=[];try{src=JSON.parse(inf.Keywords||'[]')}catch(x){}
+      const m=String(inf.Subject||''),t=String(inf.Title||'');if(!m||!t||!Array.isArray(src)||!src.length)throw 0;
+      const key=f.name.replace(/\.pdf$/i,'').replace(/[^\w-]/g,'-'),id='esp-'+key.slice(0,120),LIM=900000,ids=[];
+      for(let k=0;k*LIM<b.length;k++){const did=k?id+'-'+(k+1):id;ids.push(did);await CTX.fs.collection('conteudo').doc(did).set({b:b.slice(k*LIM,(k+1)*LIM)})}px[key]=ids;
+      const L=G[m]||(G[m]=[]);const g={t,src,pdf:key+'.pdf'},j=L.findIndex(x=>x.pdf===g.pdf);if(j>=0)L[j]=g;else L.push(g);touched.add(m)}
+    const gx={};for(const m of touched)gx[m]=JSON.stringify(G[m]);await CTX.fs.collection('conteudo').doc('estudos').set({pdf:px,g:gx},{merge:true});ES=null;ESPDF={};esLoad();
+    toast('PDF de estudo publicado: '+fs.length+' arquivo'+(fs.length>1?'s':''))}
+  catch(x){toast(x&&x.code?'Não foi possível publicar: '+x.code:'PDF de estudo inválido (use os PDFs estudo-*.pdf gerados para o app)')}});
 list.addEventListener('change',async e=>{if(e.target.id!=='admFcFile')return;const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
   try{const m={};let n=0;for(const f of fs){const j=JSON.parse(await f.text());if(!j||!j.m||!Array.isArray(j.decks)||!j.decks.length)throw 0;m[j.m]=JSON.stringify(j);n+=j.decks.reduce((t,d)=>t+d.cards.length,0)}
     await CTX.fs.collection('conteudo').doc('flashcards').set({m},{merge:true});
@@ -795,7 +809,7 @@ function rowHtml(i,showWeek){
 }
 let mtab=null;
 function mdlTabs(i){const t=[];if(!i.x||i.sim){if(i.t===0||lk(i))t.push(['aula','Aula'])}
-  if(bzGrp(i))t.push(['bizu','Bizu']);if(!i.x)t.push(['quest','Questões']);t.push(['fc','Flashcards']);if(!t.length)t.push(['quest','Atividade']);return t}
+  if(bzGrp(i))t.push(['bizu','Bizu']);if(esGrp(i))t.push(['estudo','PDF']);if(!i.x)t.push(['quest','Questões']);t.push(['fc','Flashcards']);if(!t.length)t.push(['quest','Atividade']);return t}
 function mdlHtml(i){const x=st(i.id),tabs=mdlTabs(i);if(!mtab||!tabs.some(t=>t[0]===mtab))mtab=view==='rev'||i.t===1?'quest':tabs[0][0];
   const rv=x.rv||0,isRev=x.st===2&&x.dt&&rv<5&&nextRev(i.id)<=today(),stage=isRev&&rv<4?rv+1:0,ql=stage?lqr(i,stage):lq(i),dk=fcDeckOf(i),cvl=LINKS['c'+lkey(i).slice(1)]||'',qba=mtab==='quest'?qbOf(i):null;
   let b='';
@@ -806,6 +820,7 @@ function mdlHtml(i){const x=st(i.id),tabs=mdlTabs(i);if(!mtab||!tabs.some(t=>t[0
   if(mtab==='quest'&&isRev)b=`<div class="mrev"><b>Revisão R${rv+1}${rv===4?' · caderno de erros':''}</b> · cerca de ${RMIN[rv]} min${rv===4?'<br>Monte no TEC um caderno só com as questões que você errou neste assunto (1ª vez, R1 a R4) e resolva todas de novo.':'<br>Revise os flashcards ou o resumo e refaça as questões que você errou antes.'}</div>`+b;
   if(mtab==='quest'&&i.x)b=`<h3>${esc(TIPOS[i.t]||'Atividade')}</h3><p class="mempty">Quando terminar, aperte <b>Finalizar</b> para registrar.</p>`;
   else if(mtab==='bizu'){const g=bzGrp(i);b=g?`<h3>Bizu</h3><div class="mchips"><span>Assunto: <b>${esc(g.t)}</b></span>${g.src.length>1?`<span>Junta <b>${g.src.length}</b> aulas do cronograma</span>`:''}</div><button class="mgo mbz" data-bzpdf="${esc(g.pdf)}" data-bzt="${esc(g.t)}" type="button">⛶ Abrir em tela cheia</button><div class="bzin" data-bzin="${esc(g.pdf)}"><p class="mempty">Abrindo o Bizu…</p></div>`:'<h3>Bizu</h3><p class="mempty">Ainda não há Bizu para este assunto.</p>';setTimeout(bzInline,0)}
+  else if(mtab==='estudo'){const g=esGrp(i);b=g?`<h3>PDF de estudo</h3><div class="mchips"><span>Assunto: <b>${esc(g.t)}</b></span><span>Teoria + 5 questões comentadas</span></div><button class="mgo mbz" data-bzpdf="${esc(g.pdf)}" data-bzt="${esc(g.t)}" data-kind="es" type="button">⛶ Abrir em tela cheia</button><div class="bzin" data-bzin="${esc(g.pdf)}" data-kind="es"><p class="mempty">Abrindo o PDF…</p></div>`:'<h3>PDF de estudo</h3><p class="mempty">Ainda não há PDF de estudo para este assunto.</p>';setTimeout(bzInline,0)}
   else if(mtab==='fc')b=dk?`<h3>Flashcards</h3><div class="mchips"><span>Cards: <b>${dk.cards.length}</b></span><span>Para hoje: <b>${dk.cards.filter(fcIsDue).length}</b></span><span>Novos: <b>${dk.cards.filter(c=>!fcState(c)).length}</b></span></div><button class="mgo" data-fc="act" data-k="${FCD.indexOf(dk)}" type="button">🃏 Estudar flashcards</button>`:'<h3>Flashcards</h3><p class="mempty">Ainda não há flashcards para este assunto.</p>';
   return `<div class="mdl" data-mclose="1"><div class="mbox row" data-id="${i.id}" role="dialog" aria-label="${esc(DISC[i.d])}">
   <div class="mhd"><div class="mtop"><div><h2>${esc(DISC[i.d])}</h2><p>${esc(i.a)} · ${esc(wName(i.w))}</p></div><div class="mbt"><button data-a="mprev" type="button" aria-label="Anterior">‹</button><button data-a="mnext" type="button" aria-label="Próxima">›</button><button data-a="mclose" type="button" aria-label="Fechar">✕</button></div></div>
@@ -1071,8 +1086,8 @@ function alrHtml(){const al=alertas();
    <span class="pr">${p<.4?'Prioridade máxima: refaça a teoria e depois questões':'Prioridade alta: revise o resumo e refaça questões'}</span></div><button data-go="${i.id}">Abrir assunto</button></div>`}).join('')+'</div>'
   :'<div class="empty">Nenhum alerta. Quando você errar muito um assunto (menos de 60% em 10 questões ou mais), ele aparece aqui com o que fazer.</div>');
 }
-function pdfHtml(){return `<div class="lh">PDFs<span>Toque na matéria para ver os arquivos. Eles abrem numa nova aba.</span></div>`+BASED.map((n,d)=>{const l=PDFS.filter(p=>p.d===d);
-  return `<div class="acc" data-acc><button type="button"><i>›</i>${esc(n)}<span>${l.length} PDF${l.length===1?'':'s'}</span></button><div class="accb">${l.length?l.map(p=>`<a class="pdfl" href="${esc(p.u)}" target="_blank" rel="noopener">${SI.pdf}${esc(p.t)}<span>abrir ↗</span></a>`).join(''):'<div style="font-size:14px;color:var(--mute)">Nenhum PDF nesta matéria ainda.</div>'}</div></div>`}).join('')}
+function pdfHtml(){esLoad();return `<div class="lh">PDFs<span>Toque na matéria para ver os arquivos.</span></div>`+BASED.map((n,d)=>{const l=PDFS.filter(p=>p.d===d),es=(ESG[n]||[]).filter(g=>g&&g.pdf),nt=l.length+es.length;
+  return `<div class="acc" data-acc><button type="button"><i>›</i>${esc(n)}<span>${nt} PDF${nt===1?'':'s'}</span></button><div class="accb">${es.map(g=>`<button type="button" class="bzg" data-bzpdf="${esc(g.pdf)}" data-bzt="${esc(g.t)}" data-kind="es">${SI.pdf}${esc(g.t)}<span>PDF de estudo</span></button>`).join('')}${nt?l.map(p=>`<a class="pdfl" href="${esc(p.u)}" target="_blank" rel="noopener">${SI.pdf}${esc(p.t)}<span>abrir ↗</span></a>`).join(''):'<div style="font-size:14px;color:var(--mute)">Nenhum PDF nesta matéria ainda.</div>'}</div></div>`}).join('')}
 const QBOPEN=new Set();let QBIX=null;
 function qbHtml(){if(!QBIX){qbIdx().then(ix=>{QBIX=ix||{};if(view==='qb'&&!QZ)renderList()});return `<div class="lh">Banco de questões<span>Carregando…</span></div>`}
   const mats=BASED.map((n,d)=>({n,d})).filter(o=>QBIX[o.n]);
@@ -1093,32 +1108,36 @@ function bzLoad(){if(BZ||BZload)return;BZload=(async()=>{const o={};try{const s=
     for(const d of ss){const j=d.exists?JSON.parse(d.data().json):null;if(j)for(const it of j.itens||[])for(const k of (it.src||[]))o[m][fcNorm(k)]=it.md}}}catch(e){}
   BZ=o;BZload=null;if(view==='bizu'||open)renderList()})()}
 const bzGrp=i=>{if(!i||i.x)return null;const L=BZG[DISC[i.d]];if(!L)return null;const a=fcNorm(i.a),b=fcNorm(abase(i.a));return L.find(g=>g.pdf&&g.src.some(x=>{const k=fcNorm(x);return k===a||k===b}))||null};
+let ES=null,ESload=null,ESG={},ESP={},ESPDF={};
+function esLoad(){if(ES||ESload)return;ESload=(async()=>{try{const s=await CTX.fs.collection('conteudo').doc('estudos').get();const sd=s.exists?s.data():{};ESP=sd.pdf||{};ESG={};
+  for(const m of Object.keys(sd.g||{})){try{ESG[m]=JSON.parse(sd.g[m])}catch(e){}}}catch(e){}ES=1;ESload=null;if(view==='pdf'||open)renderList()})()}
+const esGrp=i=>{if(!i||i.x)return null;const L=ESG[DISC[i.d]];if(!L)return null;const a=fcNorm(i.a),b=fcNorm(abase(i.a));return L.find(g=>g.pdf&&g.src.some(x=>{const k=fcNorm(x);return k===a||k===b}))||null};
 const bzOf=i=>{if(!i||i.x||!BZ)return '';const m=BZ[DISC[i.d]];return m?(m[fcNorm(i.a)]||m[fcNorm(abase(i.a))]||''):''};
 let BZPDF={},PDFJS=null;
 function pdfjsLoad(){if(PDFJS)return PDFJS;PDFJS=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
   sc.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)};sc.onerror=()=>{PDFJS=null;no()};document.head.appendChild(sc)});return PDFJS}
-async function bzBytes(f){const key=f.replace(/\.pdf$/,'');if(BZPDF[key])return BZPDF[key];let ss;if(BZP[key])ss=await Promise.all(BZP[key].map(d=>CTX.fs.collection('conteudo').doc(d).get()));
-  else{const id='bzp-'+key.replace(/[^\w-]/g,'-').slice(0,120);ss=[];for(let k=1;k<9;k++){const d=await CTX.fs.collection('conteudo').doc(k>1?id+'-'+k:id).get();if(!d.exists)break;ss.push(d)}}const b=ss.map(d=>d.exists?d.data().b:'').join('');if(!b)throw 0;const bin=atob(b),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return BZPDF[key]=u}
+async function bzBytes(f,kind){const es=kind==='es',C=es?ESPDF:BZPDF,P=es?ESP:BZP,key=f.replace(/\.pdf$/,'');if(C[key])return C[key];let ss;if(P[key])ss=await Promise.all(P[key].map(d=>CTX.fs.collection('conteudo').doc(d).get()));
+  else{const id=(es?'esp-':'bzp-')+key.replace(/[^\w-]/g,'-').slice(0,120);ss=[];for(let k=1;k<9;k++){const d=await CTX.fs.collection('conteudo').doc(k>1?id+'-'+k:id).get();if(!d.exists)break;ss.push(d)}}const b=ss.map(d=>d.exists?d.data().b:'').join('');if(!b)throw 0;const bin=atob(b),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return C[key]=u}
 const BZDOM={};
-async function bzInline(){const el=document.querySelector('.bzin[data-bzin]');if(!el||el.dataset.done)return;const f=el.dataset.bzin;el.dataset.done='1';
+async function bzInline(){const el=document.querySelector('.bzin[data-bzin]');if(!el||el.dataset.done)return;const kd=el.dataset.kind||'',f0=el.dataset.bzin,f=(kd?kd+':':'')+f0;el.dataset.done='1';
   if(BZDOM[f]){el.innerHTML='';el.appendChild(BZDOM[f]);return}if(BZDOM['~'+f])return;BZDOM['~'+f]=1;
-  try{const [u,lib]=await Promise.all([bzBytes(f),pdfjsLoad()]);const doc=await lib.getDocument({data:u.slice()}).promise;const box=document.createElement('div');box.className='bzpages';
+  try{const [u,lib]=await Promise.all([bzBytes(f0,kd),pdfjsLoad()]);const doc=await lib.getDocument({data:u.slice()}).promise;const box=document.createElement('div');box.className='bzpages';
     const W=Math.min(el.clientWidth||600,560),dpr=Math.min(window.devicePixelRatio||1,2);
     for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:W/v0.width*dpr});
       const c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.width=W+'px';c.style.height=(v.height/dpr)+'px';box.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}
-    delete BZDOM['~'+f];BZDOM[f]=box;const cur=document.querySelector('.bzin[data-bzin="'+f+'"]');if(cur){cur.innerHTML='';cur.appendChild(box)}}
-  catch(x){delete BZDOM['~'+f];el.innerHTML='<p class="mempty">Não foi possível abrir o Bizu. Verifique sua conexão e tente de novo.</p>';delete el.dataset.done}}
-async function bzOpen(f,t){let ov=document.getElementById('bzv');if(ov)ov.remove();ov=document.createElement('div');ov.id='bzv';
+    delete BZDOM['~'+f];BZDOM[f]=box;const cur=document.querySelector('.bzin[data-bzin="'+f0+'"]');if(cur){cur.innerHTML='';cur.appendChild(box)}}
+  catch(x){delete BZDOM['~'+f];el.innerHTML='<p class="mempty">Não foi possível abrir o '+(kd?'PDF':'Bizu')+'. Verifique sua conexão e tente de novo.</p>';delete el.dataset.done}}
+async function bzOpen(f,t,kind){let ov=document.getElementById('bzv');if(ov)ov.remove();ov=document.createElement('div');ov.id='bzv';
   ov.innerHTML=`<div class="bzvh"><b>${esc(t||'Bizu')}</b><button type="button" data-bzv="dl">Baixar</button><button type="button" data-bzv="x" aria-label="Fechar">✕</button></div><div class="bzvb"><p class="bzvl">Abrindo o PDF…</p></div>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';const B=ov.querySelector('.bzvb');
   ov.addEventListener('click',async e=>{const a=e.target.closest('[data-bzv]');if(!a)return;if(a.dataset.bzv==='x'){ov.remove();document.body.style.overflow='';return}
-    try{const u=await bzBytes(f);const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));const nm='Bizu - '+String(t||'Empossae').normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim()+'.pdf';const l=document.createElement('a');l.href=url;l.download=nm;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),300000)}catch(x){toast('Não foi possível baixar o PDF')}});
-  try{const [u,lib]=await Promise.all([bzBytes(f),pdfjsLoad()]);const doc=await lib.getDocument({data:u.slice()}).promise;B.innerHTML='';
+    try{const u=await bzBytes(f,kind);const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));const nm=(kind==='es'?'PDF de estudo - ':'Bizu - ')+String(t||'Empossae').normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim()+'.pdf';const l=document.createElement('a');l.href=url;l.download=nm;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),300000)}catch(x){toast('Não foi possível baixar o PDF')}});
+  try{const [u,lib]=await Promise.all([bzBytes(f,kind),pdfjsLoad()]);const doc=await lib.getDocument({data:u.slice()}).promise;B.innerHTML='';
     const W=Math.min(B.clientWidth-24,640),dpr=Math.min(window.devicePixelRatio||1,2);
     for(let p=1;p<=doc.numPages;p++){if(!document.body.contains(ov))return;const pg=await doc.getPage(p);const v0=pg.getViewport({scale:1}),sc=W/v0.width,v=pg.getViewport({scale:sc*dpr});
       const c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.width=W+'px';c.style.height=(v.height/dpr)+'px';B.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}}
   catch(x){B.innerHTML='<p class="bzvl">Não foi possível abrir o PDF. Verifique sua conexão e tente de novo.</p>'}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-bzpdf]');if(!b)return;e.preventDefault();bzOpen(b.dataset.bzpdf,b.dataset.bzt)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bzpdf]');if(!b)return;e.preventDefault();bzOpen(b.dataset.bzpdf,b.dataset.bzt,b.dataset.kind||'')});
 function bzInl(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/==(.+?)==/g,'<mark>$1</mark>').replace(/__(.+?)__/g,'<u>$1</u>')}
 function bzMd(md){const L=String(md||'').split('\n');let h='',ul=false,tb=null;const cl=()=>{if(ul){h+='</ul>';ul=false}if(tb){h+='<div class="bzt"><table>'+tb.map((r,k)=>'<tr>'+r.map(c=>k?`<td>${bzInl(c)}</td>`:`<th>${bzInl(c)}</th>`).join('')+'</tr>').join('')+'</table></div>';tb=null}};
   for(let l of L){l=l.replace(/\s+$/,'');if(/^\|/.test(l)){if(ul){h+='</ul>';ul=false}if(/^\|[\s:|-]+\|$/.test(l))continue;(tb=tb||[]).push(l.replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));continue}
@@ -1139,7 +1158,7 @@ function pdfAdmHtml(){return `<div class="lh" style="border-top:1px solid var(--
   ${PDFS.map((p,k)=>`<div class="pdfadm"><b>${esc(p.t)}</b><span>${esc(BASED[p.d]||'')}</span><button data-pdfdel="${k}">Remover</button></div>`).join('')}`}
 async function pdfSave(l){try{await CTX.fs.collection('conteudo').doc('pdfs').set({lista:l});PDFS=l;return true}catch(e){toast('Não foi possível salvar: '+(e.code||'erro'));return false}}
 (async()=>{try{const s=await CTX.fs.collection('conteudo').doc('pdfs').get();if(s.exists)PDFS=(s.data().lista||[]).filter(p=>p&&/^https:\/\//.test(p.u||''))}catch(e){}
-  bzLoad();
+  bzLoad();esLoad();
   try{const s=await CTX.fs.collection('conteudo').doc('links').get();if(s.exists)LINKS=s.data().t||{}}catch(e){}
   try{const s=await CTX.fs.collection('conteudo').doc('flashcards').get();if(s.exists)fcLoad(s.data().m||{})}catch(e){}
   qbIdx();
