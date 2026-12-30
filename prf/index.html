@@ -915,7 +915,7 @@ const qzKey=(id,stg)=>LS+'-qz-'+id+'-'+stg;
 function qzStore(){if(!QZ)return;try{localStorage.setItem(qzKey(QZ.item,QZ.stg),JSON.stringify({ids:QZ.qs.map(q=>q.id),k:QZ.k,ans:QZ.ans,t0:QZ.t0}))}catch(e){}}
 function qzOpen(id){const it=ITEMS.find(z=>z.id===id),all=qbOf(it);if(!all)return;const x=st(id),rv=x.rv||0,isR=x.st===2&&x.dt&&rv<5&&nextRev(id)<=today(),stg=isR?Math.min(4,rv+1):0;
   let sv=null;try{sv=JSON.parse(localStorage.getItem(qzKey(id,stg))||'null')}catch(e){}
-  let qs=null;if(sv&&Array.isArray(sv.ids)){const by={};all.forEach(q=>by[q.id]=q);qs=sv.ids.map(k=>by[k]).filter(Boolean);if(!qs.length)qs=null}
+  let qs=null;if(sv&&Array.isArray(sv.ids)){const by={};all.forEach(q=>by[q.id]=q);qs=sv.ids.map(k=>by[k]).filter(Boolean);const nm=qs.filter(qzIsM).length;if(!qs.length||(stg!==4&&nm>Math.max(2,Math.round(Math.max(qs.length,10)*0.12))))qs=null}
   QZ=qs?{item:id,stg,qs,k:Math.min(sv.k||0,qs.length-1),ans:sv.ans||{},t0:sv.t0||Date.now()}:{item:id,stg,qs:qzPick(all,stg),k:0,ans:{},t0:Date.now()};
   QZ.sel={};QZ.tab={};QZ.end=false;if(T.item===id&&T.run)pause();qzStore();qzRender();const k0=QZ.qs.findIndex(q=>QZ.ans[q.id]===undefined);if(k0>0)qzScroll(k0)}
 function qzClose(){QZ=null;const v=document.getElementById('qzv');if(v)v.remove();document.body.classList.remove('qzon')}
