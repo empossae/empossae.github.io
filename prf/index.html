@@ -902,8 +902,14 @@ const qslug=m=>'q-'+String(m).normalize('NFD').replace(/[\u0300-\u036f]/g,'').to
 async function qbIdx(){if(QBidx)return QBidx;try{const s=await CTX.fs.collection('conteudo').doc('questoes').get();QBidx=s.exists?(s.data().idx||{}):{}}catch(e){QBidx={}}return QBidx}
 function qbMat(m){if(QB[m]!==undefined)return;if(QBload[m])return;QBload[m]=(async()=>{const ix=await qbIdx();let v=null;if(ix[m]){try{const L=Array.isArray(ix[m])?ix[m]:[ix[m]];const ss=await Promise.all(L.map(d=>CTX.fs.collection('conteudo').doc(d).get()));for(const s of ss){const j=s.exists?JSON.parse(s.data().json):null;if(j)(v=v||[]).push(...(j.decks||[]).map(d=>({a:d.a,src:(d.src||[d.a]).map(fcNorm),qs:d.qs||[]})))}}catch(e){v=null}}QB[m]=v;QBload[m]=null;if(open||(view==='qb'&&!QZ))renderList()})()}
 const qbOf=i=>{if(!i||i.x)return null;const m=DISC[i.d];if(QB[m]===undefined){qbMat(m);return undefined}if(!QB[m])return null;const k=fcNorm(i.a),seen=new Set(),qs=[];for(const d of QB[m])if(d.src.includes(k))for(const q of d.qs)if(!seen.has(q.id)){seen.add(q.id);qs.push(q)}return qs.length?qs:null};
-function qzPick(all,stage){if(!stage){const nv=all.filter(q=>!QR[q.id]);return (nv.length>=30?nv:nv.concat(all.filter(q=>QR[q.id]))).slice(0,30)}const wr=all.filter(q=>QR[q.id]&&QR[q.id].w>0);if(stage===4)return wr.length?wr:all.slice();
-  const last=all.filter(q=>QR[q.id]&&QR[q.id].ok===false),rest=all.filter(q=>!last.includes(q)).sort((a,b)=>((QR[a.id]||{}).d||'').localeCompare((QR[b.id]||{}).d||'')||all.indexOf(a)-all.indexOf(b));return last.concat(rest).slice(0,Math.max(10,last.length))}
+const qzIsM=q=>Array.isArray(q.alt)&&q.alt.length>0;
+function qzMix(pri,N,all){const ceTot=all.filter(q=>!qzIsM(q)).length;if(!ceTot)return pri.slice(0,N);
+  const cap=Math.min(Math.max(2,Math.round(N*0.12)),ceTot),mcs=pri.filter(qzIsM).slice(0,cap),nCE=N-mcs.length,ce=[],used=new Set();
+  for(const q of pri)if(!qzIsM(q)&&ce.length<nCE){ce.push(q);used.add(q.id)}
+  if(ce.length<nCE){const rest=all.filter(q=>!qzIsM(q)&&!used.has(q.id)).sort((a,b)=>(((QR[b.id]||{}).ok===false)-((QR[a.id]||{}).ok===false))||((QR[a.id]||{}).d||'').localeCompare((QR[b.id]||{}).d||''));for(const q of rest){if(ce.length>=nCE)break;ce.push(q)}}
+  const m=mcs.slice(0,ce.length),out=ce.slice();for(let k=m.length-1;k>=0;k--)out.splice(Math.round((k+1)*ce.length/(m.length+1)),0,m[k]);return out}
+function qzPick(all,stage){if(!stage){const nv=all.filter(q=>!QR[q.id]);return qzMix(nv.concat(all.filter(q=>QR[q.id])),30,all)}const wr=all.filter(q=>QR[q.id]&&QR[q.id].w>0);if(stage===4)return wr.length?wr:all.slice();
+  const last=all.filter(q=>QR[q.id]&&QR[q.id].ok===false),rest=all.filter(q=>!last.includes(q)).sort((a,b)=>((QR[a.id]||{}).d||'').localeCompare((QR[b.id]||{}).d||'')||all.indexOf(a)-all.indexOf(b));return qzMix(last.concat(rest),Math.max(10,last.length),all)}
 const QZM=q=>{if(q.b)return{b:q.b,y:q.y||'',o:q.o||''};const m=/^(.+?) · (.+?) (\d{4})$/.exec(q.f||'');return m?{b:m[1],o:m[2],y:m[3]}:{b:'Inédita Empossaê',y:'',o:''}};
 const qzKey=(id,stg)=>LS+'-qz-'+id+'-'+stg;
 function qzStore(){if(!QZ)return;try{localStorage.setItem(qzKey(QZ.item,QZ.stg),JSON.stringify({ids:QZ.qs.map(q=>q.id),k:QZ.k,ans:QZ.ans,t0:QZ.t0}))}catch(e){}}
