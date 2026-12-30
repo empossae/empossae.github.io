@@ -673,7 +673,7 @@ list.addEventListener('change',async e=>{if(e.target.id!=='admBzFile')return;con
     for(const f of fs.filter(f=>/\.json$/i.test(f.name))){const j=JSON.parse(await f.text());if(Array.isArray(j.grupos))gx[j.m]=JSON.stringify(j.grupos);if(!j||!j.m||!Array.isArray(j.itens)||!j.itens.length)throw 0;for(const it of j.itens){if(!Array.isArray(it.src)||!it.src.length||typeof it.md!=='string')throw 0;n++}
       const id='bz-'+qslug(j.m),LIM=600000,parts=[];let cur=[],sz=0;for(const it of j.itens){const l=JSON.stringify(it).length;if(cur.length&&sz+l>LIM){parts.push(cur);cur=[];sz=0}cur.push(it);sz+=l}if(cur.length)parts.push(cur);
       const ids=parts.map((p,k)=>k?id+'-'+(k+1):id);for(let k=0;k<parts.length;k++)await CTX.fs.collection('conteudo').doc(ids[k]).set({json:JSON.stringify({m:j.m,itens:parts[k]})});ix[j.m]=ids.length>1?ids:id}
-    await CTX.fs.collection('conteudo').doc('bizus').set({idx:ix,g:gx,pdf:px},{merge:true});BZ=null;BZPDF={};bzLoad();const k=Object.keys(ix);toast('Bizu publicado: '+[k.length?(k.length===1?k[0]:k.length+' matérias')+' ('+n+' resumos)':'',np?np+' PDF'+(np>1?'s':''):''].filter(Boolean).join(' + '))}
+    const pay={};if(Object.keys(ix).length)pay.idx=ix;if(Object.keys(gx).length)pay.g=gx;if(Object.keys(px).length)pay.pdf=px;if(!Object.keys(pay).length)throw 0;await CTX.fs.collection('conteudo').doc('bizus').set(pay,{merge:true});BZ=null;BZPDF={};bzLoad();const k=Object.keys(ix);toast('Bizu publicado: '+[k.length?(k.length===1?k[0]:k.length+' matérias')+' ('+n+' resumos)':'',np?np+' PDF'+(np>1?'s':''):''].filter(Boolean).join(' + '))}
   catch(x){toast(x&&x.code?'Não foi possível publicar: '+x.code:'Arquivo de Bizu inválido')}});
 list.addEventListener('change',async e=>{if(e.target.id!=='admFcFile')return;const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
   try{const m={};let n=0;for(const f of fs){const j=JSON.parse(await f.text());if(!j||!j.m||!Array.isArray(j.decks)||!j.decks.length)throw 0;m[j.m]=JSON.stringify(j);n+=j.decks.reduce((t,d)=>t+d.cards.length,0)}
@@ -1084,13 +1084,13 @@ function bzLoad(){if(BZ||BZload)return;BZload=(async()=>{const o={};try{const s=
   for(const m of Object.keys(ix)){const L=Array.isArray(ix[m])?ix[m]:[ix[m]];const ss=await Promise.all(L.map(d=>CTX.fs.collection('conteudo').doc(d).get()));o[m]={};
     for(const d of ss){const j=d.exists?JSON.parse(d.data().json):null;if(j)for(const it of j.itens||[])for(const k of (it.src||[]))o[m][fcNorm(k)]=it.md}}}catch(e){}
   BZ=o;BZload=null;if(view==='bizu'||open)renderList()})()}
-const bzGrp=i=>{if(!i||i.x)return null;const L=BZG[DISC[i.d]];if(!L)return null;const a=fcNorm(i.a),b=fcNorm(abase(i.a));return L.find(g=>g.pdf&&BZP[g.pdf.replace(/\.pdf$/,'')]&&g.src.some(x=>{const k=fcNorm(x);return k===a||k===b}))||null};
+const bzGrp=i=>{if(!i||i.x)return null;const L=BZG[DISC[i.d]];if(!L)return null;const a=fcNorm(i.a),b=fcNorm(abase(i.a));return L.find(g=>g.pdf&&g.src.some(x=>{const k=fcNorm(x);return k===a||k===b}))||null};
 const bzOf=i=>{if(!i||i.x||!BZ)return '';const m=BZ[DISC[i.d]];return m?(m[fcNorm(i.a)]||m[fcNorm(abase(i.a))]||''):''};
 let BZPDF={},PDFJS=null;
 function pdfjsLoad(){if(PDFJS)return PDFJS;PDFJS=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
   sc.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)};sc.onerror=()=>{PDFJS=null;no()};document.head.appendChild(sc)});return PDFJS}
-async function bzBytes(f){const key=f.replace(/\.pdf$/,'');if(BZPDF[key])return BZPDF[key];const ids=BZP[key];if(!ids)throw 0;
-  const ss=await Promise.all(ids.map(d=>CTX.fs.collection('conteudo').doc(d).get()));const b=ss.map(d=>d.exists?d.data().b:'').join('');const bin=atob(b),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return BZPDF[key]=u}
+async function bzBytes(f){const key=f.replace(/\.pdf$/,'');if(BZPDF[key])return BZPDF[key];const ids=BZP[key]||['bzp-'+key.replace(/[^\w-]/g,'-').slice(0,120)];
+  const ss=await Promise.all(ids.map(d=>CTX.fs.collection('conteudo').doc(d).get()));const b=ss.map(d=>d.exists?d.data().b:'').join('');if(!b)throw 0;const bin=atob(b),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return BZPDF[key]=u}
 async function bzOpen(f,t){let ov=document.getElementById('bzv');if(ov)ov.remove();ov=document.createElement('div');ov.id='bzv';
   ov.innerHTML=`<div class="bzvh"><b>${esc(t||'Bizu')}</b><button type="button" data-bzv="dl">Baixar</button><button type="button" data-bzv="x" aria-label="Fechar">✕</button></div><div class="bzvb"><p class="bzvl">Abrindo o PDF…</p></div>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';const B=ov.querySelector('.bzvb');
@@ -1110,7 +1110,7 @@ function bzMd(md){const L=String(md||'').split('\n');let h='',ul=false,tb=null;c
     else if(l.startsWith('>> '))h+='<div class="bzc">🎯 '+bzInl(l.slice(3))+'</div>';else h+='<p>'+bzInl(l)+'</p>'}cl();return h}
 function bizuHtml(){bzLoad();if(!BZ)return `<div class="lh">Bizu<span>Carregando…</span></div>`;
   return `<div class="lh">Bizu<span>Resumos em PDF, direto ao ponto, no jeito que a Cebraspe cobra. Toque na matéria e depois no assunto.</span></div>`+BASED.map((n,d)=>{const seen=new Set(),its=ITEMS.filter(i=>i.d===d&&!i.x).filter(i=>{const k=fcNorm(abase(i.a));if(seen.has(k)||/^revis/i.test(k))return false;seen.add(k);return true});if(!its.length)return '';
-  const gl=(BZG[n]||[]).filter(g=>BZP[g.pdf.replace(/\.pdf$/,'')]);
+  const gl=(BZG[n]||[]).filter(g=>g&&g.pdf);
   if(gl.length)return `<div class="acc" data-acc><button type="button"><i>›</i>${esc(n)}<span>${gl.length} ${gl.length===1?'PDF':'PDFs'}</span></button><div class="accb">${gl.map(g=>`<button type="button" class="bzg" data-bzpdf="${esc(g.pdf)}" data-bzt="${esc(g.t)}"><span class="bzgi">📄</span><span class="bzgt">${esc(g.t)}${g.src.length>1?`<small>${g.src.length} aulas do cronograma</small>`:''}</span><span class="bzgo">Abrir ›</span></button>`).join('')}</div></div>`;
   const fe=its.filter(i=>bzOf(i)).length;if(!fe)return '';
   return `<div class="acc" data-acc><button type="button"><i>›</i>${esc(n)}<span>${fe} ${fe===1?'resumo':'resumos'}</span></button><div class="accb">${its.filter(i=>bzOf(i)).map(i=>`<details class="bzd"><summary>${esc(abase(i.a))}</summary><div class="bzb">${bzMd(bzOf(i))}</div></details>`).join('')}</div></div>`}).join('')}
