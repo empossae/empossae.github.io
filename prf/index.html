@@ -95,6 +95,25 @@ button{cursor:pointer}
   </div>
 </div>
 <aside class="side" id="side" aria-label="Menu"></aside><div class="sdim" id="sdim" hidden></div>
+<div class="calm" id="calm" hidden role="dialog" aria-label="Calendário de horas de estudo"><div class="calb" id="calb"></div></div>
+<style>
+.hjst{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;margin-top:6px;font-size:13px;color:var(--mute)}.hjst b{color:var(--y);font-size:14px}
+.calbtn{border:1px solid var(--y);background:transparent;color:var(--y);border-radius:999px;padding:6px 12px;font:600 12px Barlow,sans-serif;cursor:pointer}
+.calm{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px}
+.calm[hidden]{display:none}
+.calb{width:min(440px,100%);max-height:94vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.calh{display:flex;align-items:center;gap:8px}.calh b{flex:1;text-align:center;font:700 20px "Barlow Condensed",sans-serif}
+.calh button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font-size:20px;cursor:pointer}.calh .calx{margin-left:4px}
+.cals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0;text-align:center;font-size:11px;color:var(--mute)}.cals strong{display:block;font-size:16px;color:var(--y)}
+.cw,.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cw span{text-align:center;font-size:11px;color:var(--mute);padding:2px 0}
+.cd{aspect-ratio:1;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;cursor:pointer;min-width:0}
+.cd i{font-style:normal;font-size:13px;font-weight:600}.cd small{font-size:9.5px;line-height:1;color:var(--y);white-space:nowrap}
+.cd.l1{background:rgba(255,204,0,.10)}.cd.l2{background:rgba(255,204,0,.22)}.cd.l3{background:rgba(255,204,0,.36)}.cd.l4{background:rgba(255,204,0,.52)}
+.cd.l3 small,.cd.l4 small{color:#fff}.cd.hj{border-color:var(--y)}.cd.sel{box-shadow:inset 0 0 0 2px var(--y)}.cd.fut{opacity:.45}
+.cdet{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}.cdet>span{font-size:14px}.cdet p{margin:0;font-size:11.5px;color:var(--mute)}
+.cded{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.cded label{display:flex;flex-direction:column;font-size:11px;color:var(--mute);gap:3px}.cded input{width:72px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit}
+.cded button{padding:8px 14px;border-radius:8px;border:0;background:var(--y);color:#111;font-weight:700;cursor:pointer}
+</style>
 <header class="top">
   <div class="wrap bar">
     <button class="ib hb" id="hb" type="button" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -103,7 +122,7 @@ button{cursor:pointer}
       <button id="mPomo" aria-pressed="false">Pomodoro</button>
     </div>
     <button class="ib go" id="play" aria-label="Iniciar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
-    <button class="ib" id="reset" aria-label="Zerar e salvar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+    <button class="ib" id="reset" aria-label="Parar e salvar" title="Parar e salvar (solta o assunto)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
     <div class="clock num" id="clock">00:00:00<small id="clockLbl">Cronômetro</small></div>
     <div class="now" id="now"><b>Nenhum assunto selecionado</b>Toque em ▶ ao lado de um assunto para contar o tempo nele.</div>
     <details class="mais"><summary aria-label="Mais opções">⋯</summary><div class="menu">
@@ -567,7 +586,7 @@ const timers={};
 const LSM=LS+'-meta';let M={days:{},ini:{},adi:{}};
 try{M=Object.assign(M,JSON.parse(localStorage.getItem(LSM)||'{}'))}catch(e){}
 let mT=null;function mSave(){try{localStorage.setItem(LSM,JSON.stringify(M))}catch(e){}clearTimeout(mT);mT=setTimeout(()=>{if(col)col.doc('_meta').set(JSON.parse(JSON.stringify(M))).catch(()=>{})},800)}
-function logDay(sec){const t=today();M.days[t]=(M.days[t]||0)+(sec||0);const cw=curWeek();if(!M.ini[cw])M.ini[cw]=t;mSave()}
+function logDay(sec,d){const t=d||today();M.days[t]=(M.days[t]||0)+(sec||0);const cw=curWeek();if(!M.ini[cw])M.ini[cw]=t;mSave()}
 function change(id,patch,now){S[id]=Object.assign({},st(id),patch);clearTimeout(timers[id]);if(now)persist(id);else timers[id]=setTimeout(()=>persist(id),700);}
 function setSync(t){document.getElementById('sync').textContent=t}
 
@@ -775,7 +794,7 @@ function renderPainel(){
   <div class="tiles"><div class="tile t1"><div class="ic">${IC.star}</div><div><span>Desempenho da meta</span><b>${q?(a/q*100).toFixed(1).replace('.',',')+'%':'–'}</b><small>${a} acertos de ${q}</small></div></div>
   <div class="tile t2"><div class="ic">${IC.chk}</div><div><span>Questões resolvidas</span><b>${q}</b><small>total da meta</small></div></div>
   <div class="tile t3"><div class="ic">${IC.clock}</div><div><span>Horas de estudo</span><b>${hmTxt(sec)}</b><small>total da meta</small></div></div></div></div>
-  ${cicloHtml(its)}<div class="pcard pstreak"><div class="ph">Sequência de estudos</div><div class="orb">${IC.fire}</div><b>${streak} ${streak===1?'dia':'dias'}</b><p>de estudo consecutivos</p><div class="dots">${dots}</div></div>
+  ${cicloHtml(its)}<div class="pcard pstreak"><div class="ph">Sequência de estudos</div><div class="orb">${IC.fire}</div><b>${streak} ${streak===1?'dia':'dias'}</b><p>de estudo consecutivos</p><div class="dots">${dots}</div><div class="hjst"><span>Hoje: <b id="hjH">${hmTxt(dayLive(t))}</b></span><button type="button" class="calbtn" data-cal="1">Calendário de horas</button></div></div>
   <div class="pcard pcrons"><div class="ph">Cronogramas<span>Toque para abrir</span></div><div class="cgrid">${visW().map(v=>{const ii=ITEMS.filter(i=>i.w===v);const d=ii.filter(i=>st(i.id).st===2).length;return `<button type="button" class="wk${v===curWeek()?' cur':''}${d===ii.length?' ok':''}" data-w="${v}" aria-pressed="${v===week}"><b>${wName(v).replace('Cronograma ','Crono. ')}</b><span>${d}/${ii.length} itens</span><i style="--w:${pct(d,ii.length)}%"></i></button>`}).join('')}</div></div>`;
   {const g=el.querySelector('.cgrid'),b=g&&(g.querySelector('[aria-pressed="true"]')||g.querySelector('.cur'));if(g&&b)g.scrollLeft=Math.max(0,b.offsetLeft-g.offsetLeft-8)}
 }
@@ -1299,37 +1318,50 @@ document.getElementById('tRev').onclick=()=>{view='rev';open=null;render()};
 document.getElementById('tDis').onclick=()=>{view='dis';open=null;render()};
 
 /* ---------- cronômetro e pomodoro ---------- */
-const T={mode:'cron',run:false,item:null,t0:0,acc:0,fl:0,pomo:'foco',left:25*60,cycles:0};
+const T={mode:'cron',run:false,item:null,t0:0,acc:0,fl:0,pomo:'foco',left:25*60,cycles:0,day:''};
 const TL='prf-timer-v1';
 function tSave(){try{localStorage.setItem(TL,JSON.stringify(T))}catch(e){}}
 function elapsed(){return T.acc+(T.run?(Date.now()-T.t0)/1000:0)}
 function flush(){// leva o tempo de foco para o assunto
   const add=Math.floor(elapsed()-T.fl);if(add<=0)return;T.fl+=add;
-  if(!T.item||(T.mode==='pomo'&&T.pomo!=='foco'))return;
-  change(T.item,{sec:(st(T.item).sec||0)+add,st:Math.max(st(T.item).st||0,1)},true);logDay(add);
+  if(T.mode==='pomo'&&T.pomo!=='foco')return;
+  logDay(add,T.day||today());calRefresh();
+  if(!T.item||!BYID[T.item])return;
+  change(T.item,{sec:(st(T.item).sec||0)+add,st:Math.max(st(T.item).st||0,1)},true);
   renderKpis();const r=document.querySelector(`.row[data-id="${T.item}"] .tm`);if(r)r.textContent=hm(st(T.item).sec);setTF(T.item);
 }
 let ctx=null;function beep(){try{ctx=ctx||new AudioContext();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.6)}catch(e){}}
 function start(id){
   if(id&&id!==T.item){if(T.run)flush();T.item=id;}
-  if(!T.item){const first=ITEMS.find(i=>i.w===week&&st(i.id).st!==2);if(first)T.item=first.id}
-  if(!T.run){T.run=true;T.t0=Date.now()}
+  rollDay();if(!T.run){T.run=true;T.t0=Date.now()}
   if(T.item&&!st(T.item).st)change(T.item,{st:1},true);
   try{ctx=ctx||new AudioContext()}catch(e){}
   tSave();renderList();drawClock();
 }
 function pause(){if(!T.run)return;T.acc=elapsed();T.run=false;flush();tSave();renderList();drawClock()}
-function reset(){if(T.run){T.acc=elapsed();T.run=false}flush();T.acc=0;T.fl=0;T.pomo='foco';T.left=25*60;tSave();renderList();drawClock()}
+function reset(){if(T.run){T.acc=elapsed();T.run=false}flush();T.acc=0;T.fl=0;T.item=null;T.pomo='foco';T.left=25*60;tSave();renderList();renderPainel();drawClock();toast('Tempo salvo no dia de hoje ✓')}
+function rollDay(){// meia-noite: salva o tempo no dia anterior e começa o cronômetro do dia novo
+  const t=today();if(!T.day){// versão antiga: o tempo já foi salvo no dia em que foi estudado
+    const d0=new Date();d0.setHours(0,0,0,0);if(T.run&&T.t0<d0.getTime()){T.run=false;T.acc=T.fl}
+    T.day=t;tSave();return}
+  if(T.day===t)return;
+  const d=new Date();d.setHours(0,0,0,0);const mid=d.getTime();
+  if(T.run&&T.t0<mid){T.acc+= (mid-T.t0)/1000;T.t0=mid}
+  const run=T.run;T.run=false;flush();T.run=run;
+  T.acc=0;T.fl=0;T.day=t;if(T.mode==='pomo'){T.pomo='foco';T.left=25*60}
+  tSave();renderPainel();calRefresh();
+}
 function drawClock(){
+  rollDay();
   let s,lbl;
-  if(T.mode==='cron'){s=elapsed();lbl='Cronômetro'}
+  if(T.mode==='cron'){s=dayLive(today());lbl='Hoje'+(T.run?' · contando':'')}
   else{const e=elapsed();s=Math.max(0,T.left-e);lbl=(T.pomo==='foco'?'Foco':'Pausa')+' · ciclo '+(T.cycles+1);
     if(T.run&&s<=0){beep();flush();T.acc=0;T.fl=0;T.t0=Date.now();if(T.pomo==='foco'){T.cycles++;T.pomo='pausa';T.left=(T.cycles%4===0?15:5)*60}else{T.pomo='foco';T.left=25*60}tSave();s=T.left}}
   s=Math.round(s);const t=String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
   document.getElementById('clock').firstChild.textContent=t;document.getElementById('clockLbl').textContent=lbl;
   const p=document.getElementById('play');p.innerHTML=T.run?IPA:IPL;p.setAttribute('aria-label',T.run?'Pausar':'Iniciar');
   const it=T.item&&BYID[T.item];
-  document.getElementById('now').innerHTML=it?`<b>${esc(DISC[it.d])} · ${TIPOS[it.t]}</b>${esc(it.a)}`:'<b>Nenhum assunto selecionado</b>Toque em ▶ ao lado de um assunto para contar o tempo nele.';
+  document.getElementById('now').innerHTML=it?`<b>${esc(DISC[it.d])} · ${TIPOS[it.t]}</b>${esc(it.a)}`:(T.run?'<b>Estudo livre</b>Contando só o tempo do dia. Toque em ▶ ao lado de um assunto para somar nele também.':'<b>Nenhum assunto selecionado</b>Toque em ▶ ao lado de um assunto para contar o tempo nele.');
 }
 document.getElementById('play').onclick=()=>T.run?pause():start();
 document.getElementById('reset').onclick=reset;
@@ -1338,6 +1370,37 @@ document.getElementById('mCron').onclick=()=>setMode('cron');
 document.getElementById('mPomo').onclick=()=>setMode('pomo');
 setInterval(()=>{drawClock();if(T.run&&elapsed()-T.fl>=60&&(T.mode==='cron'||T.pomo==='foco'))flush()},1000);
 window.addEventListener('pagehide',()=>{if(T.run){flush();tSave()}});
+/* ---------- calendário de horas por dia ---------- */
+function dayLive(d){let v=(M.days&&M.days[d])||0;if(d===today()&&T.run&&(T.day||today())===d&&(T.mode==='cron'||T.pomo==='foco'))v+=Math.max(0,elapsed()-T.fl);return v}
+let calM=null,calSel=null;
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const hShort=v=>{v=Math.round(v/60);if(!v)return '';const h=Math.floor(v/60),m=v%60;return h?h+'h'+(m?String(m).padStart(2,'0'):''):m+'min'};
+function calOpen(){const t=today();calM=t.slice(0,7);calSel=t;document.getElementById('calm').hidden=false;calDraw()}
+function calRefresh(){const h=document.getElementById('hjH');if(h)h.textContent=hmTxt(dayLive(today()));if(!document.getElementById('calm').hidden)calDraw()}
+function calDraw(){
+  const [Y,Mo]=calM.split('-').map(Number),t=today();
+  const first=new Date(Y,Mo-1,1),nd=new Date(Y,Mo,0).getDate(),off=(first.getDay()+6)%7;
+  let tot=0,nDays=0,mx=0;for(let d=1;d<=nd;d++){const k=calM+'-'+String(d).padStart(2,'0'),v=dayLive(k);tot+=v;if(v>0)nDays++;mx=Math.max(mx,v)}
+  let cells='';for(let i=0;i<off;i++)cells+='<span></span>';
+  for(let d=1;d<=nd;d++){const k=calM+'-'+String(d).padStart(2,'0'),v=dayLive(k),lv=v<=0?0:v<3600?1:v<3*3600?2:v<5*3600?3:4;
+    cells+=`<button type="button" class="cd l${lv}${k===t?' hj':''}${k===calSel?' sel':''}${k>t?' fut':''}" data-d="${k}"><i>${d}</i><small>${hShort(v)}</small></button>`}
+  const sv=dayLive(calSel),[sy,sm,sd]=calSel.split('-');
+  const edit=calSel<=t?`<div class="cded"><label>Horas<input id="calH" type="number" min="0" max="24" inputmode="numeric" value="${Math.floor(sv/3600)}"></label><label>Minutos<input id="calMi" type="number" min="0" max="59" inputmode="numeric" value="${Math.floor(sv%3600/60)}"></label><button type="button" id="calSave">Salvar</button></div>`:'';
+  document.getElementById('calb').innerHTML=`<div class="calh"><button type="button" data-cm="-1" aria-label="Mês anterior">‹</button><b>${MESES[Mo-1]} ${Y}</b><button type="button" data-cm="1" aria-label="Próximo mês">›</button><button type="button" class="calx" data-cx="1" aria-label="Fechar">×</button></div>
+  <div class="cals"><div><strong>${hmTxt(tot)}</strong>no mês</div><div><strong>${nDays}</strong>dias estudados</div><div><strong>${nDays?hmTxt(tot/nDays):'–'}</strong>média por dia</div></div>
+  <div class="cw">${['S','T','Q','Q','S','S','D'].map(x=>'<span>'+x+'</span>').join('')}</div><div class="cg">${cells}</div>
+  <div class="cdet"><b>${sd}/${sm}/${sy}${calSel===t?' (hoje)':''}</b><span>${hmTxt(sv)} de estudo</span>${edit}<p>${calSel===t&&T.run?'O cronômetro está rodando: o tempo de hoje continua subindo. ':''}O tempo do cronômetro é salvo no dia em que foi estudado. À meia-noite ele começa do zero no dia novo.</p></div>`;
+}
+document.getElementById('calm').addEventListener('click',e=>{
+  if(e.target.id==='calm'||e.target.closest('[data-cx]')){document.getElementById('calm').hidden=true;return}
+  const m=e.target.closest('[data-cm]');if(m){let [Y,Mo]=calM.split('-').map(Number);Mo+=+m.dataset.cm;if(Mo<1){Mo=12;Y--}if(Mo>12){Mo=1;Y++}calM=Y+'-'+String(Mo).padStart(2,'0');calDraw();return}
+  const c=e.target.closest('[data-d]');if(c){calSel=c.dataset.d;calDraw();return}
+  if(e.target.id==='calSave'){const h=Math.max(0,+document.getElementById('calH').value||0),mi=Math.max(0,+document.getElementById('calMi').value||0);let v=Math.min(24*3600,h*3600+mi*60);
+    if(calSel===today()&&T.run){flush();}
+    if(v>0)M.days[calSel]=v;else delete M.days[calSel];mSave();renderPainel();calDraw();toast('Horas do dia salvas ✓')}
+});
+document.addEventListener('click',e=>{if(e.target.closest('[data-cal]'))calOpen()});
+setInterval(()=>{const h=document.getElementById('hjH');if(h&&T.run)h.textContent=hmTxt(dayLive(today()));if(T.run&&!document.getElementById('calm').hidden&&calSel===today()){const b=document.querySelector('#calb .cd.hj small');if(b)b.textContent=hShort(dayLive(today()))}},15000);
 
 /* ---------- início ---------- */
 S=migrate(lsLoad());lsSave();
