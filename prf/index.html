@@ -95,6 +95,7 @@ button{cursor:pointer}
   </div>
 </div>
 <aside class="side" id="side" aria-label="Menu"></aside><div class="sdim" id="sdim" hidden></div>
+<div class="idlem" id="idlem" hidden role="dialog" aria-modal="true" aria-labelledby="idleT"><div class="idleb"><h3 id="idleT">Ainda está estudando?</h3><p id="idleP"></p><div class="r"><button type="button" id="idleNo">Não, descontar</button><button type="button" class="y" id="idleYes">Sim, continuar</button></div></div></div>
 <div class="calm" id="calm" hidden role="dialog" aria-label="Calendário de horas de estudo"><div class="calb" id="calb"></div></div>
 <style>
 .hjst{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;margin-top:6px;font-size:13px;color:var(--mute)}.hjst b{color:var(--y);font-size:14px}
@@ -117,13 +118,9 @@ button{cursor:pointer}
 <header class="top">
   <div class="wrap bar">
     <button class="ib hb" id="hb" type="button" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="seg" role="group" aria-label="Modo">
-      <button id="mCron" aria-pressed="true">Cronômetro</button>
-      <button id="mPomo" aria-pressed="false">Pomodoro</button>
-    </div>
     <button class="ib go" id="play" aria-label="Iniciar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
     <button class="ib" id="reset" aria-label="Parar e salvar" title="Parar e salvar (solta o assunto)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
-    <div class="clock num" id="clock">00:00:00<small id="clockLbl">Cronômetro</small></div>
+    <div class="clock num" id="clock">00:00:00<small id="clockLbl">Hoje</small></div>
     <div class="now" id="now"><b>Nenhum assunto selecionado</b>Toque em ▶ ao lado de um assunto para contar o tempo nele.</div>
     <details class="mais"><summary aria-label="Mais opções">⋯</summary><div class="menu">
     <span class="sync" id="sync">Carregando…</span>
@@ -237,6 +234,18 @@ button{cursor:pointer}
 .suser{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
 .suser i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#2b3036;font:700 14px Barlow,sans-serif;font-style:normal}
 .suser b{display:block;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.suser span{display:block;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stm{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stmh{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute)}.stmh em{font-style:normal;letter-spacing:0;text-transform:none;font-size:11px}
+.stm.on .stmh em{color:var(--y);font-weight:700}.stm.on{border-color:var(--y)}
+.stmc{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin-top:4px}
+.stmn{font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stmn b{color:var(--ink);font-weight:600}
+.stmb{display:flex;gap:6px;margin-top:8px}.stmb button{flex:1;height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.stmb button svg{width:16px;height:16px}.stmb button[data-tm=play]{background:var(--y);border-color:var(--y);color:#111}
+.stmm{display:flex;gap:10px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.stmm b{display:block;font:700 20px/1 "Barlow Condensed",sans-serif}.stmm span{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.stmsel{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute);margin-top:4px}.stmsel select{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px;font-size:11.5px;padding:1px 4px}
+.idlem{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}.idlem[hidden]{display:none}
+.idleb{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center}.idleb h3{margin:0 0 6px;font:700 24px "Barlow Condensed",sans-serif}.idleb p{margin:0 0 14px;color:var(--mute);font-size:14px}
+.idleb .r{display:flex;gap:8px}.idleb button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}.idleb button.y{background:var(--y);border-color:var(--y);color:#111}
 .sperf{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--y);border-radius:12px;padding:10px 12px}
 .sperf small{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute)}
 .sperf b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif}
@@ -391,7 +400,8 @@ body.mopen{overflow:hidden}
  .sc .side{width:68px;padding:12px 8px}
  .sc .sbrand{flex-direction:column;gap:10px;font-size:0;padding:2px 0 10px}.sc .sbrand em{display:none}.sc .scol{margin:0}
  .sc .suser{justify-content:center;padding:6px;border:0;background:none}.sc .suser>div{display:none}
- .sc .sperf,.sc .swk,.sc .sbot{display:none}
+ .sc .sperf,.sc .swk,.sc .sbot,.sc .stmh,.sc .stmn,.sc .stmm{display:none}
+ .sc .stm{padding:6px 4px;text-align:center}.sc .stmc{font-size:15px}.sc .stmb{flex-direction:column}
  .sc .snav button{font-size:0;justify-content:center;padding:11px 0}
  .sc .snav button svg{width:21px;height:21px}
  .sc .snav button em{position:absolute;top:3px;right:6px;font-size:10px;padding:0 4px;margin:0}
@@ -1071,6 +1081,13 @@ function renderSide(){
   <div class="suser"><i>${esc(ini)}</i><div style="min-width:0"><b>${esc(nm)}</b><span>${esc(u.email||'')}</span></div></div>
   <div class="sperf"><small>Desempenho total</small><b>${q?(a/q*100).toFixed(1).replace('.',',')+'%':'–'}</b><span>${a} acertos de ${q} questões</span>
    <div class="sg"><div><strong>${hmTxt(sec)}</strong>estudadas</div><div><strong>${dn}/${tot}</strong>atividades</div></div></div>
+  <div class="stm" id="stm"><div class="stmh"><span>Cronômetro</span><em id="stmSt">${T.run?'contando':'parado'}</em></div>
+   <div class="stmc num" id="stmClock">00:00:00</div>
+   <div class="stmn" id="stmNow">Nenhum assunto</div>
+   <div class="stmb"><button type="button" data-tm="play" id="stmPlay" aria-label="Iniciar"></button><button type="button" data-tm="stop" aria-label="Parar e salvar" title="Parar e salvar (solta o assunto)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></div>
+   <div class="stmm"><svg viewBox="0 0 44 44" width="46" height="46" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="stmRing" cx="22" cy="22" r="18" fill="none" stroke="var(--y)" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 113" transform="rotate(-90 22 22)"/></svg>
+    <div><b id="stmPct">0%</b><span id="stmFalta">da meta de hoje</span><label class="stmsel">Meta do dia <select id="stmMeta" data-tm="meta">${[1,2,3,4,5,6,7,8,9,10,12].map(h=>`<option value="${h}" ${h*3600===metaDia()?'selected':''}>${h}h</option>`).join('')}</select></label></div></div>
+  </div>
   <nav class="snav">
    <button data-nav="meta" ${cur('sem')}>${SI.meta}Meta atual<em style="background:none;color:var(--mute);font-weight:500">${esc(wName(cw))}</em></button>
    <button data-nav="wk">${SI.cal}Cronogramas<em style="background:none;color:var(--mute)">${wkOpen?'▾':'▸'}</em></button>
@@ -1354,7 +1371,7 @@ function rollDay(){// meia-noite: salva o tempo no dia anterior e começa o cron
 function drawClock(){
   rollDay();
   let s,lbl;
-  if(T.mode==='cron'){s=dayLive(today());lbl='Hoje'+(T.run?' · contando':'')}
+  if(T.mode==='cron'){s=dayLive(today());lbl='Hoje · líquido'+(T.run?' · contando':'')}
   else{const e=elapsed();s=Math.max(0,T.left-e);lbl=(T.pomo==='foco'?'Foco':'Pausa')+' · ciclo '+(T.cycles+1);
     if(T.run&&s<=0){beep();flush();T.acc=0;T.fl=0;T.t0=Date.now();if(T.pomo==='foco'){T.cycles++;T.pomo='pausa';T.left=(T.cycles%4===0?15:5)*60}else{T.pomo='foco';T.left=25*60}tSave();s=T.left}}
   s=Math.round(s);const t=String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
@@ -1365,11 +1382,47 @@ function drawClock(){
 }
 document.getElementById('play').onclick=()=>T.run?pause():start();
 document.getElementById('reset').onclick=reset;
-function setMode(m){if(T.mode===m)return;if(T.run)pause();flush();T.mode=m;T.acc=0;T.fl=0;T.pomo='foco';T.left=25*60;T.cycles=0;document.getElementById('mCron').setAttribute('aria-pressed',m==='cron');document.getElementById('mPomo').setAttribute('aria-pressed',m==='pomo');tSave();drawClock()}
-document.getElementById('mCron').onclick=()=>setMode('cron');
-document.getElementById('mPomo').onclick=()=>setMode('pomo');
+
+
 setInterval(()=>{drawClock();if(T.run&&elapsed()-T.fl>=60&&(T.mode==='cron'||T.pomo==='foco'))flush()},1000);
 window.addEventListener('pagehide',()=>{if(T.run){flush();tSave()}});
+/* ---------- cronômetro da lateral + meta do dia ---------- */
+function metaDia(){return (M&&M.metaDia)||4*3600}
+function sideClock(){
+  const c=document.getElementById('stmClock');if(!c)return;
+  const s=Math.round(dayLive(today()));c.textContent=String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  document.getElementById('stm').classList.toggle('on',T.run);document.getElementById('stmSt').textContent=T.run?'contando':'parado';
+  const b=document.getElementById('stmPlay');const want=T.run?'p':'l';if(b.dataset.s!==want){b.dataset.s=want;b.innerHTML=T.run?IPA:IPL;b.setAttribute('aria-label',T.run?'Pausar':'Iniciar')}
+  const it=T.item&&BYID[T.item];const n=document.getElementById('stmNow');const nt=it?`<b>${esc(DISC[it.d])}</b> · ${esc(it.a)}`:(T.run?'<b>Estudo livre</b>':'Nenhum assunto');if(n.dataset.v!==nt){n.dataset.v=nt;n.innerHTML=nt}
+  const m=metaDia(),pct=Math.min(1,s/m);document.getElementById('stmRing').setAttribute('stroke-dasharray',(113*pct).toFixed(1)+' 113');
+  document.getElementById('stmPct').textContent=Math.floor(s/m*100)+'%';
+  const f=m-s,fh=Math.floor(f/3600),fm=Math.ceil(f%3600/60);document.getElementById('stmFalta').textContent=s>=m?'meta de hoje batida ✓':'faltam '+(fh?fh+'h'+(fm?String(fm).padStart(2,'0'):''):fm+' min');
+}
+setInterval(sideClock,1000);
+document.getElementById('side').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b||b.tagName==='SELECT')return;
+  if(b.dataset.tm==='play'){T.run?pause():start();sideClock()}else if(b.dataset.tm==='stop'){reset();sideClock()}});
+document.getElementById('side').addEventListener('change',e=>{if(e.target.id==='stmMeta'){M.metaDia=(+e.target.value||4)*3600;mSave();sideClock()}});
+/* ---------- hora líquida: pausa quando ninguém está estudando ---------- */
+const IDLE=15*60*1000,ASK=2*60*1000;let lastAct=Date.now(),askT=0,askHidden=false;
+['pointerdown','pointermove','keydown','wheel','touchstart','scroll'].forEach(ev=>window.addEventListener(ev,()=>{if(!askT)lastAct=Date.now()},{passive:true,capture:true}));
+function idleOpen(hidden){askT=Date.now();askHidden=hidden;const min=Math.round((askT-lastAct)/60000);
+  document.getElementById('idleP').textContent=hidden?`Você ficou ${min} min sem mexer no app. Estava estudando nesse tempo?`:'Faz um tempo que você não mexe no app. Se não responder em 2 minutos, o cronômetro pausa e esse tempo parado não conta.';
+  document.getElementById('idlem').hidden=false}
+function idleClose(){askT=0;lastAct=Date.now();document.getElementById('idlem').hidden=true}
+function idleDiscount(){// tira das horas o tempo em que ninguém estava estudando
+  const idle=Math.floor((Date.now()-lastAct)/1000);if(T.run){T.acc=elapsed();T.run=false}flush();
+  const d=T.day||today(),cut=Math.min(idle,(M.days[d]||0));if(cut>0){M.days[d]-=cut;if(M.days[d]<=0)delete M.days[d];mSave()}
+  if(T.item&&BYID[T.item]&&cut>0)change(T.item,{sec:Math.max(0,(st(T.item).sec||0)-cut)},true);
+  tSave();idleClose();renderList();renderPainel();drawClock();sideClock();calRefresh();
+  if(cut>0)toast(`Cronômetro pausado. ${hmTxt(cut)} parado não contou.`)}
+document.getElementById('idleYes').onclick=idleClose;
+document.getElementById('idleNo').onclick=idleDiscount;
+setInterval(()=>{if(!T.run){if(askT)idleClose();lastAct=Math.max(lastAct,Date.now()-1000);return}
+  const now=Date.now();
+  if(!askT&&now-lastAct>IDLE)idleOpen(document.hidden);
+  else if(askT&&!askHidden&&!document.hidden&&now-askT>ASK)idleDiscount();
+},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&askT&&!askHidden&&Date.now()-askT>ASK){askHidden=true;const min=Math.round((askT-lastAct)/60000);document.getElementById('idleP').textContent=`Você ficou ${min} min sem mexer no app. Estava estudando nesse tempo?`}});
 /* ---------- calendário de horas por dia ---------- */
 function dayLive(d){let v=(M.days&&M.days[d])||0;if(d===today()&&T.run&&(T.day||today())===d&&(T.mode==='cron'||T.pomo==='foco'))v+=Math.max(0,elapsed()-T.fl);return v}
 let calM=null,calSel=null;
@@ -1405,7 +1458,7 @@ setInterval(()=>{const h=document.getElementById('hjH');if(h&&T.run)h.textConten
 /* ---------- início ---------- */
 S=migrate(lsLoad());lsSave();
 try{const t=JSON.parse(localStorage.getItem(TL)||'null');if(t)Object.assign(T,t)}catch(e){}
-if(T.mode==='pomo'){document.getElementById('mCron').setAttribute('aria-pressed','false');document.getElementById('mPomo').setAttribute('aria-pressed','true')}
+if(T.mode!=='cron'){T.mode='cron';T.acc=T.fl;tSave()}
 week=curWeek();render();drawClock();
 cloudStart();admStart();
 document.getElementById('exp').onclick=()=>{if(T.run)flush();const blob=new Blob([JSON.stringify({app:'cronograma-prf',v:1,data:S},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-cronograma-prf-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);setSync('Backup salvo')};
