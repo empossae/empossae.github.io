@@ -716,7 +716,7 @@ function admHtml(){
   <div class="lh" style="border-top:1px solid var(--line)">Conteúdo do cronograma<span>${ITEMS.filter(i=>!i.x).length} assuntos publicados</span></div>
   <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Para trocar o conteúdo, escolha um novo arquivo conteudo-cronograma-prf.json. O progresso dos alunos é mantido.</span><label class="bk" style="width:max-content">Atualizar conteúdo<input type="file" id="admFile" accept=".json,application/json" hidden></label></div>
   <div class="lh" style="border-top:1px solid var(--line)">Outros cronogramas<span>${(CTX.planos||[]).length} plano(s) além do padrão${CTX.plano?' · você está vendo: '+esc(planoNome(CTX.plano)):''}</span></div>
-  <div class="adml">${(CTX.planos||[]).map(p=>`<div class="admr"><div><b>${esc(p.nome)}</b><span>${p.itens} atividades · código ${esc(p.k)}</span></div><span class="rmsg up">${ACS.filter(a=>a.plano===p.k).length} aluno(s)</span><div class="admb"><button data-pv="${esc(p.k)}" type="button">Ver como aluno</button></div></div>`).join('')}${CTX.plano?`<div class="admr"><div><b>Padrão (o principal)</b></div><span></span><div class="admb"><button data-pv="" type="button">Voltar ao padrão</button></div></div>`:''}</div>
+  <div class="adml">${(CTX.planos||[]).map(p=>`<div class="admr"><div><b>${esc(p.nome)}</b><span>${p.itens} atividades · código ${esc(p.k)}</span></div><span class="rmsg up">${ACS.filter(a=>a.plano===p.k).length} aluno(s)</span><div class="admb"><button data-cplk="${esc(p.k)}" type="button">Copiar link do aluno</button><button data-pv="${esc(p.k)}" type="button">Ver como aluno</button></div></div>`).join('')}${CTX.plano?`<div class="admr"><div><b>Padrão (o principal)</b></div><span></span><div class="admb"><button data-pv="" type="button">Voltar ao padrão</button></div></div>`:''}</div>
   <form class="adm" id="admPlano" autocomplete="off"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Para adicionar ou atualizar um cronograma, dê um nome e escolha o arquivo .json. Se o nome já existir, ele é atualizado e o progresso dos alunos é mantido.</span>
    <label>Nome do cronograma<input name="pn" type="text" required placeholder="Ex.: PRF do zero"></label>
    <label class="bk" style="width:max-content">Escolher arquivo e publicar<input type="file" id="admPlanoFile" accept=".json,application/json" hidden></label></form>
@@ -749,6 +749,8 @@ function admBind(){
 list.addEventListener('submit',async e=>{if(e.target.id!=='admForm')return;e.preventDefault();const f=e.target;const id=f.em.value.trim().toLowerCase();if(!/^[^\s]+[@][^\s]+[.][^\s]+$/.test(id)){toast('E-mail inválido');return}
   const dias=+f.va.value;const ate=dias?endOf(addDays(today(),dias)):null;
   if(await admSave(id,{ativo:true,ate,plano:f.pl.value,obs:f.ob.value.trim(),atualizado:firebase.firestore.FieldValue.serverTimestamp()})){toast('Acesso liberado'+(dias?' até '+fmtD(addDays(today(),dias)):' sem prazo'));f.reset();renderList()}});
+list.addEventListener('click',async e=>{const c=e.target.closest('[data-cplk]');if(!c)return;const u=location.origin+location.pathname+'?plano='+encodeURIComponent(c.dataset.cplk);
+  try{await navigator.clipboard.writeText(u);toast('Link copiado: '+u)}catch(x){prompt('Copie o link do aluno:',u)}});
 list.addEventListener('click',e=>{const v=e.target.closest('[data-pv]');if(!v)return;const u=new URL(location.href);if(v.dataset.pv)u.searchParams.set('plano',v.dataset.pv);else u.searchParams.delete('plano');location.href=u.toString()});
 list.addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');if(!b)return;const id=b.closest('.admr').dataset.em;const a=ACS.find(x=>x.id===id);if(!a)return;
   if(b.dataset.adm==='r30'){const cur=tsDate(a.ate);const base=cur&&cur>new Date()?cur:new Date();const nd=new Date(base.getFullYear(),base.getMonth(),base.getDate()+30,23,59,59);if(await admSave(id,{ativo:true,ate:firebase.firestore.Timestamp.fromDate(nd)}))toast('Renovado até '+dBR(nd))}
@@ -1692,12 +1694,12 @@ function go(){
     if(pw.length<6){err('A senha precisa ter pelo menos 6 caracteres.');return}
     if(modo==='up'&&!nm){err('Digite seu nome.');return}
     $('gsub').disabled=true;
-    try{if(modo==='up'){const r=await auth.createUserWithEmailAndPassword(em,pw);await r.user.updateProfile({displayName:nm});try{await r.user.sendEmailVerification()}catch(_){}location.reload()}
+    try{if(modo==='up'){const r=await auth.createUserWithEmailAndPassword(em,pw);await r.user.updateProfile({displayName:nm});try{await r.user.sendEmailVerification({url:location.href})}catch(_){try{await r.user.sendEmailVerification()}catch(__){}}location.reload()}
         else await auth.signInWithEmailAndPassword(em,pw)}
     catch(x){err(ERR[x.code]||('Não foi possível continuar ('+(x.code||'erro')+').'))}
     finally{$('gsub').disabled=false}};
   $('gforgot').onclick=async()=>{const em=$('gmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){err('Digite seu e-mail no campo acima e clique de novo em "Esqueci minha senha".');$('gmail').focus();return}
-    try{await auth.sendPasswordResetEmail(em);err('Se existir uma conta com '+em+', enviamos um link para criar uma nova senha. Se não chegar, olhe no Spam e toque em "Não é spam" para o link funcionar.',true)}catch(x){err(ERR[x.code]||'Não foi possível enviar o e-mail.')}};
+    try{await auth.sendPasswordResetEmail(em,{url:location.href}).catch(()=>auth.sendPasswordResetEmail(em));err('Se existir uma conta com '+em+', enviamos um link para criar uma nova senha. Se não chegar, olhe no Spam e toque em "Não é spam" para o link funcionar.',true)}catch(x){err(ERR[x.code]||'Não foi possível enviar o e-mail.')}};
   $('gbtn').onclick=async()=>{err('');const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
     try{await auth.signInWithPopup(pr)}catch(e){const c=e&&e.code||'';if(INAPP||/storage|popup-blocked|operation-not-supported/.test(c)){show('login','');$('gbtn').hidden=true;$('gin').hidden=false}else if(/cancelled-popup|popup-closed/.test(c))err('O login foi fechado antes de terminar. Tente de novo.');else err(ERR[c]||('Não foi possível entrar ('+c+').'))}};
   $('gout').onclick=async()=>{await auth.signOut();location.reload()};
@@ -1709,7 +1711,7 @@ function go(){
     const porSenha=(u.providerData||[]).some(p=>p.providerId==='password')&&!(u.providerData||[]).some(p=>p.providerId==='google.com');
     if(porSenha&&!u.emailVerified){$('gvmsg').innerHTML='Enviamos um link de confirmação para <b>'+(u.email||'').replace(/[<>&]/g,'')+'</b>. Abra o e-mail, clique no link e depois toque em <b>Já confirmei</b>.<br><br><span style="color:#FFC531">Não achou?</span> Olhe na pasta <b>Spam</b>. Se estiver lá, toque em <b>"Não é spam"</b> antes, porque senão o link não fica clicável.';
       $('gvok').onclick=async()=>{await u.reload();if(auth.currentUser.emailVerified)location.reload();else err('Ainda não aparece como confirmado. Abra o link do e-mail e tente de novo.')};
-      $('gvre').onclick=async()=>{try{await u.sendEmailVerification();err('E-mail reenviado para '+u.email+'.',true)}catch(x){err(ERR[x.code]||'Não foi possível reenviar agora. Espere um pouco.')}};
+      $('gvre').onclick=async()=>{try{await u.sendEmailVerification({url:location.href}).catch(()=>u.sendEmailVerification());err('E-mail reenviado para '+u.email+'.',true)}catch(x){err(ERR[x.code]||'Não foi possível reenviar agora. Espere um pouco.')}};
       show('verify','');return}
     show('','Verificando seu acesso…');
     const id=(u.email||'').toLowerCase();
@@ -1723,13 +1725,15 @@ function go(){
       const ate=info&&info.ate&&info.ate.toDate?info.ate.toDate():null;
       const ok=info&&info.ativo!==false&&(!ate||ate>new Date());
       logEntrada(ok?'liberado':!info?'sem acesso':info.ativo===false?'bloqueado':'vencido');
-      if(!ok){$('gwa').href='https://wa.me/'+window.WHATSAPP+'?text='+encodeURIComponent('Olá! Quero liberar meu teste grátis do Empossaê (PRF).');
+      if(!ok){$('gwa').href='https://wa.me/'+window.WHATSAPP+'?text='+encodeURIComponent('Olá! Quero liberar meu acesso ao Empossaê. Meu e-mail é '+id+'.');
         $('gbmsg').textContent=(!info?'A conta '+id+' ainda não tem acesso liberado.':info.ativo===false?'O acesso desta conta ('+id+') está bloqueado.':'O acesso desta conta ('+id+') venceu em '+ate.toLocaleDateString('pt-BR')+'.')+' Ao pedir a liberação, informe este e-mail.';
         show('block','Acesso não liberado');return}}
     let D=null,PL={},pk='';
     try{const c=await fs.collection('conteudo').doc('cronograma').get();if(c.exists){const cd=c.data();PL=cd.planos||{};
-      pk=isAdmin?(new URLSearchParams(location.search).get('plano')||''):((info&&info.plano)||'');
-      if(!isAdmin&&pk&&!PL[pk]){show('block','Seu cronograma está sendo atualizado. Tente de novo em alguns minutos ou fale com o administrador.');return}
+      const up=new URLSearchParams(location.search).get('plano')||'';let sv='';try{sv=localStorage.getItem('prf-plano')||''}catch(e){}
+      if(up&&PL[up]){try{localStorage.setItem('prf-plano',up)}catch(e){}}
+      pk=isAdmin?up:((info&&info.plano)||(PL[up]?up:'')||(PL[sv]?sv:''));
+      if(!isAdmin&&pk&&!PL[pk])pk='';
       if(!PL[pk])pk='';
       D=JSON.parse(pk?PL[pk].json:cd.json)}}catch(e){}
     if(!D){if(isAdmin){show('import','Falta publicar o conteúdo');$('gfile').onchange=async e=>{const f=e.target.files[0];if(f&&await publishContent(fs,f))location.reload()}}else show('','O conteúdo ainda não foi publicado. Tente mais tarde.');return}
