@@ -256,9 +256,9 @@ button{cursor:pointer}
 .hzc{width:min(420px,100%);background:radial-gradient(circle at 80% 0%,#2a2f38,#121417 70%);border:2px solid #FFC531;border-radius:26px;padding:22px 24px 26px;color:#fff;transform:scale(.85);transition:transform .25s cubic-bezier(.2,.9,.3,1.2);text-align:center}.hz.on .hzc{transform:scale(1)}
 .hzt{display:flex;align-items:center;justify-content:space-between}.hzl{display:flex;align-items:center;gap:8px;font:700 20px Barlow,sans-serif}.hzl b{color:#FFC531}.hzt button{width:34px;height:34px;border-radius:10px;border:1px solid #3a3f47;background:transparent;color:#fff;font-size:20px;cursor:pointer}
 .hzc small{display:block;margin-top:26px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#FFC531;font-weight:700}.hzc strong{display:block;font:700 88px/1 "Barlow Condensed",sans-serif;margin-top:8px}.hzc p{margin:8px 0 0;color:#aab0ba;font-size:15px}
-.hzb em{font-style:normal;font:700 14px/1 "Barlow Condensed",sans-serif;color:#fff;white-space:nowrap}.hzb{display:grid;gap:4px;height:120px;align-items:end;margin-top:22px}.hzb div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}.hzb i{width:100%;max-width:34px;background:#FFC531;border-radius:4px 4px 2px 2px}.hzb span{font-size:11px;color:#aab0ba}
+.hzb em{font-style:normal;font:700 14px/1 "Barlow Condensed",sans-serif;color:#fff;white-space:nowrap}.hzb{display:grid;gap:4px;height:150px;align-items:end;margin-top:22px}.hzb div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}.hzb i{width:100%;max-width:34px;background:#FFC531;border-radius:4px 4px 2px 2px}.hzb span{font-size:11px;color:#aab0ba}
 .hrs{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}.hrs h3{margin:0 0 10px;font-size:14px;display:flex;justify-content:space-between}.hrs h3 small{font-weight:400;color:var(--mute)}
-.hrmo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:120px}.hrmo div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:10.5px;color:var(--mute)}.hrmo i{width:100%;max-width:30px;background:var(--y);border-radius:5px 5px 2px 2px;min-height:2px}.hrmo div.cur span{color:var(--ink);font-weight:700}.hrmo em{font-style:normal;font:700 13px/1 "Barlow Condensed",sans-serif;color:var(--ink);white-space:nowrap}
+.hrmo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:150px}.hrmo strong{font:700 14px/1 "Barlow Condensed",sans-serif;color:var(--ink);white-space:nowrap}.hrmo div.cur strong{color:var(--y)}.hrmo i{flex:0 1 auto}.hrmo div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:10.5px;color:var(--mute)}.hrmo i{width:100%;max-width:30px;background:var(--y);border-radius:5px 5px 2px 2px;min-height:2px}.hrmo div.cur span{color:var(--ink);font-weight:700}.hrmo em{font-style:normal;font:700 13px/1 "Barlow Condensed",sans-serif;color:var(--ink);white-space:nowrap}
 .hrt{width:100%;border-collapse:collapse;font-size:13px}.hrt th{text-align:left;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--mute);font-weight:600;padding:0 6px 8px}.hrt td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
 .hrt td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.hrt .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}.hrt .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;min-width:60px}.hrt .bar i{display:block;height:100%}
 .hrs .pciclo{border:0;padding:0;background:none}.hrs .pciclo>.ph{display:none}
@@ -451,6 +451,8 @@ body.mopen{overflow:hidden}
 .qfsr{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:0 10px;margin-bottom:6px}
 .qfl{max-height:260px;overflow:auto}.qfo{display:flex;align-items:flex-start;gap:10px;padding:8px 8px;line-height:1.3;border-radius:7px;cursor:pointer;font-size:13.5px}.qfo:hover{background:var(--panel)}.qfo input{accent-color:#FFC531;width:16px;height:16px;flex:none;margin:1px 0 0}.qfo span{flex:1;min-width:0}.qfo small{color:var(--mute);font-size:11.5px}
 .qbff{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.qfclr{background:transparent;border:0;color:var(--mute);font-size:13.5px;cursor:pointer;padding:8px 12px}.qfgo{background:var(--y);color:#111;border:0;border-radius:10px;padding:10px 18px;font-weight:800;font-size:14px;cursor:pointer}
+.entb{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 16px 10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13.5px;color:var(--mute)}.entb b{color:var(--ink)}.entb div{display:flex;gap:8px}
+.entb button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}.admr.entn{box-shadow:inset 3px 0 0 var(--y)}
 .qbmore{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0 8px;color:var(--mute);font-size:13px}
 #qzv.inl{position:static;inset:auto;z-index:auto;background:none;overflow:visible;margin-top:12px}#qzv.inl .qclist{display:flex;flex-direction:column;gap:12px}
 .qbrs{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.qbres .qbrs b{font:700 12.5px Barlow,sans-serif}.qbres .qbrs b.okc{color:#1f9d5c}.qbres .qbrs b.erc{color:#e5484d}
@@ -673,15 +675,35 @@ let ACS=[],admMsg='';
 const tsDate=v=>v&&v.toDate?v.toDate():null;
 const dBR=d=>d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear():'';
 const endOf=ds=>{const [y,m,d]=ds.split('-').map(Number);return firebase.firestore.Timestamp.fromDate(new Date(y,m-1,d,23,59,59))};
+let ENT=[],ENTerr='',entSeen=0,entFirst=true;
+try{entSeen=+localStorage.getItem('prf-ent-visto')||0}catch(e){}
+const entTs=e=>{const d=tsDate(e.ultimo);return d?d.getTime():0};
+function entNovas(){return ENT.filter(e=>entTs(e)>entSeen).length}
+function entAviso(e){const nm=e.nome||e.email;toast('🔔 '+nm+' entrou no app');
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('Empossaê: alguém entrou',{body:nm+' ('+e.email+') · '+(e.status||'')})}catch(x){}}
 function admStart(){
-  if(!CTX.isAdmin)return;admBind();document.getElementById('tAdm').hidden=false;
+  if(!CTX.isAdmin)return;admBind();
+  CTX.fs.collection('entradas').onSnapshot(s=>{const old={};ENT.forEach(e=>old[e.id]=entTs(e));
+    ENT=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>entTs(b)-entTs(a));ENTerr='';
+    if(!entFirst)ENT.forEach(e=>{if(entTs(e)>(old[e.id]||0)&&entTs(e)>Date.now()-10*60000)entAviso(e)});entFirst=false;
+    renderSide();if(view==='adm')renderList()},e=>{ENTerr='Não foi possível ler as entradas: atualize as regras do Firestore (coleção entradas).';if(view==='adm')renderList()});document.getElementById('tAdm').hidden=false;
   document.getElementById('tAdm').onclick=()=>{view='adm';open=null;render()};
   CTX.fs.collection('acessos').onSnapshot(s=>{ACS=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>a.id<b.id?-1:1);admMsg='';if(view==='adm'&&!(document.activeElement&&document.activeElement.matches('#admForm input')&&document.activeElement.value))renderList()},e=>{admMsg='Não foi possível ler a lista: confira as regras do Firestore.';if(view==='adm')renderList()});
 }
 function admStatus(a){const d=tsDate(a.ate);if(a.ativo===false)return ['dn','Bloqueado'];if(d&&d<new Date())return ['dn','Vencido em '+dBR(d)];return ['up',d?'Ativo até '+dBR(d):'Ativo, sem prazo']}
+function entHtml(){const nv=entNovas(),em=new Set(ENT.map(e=>e.id));const me=(CTX.user.email||'').toLowerCase(),nunca=ACS.filter(a=>!em.has(a.id)&&a.id!==me&&admStatus(a)[0]==='up');
+  const quando=e=>{const d=tsDate(e.ultimo);if(!d)return '—';const h=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),dKey=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');return (dKey(d)===today()?'hoje':dKey(d)===addDays(today(),-1)?'ontem':dBR(d))+' às '+h};
+  const h24=ENT.filter(e=>entTs(e)>Date.now()-864e5).length,d7=ENT.filter(e=>entTs(e)>Date.now()-7*864e5).length;
+  const cls=s=>s==='liberado'?'up':'dn';
+  return `<div class="lh">Quem está entrando<span>${h24} nas últimas 24 h · ${d7} nos últimos 7 dias · ${ENT.length} no total</span></div>
+  <div class="entb"><span>${nv?`<b>${nv} ${nv===1?'entrada nova':'entradas novas'}</b> desde a última vez que você olhou.`:'Nenhuma entrada nova.'} Com o app aberto, você recebe um aviso quando alguém entra.</span>
+   <div>${window.Notification&&Notification.permission!=='granted'?'<button type="button" data-ent="notif">Ativar aviso no navegador</button>':''}${nv?'<button type="button" data-ent="visto">Marcar como visto</button>':''}</div></div>
+  ${ENTerr?`<div class="empty" style="padding:8px 16px;color:var(--r)">${esc(ENTerr)}</div>`:''}
+  <div class="adml">${ENT.length?ENT.map(e=>`<div class="admr${entTs(e)>entSeen?' entn':''}"><div><b>${esc(e.nome||e.email)}</b><span>${esc(e.email)} · ${esc(e.disp||'')}</span><span>Última entrada: <b>${quando(e)}</b> · ${e.n||1} ${(e.n||1)===1?'vez':'vezes'}${e.primeiro?' · primeira: '+dBR(tsDate(e.primeiro)):''}</span></div><span class="rmsg ${cls(e.status)}">${esc(e.status==='liberado'?'Liberado':e.status==='sem acesso'?'Sem acesso (tentou entrar)':e.status==='bloqueado'?'Bloqueado':e.status==='vencido'?'Acesso vencido':e.status||'')}</span></div>`).join(''):'<div class="empty">Ninguém entrou ainda. Assim que um aluno fizer login, ele aparece aqui.</div>'}</div>
+  ${nunca.length?`<div class="lh" style="border-top:1px solid var(--line)">Liberados que ainda não entraram<span>${nunca.length} aluno(s)</span></div><div class="adml">${nunca.map(a=>`<div class="admr"><div><b>${esc(a.id)}</b>${a.obs?`<span>${esc(a.obs)}</span>`:''}</div><span class="rmsg dn">Nunca entrou</span></div>`).join('')}</div>`:''}`}
 function admHtml(){
   const ativos=ACS.filter(a=>admStatus(a)[0]==='up').length;
-  return `<div class="lh">Administração<span>${ACS.length} aluno(s) · ${ativos} com acesso ativo</span></div>
+  return entHtml()+`<div class="lh" style="border-top:1px solid var(--line)">Administração<span>${ACS.length} aluno(s) · ${ativos} com acesso ativo</span></div>
   <form class="adm" id="admForm" autocomplete="off">
    <label>E-mail Google do aluno<input name="em" type="email" required placeholder="nome do aluno no Gmail"></label>
    <label>Validade<select name="va"><option value="7">7 dias (teste grátis)</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="0">Sem prazo</option></select></label>
@@ -989,6 +1011,10 @@ const fcState=c=>FCS[c.id]||null;
 const fcIsDue=c=>{const s=fcState(c);return s&&s.d<=today()};
 function fcDue(){const o=[];for(const d of FCD)for(const c of d.cards)if(fcIsDue(c))o.push(c);return o}
 let QB={},QBidx=null,QBload={},QZ=null,finPre=null,QR={};
+let QZS=1;try{QZS=+localStorage.getItem('prf-qzs')||1}catch(e){}document.documentElement.style.setProperty('--qzs',QZS);
+const qzZoomHtml=()=>`<span class="qzz" role="group" aria-label="Tamanho da letra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><button type="button" data-zz="-1" aria-label="Diminuir letra">A−</button><b>${Math.round(QZS*100)}%</b><button type="button" data-zz="1" aria-label="Aumentar letra">A+</button></span>`;
+function qzZoom(d){QZS=Math.round(Math.min(1.6,Math.max(.85,QZS+d*.1))*100)/100;try{localStorage.setItem('prf-qzs',QZS)}catch(e){}document.documentElement.style.setProperty('--qzs',QZS);document.querySelectorAll('.qzz b').forEach(b=>b.textContent=Math.round(QZS*100)+'%')}
+document.addEventListener('click',e=>{const z=e.target.closest('[data-zz]');if(z){e.stopPropagation();qzZoom(+z.dataset.zz)}},true);
 try{QR=JSON.parse(localStorage.getItem(LS+'-qr')||'{}')}catch(e){QR={}}
 const qrSave=()=>{try{localStorage.setItem(LS+'-qr',JSON.stringify(QR))}catch(e){}};
 const qslug=m=>'q-'+String(m).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -1041,7 +1067,7 @@ function qzRender(){let v=document.getElementById('qzv');if(!QZ){if(v)v.remove()
   if(!v){v=document.createElement('div');v.id='qzv';document.body.appendChild(v);v.addEventListener('click',qzClick)}document.body.classList.add('qzon');
   const {z,it,mat,ass,pl}=qzCtx(),n=z.qs.length,{res,ac,er}=qzCount();
   const stl=z.free?'Banco de questões':z.stg?'Revisão R'+z.stg:'1ª vez';
-  const top=`<div class="qzh"><button class="qzbk" data-q="x" type="button">← ${z.free?'Voltar ao banco de questões':'Voltar ao cronograma'}</button><span class="qzcad">Caderno · ${esc(z.free?z.free.t:cname(it,z.stg))}</span>${z.end?'':`<span class="qzst" id="qzst">${qzStat()}</span>`}</div>`;
+  const top=`<div class="qzh"><button class="qzbk" data-q="x" type="button">← ${z.free?'Voltar ao banco de questões':'Voltar ao cronograma'}</button><span class="qzcad">Caderno · ${esc(z.free?z.free.t:cname(it,z.stg))}</span>${qzZoomHtml()}${z.end?'':`<span class="qzst" id="qzst">${qzStat()}</span>`}</div>`;
   if(z.end){const mins=Math.max(1,Math.round((Date.now()-z.t0)/60000)),wr=z.qs.filter(q=>z.ans[q.id]!==undefined&&z.ans[q.id]!==q.g);
     v.innerHTML=`${top}<div class="qzpg"><div class="qzend"><div class="qzmeta">${esc(mat)} · ${esc(ass)} · ${stl}</div><div class="big">${pct(ac,res)}%</div><p>${pl(ac,'acerto','acertos')} em ${pl(res,'questão resolvida','questões resolvidas')} · ${pl(er,'erro','erros')}${res<n?' · '+(n-res)+' sem responder':''}</p><p>Caderno com ${n} questões · cerca de ${mins} min</p></div>${qzGrid()}
     <div class="qzbar2">${wr.length?`<button class="fcl" data-q="err" type="button">${wr.length===1?'Refazer a errada':'Refazer as '+wr.length+' erradas'}</button>`:''}<button class="fcl" data-q="go" data-k="0" type="button">Revisar o caderno</button>${z.free?'':'<button class="fsv" data-q="reg" type="button">Registrar no Finalizar</button>'}</div></div>`;return}
@@ -1140,6 +1166,7 @@ function renderSide(){
   </div>
   <nav class="snav">
    <button data-nav="meta" ${cur('sem')}>${SI.meta}Meta atual<em style="background:none;color:var(--mute);font-weight:500">${esc(wName(cw))}</em></button>
+   <button data-nav="qb" ${cur('qb')}>${SI.qb}Banco de questões</button>
    <button data-nav="wk">${SI.cal}Cronogramas<em style="background:none;color:var(--mute)">${wkOpen?'▾':'▸'}</em></button>
    ${wkOpen?`<div class="swk">${visW().map(w=>{const its=ITEMS.filter(i=>i.w===w&&!i.x),d=its.filter(i=>st(i.id).st===2).length;return `<button data-w="${w}" class="${w===cw?'cur':''}" aria-current="${view==='sem'&&week===w}"><b>${esc(wName(w))}</b><span>${d}/${its.length}</span></button>`}).join('')}</div>`:''}
    <button data-nav="rev" ${cur('rev')}>${SI.rev}Revisões de hoje${nrev?`<em>${nrev}</em>`:''}</button>
@@ -1148,9 +1175,8 @@ function renderSide(){
    <hr>
    <button data-nav="pdf" ${cur('pdf')}>${SI.pdf}PDFs${PDFS.length?`<em style="background:#22262b;color:var(--mute)">${PDFS.length}</em>`:''}</button>
    <button data-nav="bizu" ${cur('bizu')}>${SI.bizu}Bizu</button>
-   <button data-nav="qb" ${cur('qb')}>${SI.qb}Banco de questões</button>
    ${FCD.length?`<button data-nav="fc" ${cur('fc')}>${SI.fc}Flashcards${fcDue().length?`<em>${fcDue().length}</em>`:''}</button>`:''}
-   ${CTX.isAdmin?`<hr><button data-nav="adm" ${cur('adm')}>${SI.adm}Administração</button>`:''}
+   ${CTX.isAdmin?`<hr><button data-nav="adm" ${cur('adm')}>${SI.adm}Administração${entNovas()?`<em class="red">${entNovas()}</em>`:''}</button>`:''}
   </nav>`;
   el.querySelectorAll('.snav button').forEach(b=>{if(!b.title)b.title=b.textContent.replace(/\d+$/,'').trim()});
   try{sideClock()}catch(e){}
@@ -1210,7 +1236,7 @@ function qfHtml(){const all=qbAll();const tot=all.length;let res=0,ac=0;for(cons
     <div class="qft">${tabs.map(([k,l])=>`<button type="button" class="${QF.st===k?'on':''}" data-qf="st" data-v="${k}">${l}</button>`).join('')}</div></div>
    <div class="qbfg">${qfSel('mat','Matéria',mo)}${QF.mat.length?qfSel('ass','Assunto',ao,k=>k.split('|')[1]+(QF.mat.length===1?'':' · '+k.split('|')[0])):`<div class="qfs off"><button type="button" class="qfsb" disabled title="Escolha a matéria primeiro"><span>Assunto · escolha a matéria</span><i>▾</i></button></div>`}${qfSel('b','Banca',qfOpts(all,'b'))}${qfSel('y','Ano',qfOpts(all,'y'))}${qfSel('o','Órgão',qfOpts(all,'o'))}${has('cg')?qfSel('cg','Cargo',qfOpts(all,'cg')):''}${qfSel('tp','Tipo',qfOpts(all,'tp'),v=>v==='me'?'Múltipla escolha':'Certo ou errado')}</div>
    <div class="qbff"><button type="button" class="qfclr" data-qf="clr">↺ Limpar</button><button type="button" class="qfgo" data-qf="apply">Aplicar filtros${nf?` (${nf})`:''}</button></div></div>
-   ${QFA?`<div class="qbres"><div><b>${R.length.toLocaleString('pt-BR')}</b> ${R.length===1?'questão encontrada':'questões encontradas'}${QZ&&QZ.inline&&R.length?` <small class="qbrs" id="qzst">${qzStat()}</small>`:''}</div>${R.length?`<div class="qbrc"><label>Ordem <select data-qf="ord"><option value="rec" ${QF.ord==='rec'?'selected':''}>Mais recentes</option><option value="rnd" ${QF.ord==='rnd'?'selected':''}>Aleatória</option><option value="nao" ${QF.ord==='nao'?'selected':''}>Não resolvidas primeiro</option></select></label></div>`:'<span class="mut">Nenhuma questão com esses filtros. Tente tirar algum.</span>'}</div><div id="qzv" class="inl"></div>`:''}
+   ${QFA?`<div class="qbres"><div><b>${R.length.toLocaleString('pt-BR')}</b> ${R.length===1?'questão encontrada':'questões encontradas'}${QZ&&QZ.inline&&R.length?` <small class="qbrs" id="qzst">${qzStat()}</small>`:''}</div>${R.length?`<div class="qbrc">${qzZoomHtml()}<label>Ordem <select data-qf="ord"><option value="rec" ${QF.ord==='rec'?'selected':''}>Mais recentes</option><option value="rnd" ${QF.ord==='rnd'?'selected':''}>Aleatória</option><option value="nao" ${QF.ord==='nao'?'selected':''}>Não resolvidas primeiro</option></select></label></div>`:'<span class="mut">Nenhuma questão com esses filtros. Tente tirar algum.</span>'}</div><div id="qzv" class="inl"></div>`:''}
 `}
 function qfPlace(){// lista do filtro fica por cima de tudo, sem ser cortada
   const pop=document.querySelector('.qfpop');if(!pop)return;const bt=pop.parentElement.querySelector('.qfsb').getBoundingClientRect();
@@ -1315,6 +1341,7 @@ document.getElementById('list').addEventListener('keydown',e=>{if(e.key==='Enter
 document.getElementById('list').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){const i=BYID[g.dataset.go];week=i.w;view='sem';open=i.id;render();setTimeout(()=>{const r=document.querySelector(`.row[data-id="${i.id}"]`);if(r)r.scrollIntoView({block:'center'})},50);return}
   if(view==='qb'&&qfClick(e))return;
+  const eb=e.target.closest('[data-ent]');if(eb){if(eb.dataset.ent==='visto'){entSeen=Date.now();try{localStorage.setItem('prf-ent-visto',entSeen)}catch(x){}renderSide();renderList()}else if(eb.dataset.ent==='notif'&&window.Notification)Notification.requestPermission().then(()=>renderList());return}
   const qg=e.target.closest('[data-qbgo]');if(qg){qzOpen(qg.dataset.qbgo);return}
   const ac=e.target.closest('[data-acc]>button');if(ac){const P=ac.parentElement;P.classList.toggle('open');if(P.dataset.qbm){if(P.classList.contains('open'))QBOPEN.add(P.dataset.qbm);else QBOPEN.delete(P.dataset.qbm)}return}
   const pd=e.target.closest('[data-pdfdel]');if(pd&&CTX.isAdmin){const k=+pd.dataset.pdfdel;if(!confirm('Remover o PDF "'+PDFS[k].t+'"?'))return;pdfSave(PDFS.filter((_,j)=>j!==k)).then(ok=>{if(ok){toast('PDF removido');renderList();renderSide()}})}
@@ -1524,7 +1551,7 @@ function hzH(v){v=Math.round(v/60);const h=Math.floor(v/60),m=v%60;return h?h+'h
 function dShort(k){const [,m,d]=k.split('-');return d+'/'+m}
 function hrOpen(){document.getElementById('hrm').hidden=false;hrDraw()}
 function hzOpen(k){const z=HZ[k];if(!z)return;const mx=Math.max(1,...(z.bars||[]).map(b=>b[1]));
-  const bars=z.bars?`<div class="hzb" style="grid-template-columns:repeat(${z.bars.length},minmax(0,1fr))">${z.bars.map(([l,v])=>`<div>${l&&v>=60?`<em>${hzH(v)}</em>`:''}<i style="height:${Math.max(3,v/mx*100).toFixed(1)}%"></i>${l?`<span>${l}</span>`:''}</div>`).join('')}</div>`:'';
+  const bars=z.bars?`<div class="hzb" style="grid-template-columns:repeat(${z.bars.length},minmax(0,1fr))">${z.bars.map(([l,v])=>`<div><i style="height:${Math.max(3,v/mx*100).toFixed(1)}%"></i>${l?`<span>${l}</span><em>${v>=60?hzH(v):'–'}</em>`:''}</div>`).join('')}</div>`:'';
   const w=document.createElement('div');w.className='hz';w.innerHTML=`<div class="hzc" role="dialog" aria-label="${esc(z.l)}: ${hmTxt(z.v)}"><div class="hzt"><span class="hzl"><svg width="30" height="30" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="8" fill="#FFC531"/><path d="M21.5 9.5H11v13h10.5M11 16h8.5" fill="none" stroke="#0F1115" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Empossa<b>ê</b></span></span><button type="button" data-hzx aria-label="Fechar">×</button></div>
    <small>Horas líquidas · ${esc(z.l)}</small><strong>${hmTxt(z.v)}</strong><p>${esc(z.sub)}</p>${bars}</div>`;
   document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('on'));
@@ -1549,7 +1576,7 @@ function hrDraw(){
   const cw=curWeek();
   document.getElementById('hrb').innerHTML=`<div class="hrh"><h2 id="hrT">Minhas horas líquidas</h2><button type="button" data-hrx aria-label="Fechar">×</button></div>
   <div class="hrk"><button type="button" class="y" data-hz="hoje"><small>Hoje</small><b id="hrHoje">${hmTxt(hoje)}</b><span>${T.run?'contando agora':dLong(t)}</span><em>Toque para destacar</em></button><button type="button" data-hz="sem"><small>Semana</small><b>${hmTxt(sem)}</b><span>desde segunda</span><em>Toque para destacar</em></button><button type="button" data-hz="mes"><small>${MES[m-1]}</small><b>${hmTxt(mes)}</b><span>${ndm} ${ndm===1?'dia estudado':'dias estudados'}</span><em>Toque para destacar</em></button></div>
-  <div class="hrs"><h3>Esta semana<small>dia a dia</small></h3><div class="hrmo" style="grid-template-columns:repeat(7,minmax(0,1fr))">${wv.map((v,i)=>`<div class="${i===dow?'cur':''}"><em>${hS(v)}</em><i style="height:${(v/wmx*100).toFixed(1)}%"></i><span>${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'][i]}</span></div>`).join('')}</div></div>
+  <div class="hrs"><h3>Esta semana<small>dia a dia</small></h3><div class="hrmo" style="grid-template-columns:repeat(7,minmax(0,1fr))">${wv.map((v,i)=>`<div class="${i===dow?'cur':''}"><i style="height:${Math.max(2,v/wmx*100).toFixed(1)}%"></i><span>${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'][i]}</span><strong>${v>=60?hS(v):'–'}</strong></div>`).join('')}</div></div>
   <div class="hrs"><h3>Horas por matéria<small>${rows.length} ${rows.length===1?'matéria estudada':'matérias estudadas'}</small></h3>
    ${tr?`<table class="hrt"><thead><tr><th>Matéria</th><th class="hb"></th><th style="text-align:right">Horas</th><th style="text-align:right">%</th><th style="text-align:right">Assuntos</th></tr></thead><tbody>${tr}</tbody></table>`:'<p style="color:var(--mute);margin:0">Dê play em um assunto para começar a contar.</p>'}</div>
   <div class="hrs"><h3>Ciclo da meta<small>${esc(wName(cw))}</small></h3>${cicloHtml(ITEMS.filter(i=>i.w===cw))}</div>`;
@@ -1684,9 +1711,15 @@ function go(){
     show('','Verificando seu acesso…');
     const id=(u.email||'').toLowerCase();
     let isAdmin=false;try{isAdmin=(await fs.collection('admins').doc(id).get()).exists}catch(e){}
+    const logEntrada=async st=>{// registra quem entrou, liberado ou não (uma vez por sessão)
+      if(isAdmin)return;const k='prf-ent-'+id+'-'+st;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
+      try{const r=fs.collection('entradas').doc(id),FV=firebase.firestore.FieldValue,ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'iPhone/iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'Mac':'Outro';
+        let novo=false;try{novo=!(await r.get()).exists}catch(e){}
+        const d={email:id,nome:u.displayName||'',ultimo:FV.serverTimestamp(),n:FV.increment(1),status:st,disp:dv};if(novo)d.primeiro=FV.serverTimestamp();await r.set(d,{merge:true})}catch(e){}};
     let info=null;if(!isAdmin){try{const s=await fs.collection('acessos').doc(id).get();info=s.exists?s.data():null}catch(e){info=null}
       const ate=info&&info.ate&&info.ate.toDate?info.ate.toDate():null;
       const ok=info&&info.ativo!==false&&(!ate||ate>new Date());
+      logEntrada(ok?'liberado':!info?'sem acesso':info.ativo===false?'bloqueado':'vencido');
       if(!ok){$('gwa').href='https://wa.me/'+window.WHATSAPP+'?text='+encodeURIComponent('Olá! Quero liberar meu teste grátis do Empossaê (PRF).');
         $('gbmsg').textContent=(!info?'A conta '+id+' ainda não tem acesso liberado.':info.ativo===false?'O acesso desta conta ('+id+') está bloqueado.':'O acesso desta conta ('+id+') venceu em '+ate.toLocaleDateString('pt-BR')+'.')+' Ao pedir a liberação, informe este e-mail.';
         show('block','Acesso não liberado');return}}
@@ -1716,11 +1749,13 @@ body{background:#f4f5f7}
 .qcnum{min-width:24px;height:24px;font-size:12px;background:var(--panel)}.qccode{font-size:11.5px;background:light-dark(#e4e6ea,#33383f)}
 .qcpath{font-size:13px;color:var(--mute)}.qcpath b{color:var(--ink)}
 .qcmeta{padding:10px 2px 0;font-size:12.5px;gap:4px 16px}.qcmeta b{color:light-dark(#a87400,#f5c400);font-weight:700}
-.qcard .qzt,.qcard .qzx{margin-left:2px;margin-right:2px}.qcard .qzt{margin-top:12px;font-size:15.5px;line-height:1.55;font-weight:500}
-.qcops{padding:4px 0 0;gap:6px}.qcop{font-size:15px;padding:8px 12px;border-radius:10px}.qcop .qcl{width:26px;height:26px;font-size:13px}
+.qcard .qzt,.qcard .qzx{margin-left:2px;margin-right:2px;font-size:calc(14.5px*var(--qzs,1))}.qcard .qzt{margin-top:12px;font-size:calc(15.5px*var(--qzs,1));line-height:1.55;font-weight:500}
+.qcops{padding:4px 0 0;gap:6px}.qcop{font-size:calc(15px*var(--qzs,1));padding:8px 12px;border-radius:10px}.qcop .qcl{width:26px;height:26px;font-size:13px}
 .qcact{padding:10px 0 4px!important}.qcresp{padding:8px 16px!important;font-size:13.5px!important}.qcmsg{font-size:13.5px}
 .qctabs{margin:6px 0 0}.qctab{font-size:13px;padding:10px 6px;font-weight:600}
-.qcpane{margin:0 0 10px;font-size:14px}
+.qcpane{margin:0 0 10px;font-size:calc(14px*var(--qzs,1))}.qcmeta{font-size:calc(12.5px*var(--qzs,1))!important}
+.qzz{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:3px 4px 3px 8px;color:var(--mute);background:var(--panel)}.qzz svg{width:15px;height:15px}.qzz b{font-size:12px;min-width:38px;text-align:center;color:var(--ink)}.qzz button{border:0;background:light-dark(#eef0f3,#2a2f35);color:var(--ink);border-radius:7px;padding:5px 9px;font-weight:800;font-size:13px;cursor:pointer}
+.qzh .qzz{margin-left:auto}
 #qzv.inl .qcard:first-child{margin-top:4px}
 :root[data-theme=dark]{color-scheme:dark;--bg:#131619;--panel:#202429;--line:#353a41;--ink:#eceae4;--mute:#9a9da4;--y:#f5c400}
 :root[data-theme=dark] body{background:linear-gradient(180deg,#0f1113 0%,#15181b 45%,#1a1d21 100%) fixed;background-color:#131619}
