@@ -95,6 +95,8 @@ button{cursor:pointer}
   </div>
 </div>
 <aside class="side" id="side" aria-label="Menu"></aside><div class="sdim" id="sdim" hidden></div>
+<div class="hrm" id="hrm" hidden role="dialog" aria-modal="true" aria-labelledby="hrT"><div class="hrb" id="hrb"></div></div>
+<div class="ftm" id="ftm"><button type="button" class="t num" id="ftmT" data-tm="horas" aria-label="Ver minhas horas líquidas">00:00:00</button><button type="button" class="b" id="ftmP" data-tm="play" aria-label="Iniciar"></button></div>
 <div class="idlem" id="idlem" hidden role="dialog" aria-modal="true" aria-labelledby="idleT"><div class="idleb"><h3 id="idleT">Ainda está estudando?</h3><p id="idleP"></p><div class="r"><button type="button" id="idleNo">Não, descontar</button><button type="button" class="y" id="idleYes">Sim, continuar</button></div></div></div>
 <div class="calm" id="calm" hidden role="dialog" aria-label="Calendário de horas de estudo"><div class="calb" id="calb"></div></div>
 <style>
@@ -118,10 +120,10 @@ button{cursor:pointer}
 <header class="top">
   <div class="wrap bar">
     <button class="ib hb" id="hb" type="button" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <button class="ib go" id="play" aria-label="Iniciar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
-    <button class="ib" id="reset" aria-label="Parar e salvar" title="Parar e salvar (solta o assunto)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
-    <div class="clock num" id="clock">00:00:00<small id="clockLbl">Hoje</small></div>
-    <div class="now" id="now"><b>Nenhum assunto selecionado</b>Toque em ▶ ao lado de um assunto para contar o tempo nele.</div>
+    <button class="ib go tclk" id="play" aria-label="Iniciar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+    <button class="ib tclk" id="reset" aria-label="Parar e salvar" title="Parar e salvar (solta o assunto)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+    <div class="clock num tclk" id="clock">00:00:00<small id="clockLbl">Hoje</small></div>
+    <div class="now tclk" id="now"><b>Nenhum assunto selecionado</b>Toque em ▶ ao lado de um assunto para contar o tempo nele.</div>
     <details class="mais"><summary aria-label="Mais opções">⋯</summary><div class="menu">
     <span class="sync" id="sync">Carregando…</span>
     <button class="bk" id="login" hidden>Entrar com Google</button>
@@ -163,7 +165,7 @@ button{cursor:pointer}
 
 
 <style>
-.painel{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"meta ciclo" "seq ciclo" "cron ciclo";grid-template-rows:auto auto 1fr;gap:12px;margin:6px 0 14px;align-items:start}
+.painel{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"meta" "seq" "cron";grid-template-rows:auto;gap:12px;margin:6px 0 14px;align-items:start}
 .pmeta{grid-area:meta}.pciclo{grid-area:ciclo}.pstreak{grid-area:seq}.pcrons{grid-area:cron;display:flex;flex-direction:column;gap:10px}.pcrons .ph{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600}.pcrons .ph span{font-size:12px;font-weight:400;color:var(--mute)}.cgrid{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:var(--y) transparent}.cgrid::-webkit-scrollbar{height:6px}.cgrid::-webkit-scrollbar-thumb{background:var(--y);border-radius:3px}.cgrid .wk{flex:0 0 128px;min-width:0;scroll-snap-align:start;background:var(--bg,transparent)}.cgrid .wk.ok b::after{content:" ✓";color:var(--g)}
 @media(min-width:701px){.painel .pstreak{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:6px 18px;text-align:left}
  .painel .pstreak .ph{flex-basis:100%}.painel .pstreak .orb{width:52px;height:52px;margin:0}.painel .pstreak .dots{margin:0 0 0 auto}}
@@ -237,7 +239,25 @@ button{cursor:pointer}
 .stm{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .stmh{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute)}.stmh em{font-style:normal;letter-spacing:0;text-transform:none;font-size:11px}
 .stm.on .stmh em{color:var(--y);font-weight:700}.stm.on{border-color:var(--y)}
-.stmc{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin-top:4px}
+.stmc{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin-top:4px;background:none;border:0;color:var(--ink);padding:0;cursor:pointer;text-align:left}
+.stmi{font-size:11.5px;color:var(--y);margin-top:2px}.stmi:empty{display:none}
+.stmv{margin-top:10px;width:100%;padding:8px;border-radius:9px;border:1px dashed var(--line);background:transparent;color:var(--mute);font-size:12px;cursor:pointer;text-align:left}.stmv:hover{color:var(--ink);border-color:var(--y)}
+.tclk{display:none!important}
+.ftm{position:fixed;right:12px;bottom:12px;z-index:60;display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 5px 5px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.ftm.on{border-color:var(--y)}.ftm>button.t{background:none;border:0;color:var(--ink);font:700 22px/1 "Barlow Condensed",sans-serif;cursor:pointer;padding:0}
+.ftm .b{width:38px;height:38px;border-radius:50%;border:0;background:var(--y);color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer}.ftm .b svg{width:16px;height:16px}
+@media(min-width:1000px){.ftm{display:none}}@media(max-width:999px){body{padding-bottom:70px}}
+.hrm{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto}.hrm[hidden]{display:none}
+.hrb{width:min(760px,100%);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.hrh{display:flex;align-items:center;justify-content:space-between;gap:10px}.hrh h2{margin:0;font:700 26px "Barlow Condensed",sans-serif}.hrh button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+.hrk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}.hrk div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.hrk small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}.hrk b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif;margin-top:2px}.hrk span{font-size:11.5px;color:var(--mute)}
+.hrk div.y{border-color:var(--y)}.hrk div.y b{color:var(--y)}
+.hrs{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}.hrs h3{margin:0 0 10px;font-size:14px;display:flex;justify-content:space-between}.hrs h3 small{font-weight:400;color:var(--mute)}
+.hrmo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:120px}.hrmo div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:10.5px;color:var(--mute)}.hrmo i{width:100%;max-width:30px;background:var(--y);border-radius:5px 5px 2px 2px;min-height:2px}.hrmo div.cur span{color:var(--ink);font-weight:700}.hrmo em{font-style:normal;font-size:10px;color:var(--ink)}
+.hrt{width:100%;border-collapse:collapse;font-size:13px}.hrt th{text-align:left;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--mute);font-weight:600;padding:0 6px 8px}.hrt td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
+.hrt td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.hrt .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}.hrt .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;min-width:60px}.hrt .bar i{display:block;height:100%}
+.hrs .pciclo{border:0;padding:0;background:none}.hrs .pciclo>.ph{display:none}
+@media(max-width:700px){.hrk{grid-template-columns:repeat(2,minmax(0,1fr))}.hrk div:first-child{grid-column:1/-1}.hrt .hb{display:none}.hrb{padding:14px}}
 .stmn{font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stmn b{color:var(--ink);font-weight:600}
 .stmb{display:flex;gap:6px;margin-top:8px}.stmb button{flex:1;height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .stmb button svg{width:16px;height:16px}.stmb button[data-tm=play]{background:var(--y);border-color:var(--y);color:#111}
@@ -400,7 +420,7 @@ body.mopen{overflow:hidden}
  .sc .side{width:68px;padding:12px 8px}
  .sc .sbrand{flex-direction:column;gap:10px;font-size:0;padding:2px 0 10px}.sc .sbrand em{display:none}.sc .scol{margin:0}
  .sc .suser{justify-content:center;padding:6px;border:0;background:none}.sc .suser>div{display:none}
- .sc .sperf,.sc .swk,.sc .sbot,.sc .stmh,.sc .stmn,.sc .stmm{display:none}
+ .sc .sperf,.sc .swk,.sc .sbot,.sc .stmh,.sc .stmn,.sc .stmi,.sc .stmv{display:none}
  .sc .stm{padding:6px 4px;text-align:center}.sc .stmc{font-size:15px}.sc .stmb{flex-direction:column}
  .sc .snav button{font-size:0;justify-content:center;padding:11px 0}
  .sc .snav button svg{width:21px;height:21px}
@@ -804,7 +824,7 @@ function renderPainel(){
   <div class="tiles"><div class="tile t1"><div class="ic">${IC.star}</div><div><span>Desempenho da meta</span><b>${q?(a/q*100).toFixed(1).replace('.',',')+'%':'–'}</b><small>${a} acertos de ${q}</small></div></div>
   <div class="tile t2"><div class="ic">${IC.chk}</div><div><span>Questões resolvidas</span><b>${q}</b><small>total da meta</small></div></div>
   <div class="tile t3"><div class="ic">${IC.clock}</div><div><span>Horas de estudo</span><b>${hmTxt(sec)}</b><small>total da meta</small></div></div></div></div>
-  ${cicloHtml(its)}<div class="pcard pstreak"><div class="ph">Sequência de estudos</div><div class="orb">${IC.fire}</div><b>${streak} ${streak===1?'dia':'dias'}</b><p>de estudo consecutivos</p><div class="dots">${dots}</div><div class="hjst"><span>Hoje: <b id="hjH">${hmTxt(dayLive(t))}</b></span><button type="button" class="calbtn" data-cal="1">Calendário de horas</button></div></div>
+  <div class="pcard pstreak"><div class="ph">Sequência de estudos</div><div class="orb">${IC.fire}</div><b>${streak} ${streak===1?'dia':'dias'}</b><p>de estudo consecutivos</p><div class="dots">${dots}</div></div>
   <div class="pcard pcrons"><div class="ph">Cronogramas<span>Toque para abrir</span></div><div class="cgrid">${visW().map(v=>{const ii=ITEMS.filter(i=>i.w===v);const d=ii.filter(i=>st(i.id).st===2).length;return `<button type="button" class="wk${v===curWeek()?' cur':''}${d===ii.length?' ok':''}" data-w="${v}" aria-pressed="${v===week}"><b>${wName(v).replace('Cronograma ','Crono. ')}</b><span>${d}/${ii.length} itens</span><i style="--w:${pct(d,ii.length)}%"></i></button>`}).join('')}</div></div>`;
   {const g=el.querySelector('.cgrid'),b=g&&(g.querySelector('[aria-pressed="true"]')||g.querySelector('.cur'));if(g&&b)g.scrollLeft=Math.max(0,b.offsetLeft-g.offsetLeft-8)}
 }
@@ -1082,11 +1102,10 @@ function renderSide(){
   <div class="sperf"><small>Desempenho total</small><b>${q?(a/q*100).toFixed(1).replace('.',',')+'%':'–'}</b><span>${a} acertos de ${q} questões</span>
    <div class="sg"><div><strong>${hmTxt(sec)}</strong>estudadas</div><div><strong>${dn}/${tot}</strong>atividades</div></div></div>
   <div class="stm" id="stm"><div class="stmh"><span>Cronômetro</span><em id="stmSt">${T.run?'contando':'parado'}</em></div>
-   <div class="stmc num" id="stmClock">00:00:00</div>
-   <div class="stmn" id="stmNow">Nenhum assunto</div>
+   <button type="button" class="stmc num" id="stmClock" data-tm="horas" title="Ver minhas horas líquidas">00:00:00</button>
+   <div class="stmn" id="stmNow">Nenhum assunto</div><div class="stmi" id="stmItem"></div>
    <div class="stmb"><button type="button" data-tm="play" id="stmPlay" aria-label="Iniciar"></button><button type="button" data-tm="stop" aria-label="Parar e salvar" title="Parar e salvar (solta o assunto)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></div>
-   <div class="stmm"><svg viewBox="0 0 44 44" width="46" height="46" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="stmRing" cx="22" cy="22" r="18" fill="none" stroke="var(--y)" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 113" transform="rotate(-90 22 22)"/></svg>
-    <div><b id="stmPct">0%</b><span id="stmFalta">da meta de hoje</span><label class="stmsel">Meta do dia <select id="stmMeta" data-tm="meta">${[1,2,3,4,5,6,7,8,9,10,12].map(h=>`<option value="${h}" ${h*3600===metaDia()?'selected':''}>${h}h</option>`).join('')}</select></label></div></div>
+   <button type="button" class="stmv" data-tm="horas">Ver minhas horas líquidas ›</button>
   </div>
   <nav class="snav">
    <button data-nav="meta" ${cur('sem')}>${SI.meta}Meta atual<em style="background:none;color:var(--mute);font-weight:500">${esc(wName(cw))}</em></button>
@@ -1394,13 +1413,46 @@ function sideClock(){
   document.getElementById('stm').classList.toggle('on',T.run);document.getElementById('stmSt').textContent=T.run?'contando':'parado';
   const b=document.getElementById('stmPlay');const want=T.run?'p':'l';if(b.dataset.s!==want){b.dataset.s=want;b.innerHTML=T.run?IPA:IPL;b.setAttribute('aria-label',T.run?'Pausar':'Iniciar')}
   const it=T.item&&BYID[T.item];const n=document.getElementById('stmNow');const nt=it?`<b>${esc(DISC[it.d])}</b> · ${esc(it.a)}`:(T.run?'<b>Estudo livre</b>':'Nenhum assunto');if(n.dataset.v!==nt){n.dataset.v=nt;n.innerHTML=nt}
-  const m=metaDia(),pct=Math.min(1,s/m);document.getElementById('stmRing').setAttribute('stroke-dasharray',(113*pct).toFixed(1)+' 113');
-  document.getElementById('stmPct').textContent=Math.floor(s/m*100)+'%';
-  const f=m-s,fh=Math.floor(f/3600),fm=Math.ceil(f%3600/60);document.getElementById('stmFalta').textContent=s>=m?'meta de hoje batida ✓':'faltam '+(fh?fh+'h'+(fm?String(fm).padStart(2,'0'):''):fm+' min');
+  const tt=c.textContent,ft=document.getElementById('ftmT');if(ft)ft.textContent=tt;
+  const fp=document.getElementById('ftmP');if(fp&&fp.dataset.s!==want){fp.dataset.s=want;fp.innerHTML=T.run?IPA:IPL;fp.setAttribute('aria-label',T.run?'Pausar':'Iniciar')}
+  document.getElementById('ftm').classList.toggle('on',T.run);
+  const si=document.getElementById('stmItem');
+  if(it){const live=(st(T.item).sec||0)+(T.run?Math.max(0,elapsed()-T.fl):0);si.textContent='Neste assunto: '+hm(live);const r=document.querySelector(`.row[data-id="${T.item}"] .tm`);if(r)r.textContent=hm(live)}else si.textContent='';
+  if(!document.getElementById('hrm').hidden&&T.run){const h=document.getElementById('hrHoje');if(h)h.textContent=hmTxt(s)}
 }
 setInterval(sideClock,1000);
-document.getElementById('side').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b||b.tagName==='SELECT')return;
-  if(b.dataset.tm==='play'){T.run?pause():start();sideClock()}else if(b.dataset.tm==='stop'){reset();sideClock()}});
+function tmClick(e){const b=e.target.closest('[data-tm]');if(!b||b.tagName==='SELECT')return;
+  if(b.dataset.tm==='play'){T.run?pause():start();sideClock()}else if(b.dataset.tm==='stop'){reset();sideClock()}else if(b.dataset.tm==='horas'){sideOpen(false);hrOpen()}}
+document.getElementById('side').addEventListener('click',tmClick);document.getElementById('ftm').addEventListener('click',tmClick);
+/* ---------- minhas horas líquidas ---------- */
+function hrSum(f){let v=0;for(const [d,x] of Object.entries(M.days||{}))if(f(d))v+=x;if(T.run&&f(today()))v+=Math.max(0,elapsed()-T.fl);return v}
+function hrOpen(){document.getElementById('hrm').hidden=false;hrDraw()}
+function hrDraw(){
+  const t=today(),[Y,Mo]=t.split('-'),ym=Y+'-'+Mo;const [y,m,d]=t.split('-').map(Number);const dow=(new Date(y,m-1,d).getDay()+6)%7,mon=addDays(t,-dow);
+  const hoje=hrSum(k=>k===t),sem=hrSum(k=>k>=mon&&k<=t),mes=hrSum(k=>k.startsWith(ym)),ano=hrSum(k=>k.startsWith(Y)),tot=hrSum(()=>true);
+  const nd=Object.keys(M.days||{}).filter(k=>M.days[k]>0).length||(hoje>0?1:0);
+  const MES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const mv=MES.map((_,i)=>hrSum(k=>k.startsWith(Y+'-'+String(i+1).padStart(2,'0'))));const mx=Math.max(1,...mv);
+  const hS=v=>{v=Math.round(v/60);const h=Math.floor(v/60),mm=v%60;return v?(h?h+'h'+(mm?String(mm).padStart(2,'0'):''):mm+'m'):''};
+  const by={};for(const i of ITEMS){const x=st(i.id),sc=x.sec||0;const B=by[i.d]=by[i.d]||{s:0,n:0,e:0};B.n++;if(sc>0){B.s+=sc;B.e++}}
+  let sm=0;for(const B of Object.values(by))sm+=B.s;const livre=Math.max(0,tot-sm);
+  const rows=Object.entries(by).filter(([,B])=>B.s>0).sort((a,b)=>b[1].s-a[1].s);const big=Math.max(1,...rows.map(([,B])=>B.s),livre);
+  const den=Math.max(1,tot);
+  const tr=rows.map(([k,B])=>{const c=DCOR[k%DCOR.length];return `<tr><td><span class="dot" style="background:${c}"></span>${esc(DISC[k])}</td><td class="hb"><div class="bar"><i style="width:${(B.s/big*100).toFixed(1)}%;background:${c}"></i></div></td><td class="n"><b>${hmTxt(B.s)}</b></td><td class="n">${Math.round(B.s/den*100)}%</td><td class="n">${B.e}/${B.n}</td></tr>`}).join('')
+   +(livre>=60?`<tr><td><span class="dot" style="background:var(--mute)"></span>Estudo livre (sem assunto)</td><td class="hb"><div class="bar"><i style="width:${(livre/big*100).toFixed(1)}%;background:var(--mute)"></i></div></td><td class="n"><b>${hmTxt(livre)}</b></td><td class="n">${Math.round(livre/den*100)}%</td><td class="n">–</td></tr>`:'');
+  const cw=curWeek();
+  document.getElementById('hrb').innerHTML=`<div class="hrh"><h2 id="hrT">Minhas horas líquidas</h2><button type="button" data-hrx aria-label="Fechar">×</button></div>
+  <div class="hrk"><div class="y"><small>Hoje</small><b id="hrHoje">${hmTxt(hoje)}</b><span>${T.run?'contando agora':'líquidas'}</span></div><div><small>Semana</small><b>${hmTxt(sem)}</b><span>desde segunda</span></div><div><small>${MES[m-1]}</small><b>${hmTxt(mes)}</b><span>no mês</span></div><div><small>${Y}</small><b>${hmTxt(ano)}</b><span>no ano</span></div><div><small>Total</small><b>${hmTxt(tot)}</b><span>${nd} ${nd===1?'dia':'dias'} · média ${hmTxt(nd?tot/nd:0)}</span></div></div>
+  <div class="hrs"><h3>Horas por mês<small>${Y}</small></h3><div class="hrmo">${mv.map((v,i)=>`<div class="${i===m-1?'cur':''}"><em>${hS(v)}</em><i style="height:${(v/mx*100).toFixed(1)}%"></i><span>${MES[i]}</span></div>`).join('')}</div></div>
+  <div class="hrs"><h3>Horas por matéria<small>${rows.length} ${rows.length===1?'matéria estudada':'matérias estudadas'}</small></h3>
+   ${tr?`<table class="hrt"><thead><tr><th>Matéria</th><th class="hb"></th><th style="text-align:right">Horas</th><th style="text-align:right">%</th><th style="text-align:right">Assuntos</th></tr></thead><tbody>${tr}</tbody></table>`:'<p style="color:var(--mute);margin:0">Dê play em um assunto para começar a contar.</p>'}</div>
+  <div class="hrs"><h3>Ciclo da meta<small>${esc(wName(cw))}</small></h3>${cicloHtml(ITEMS.filter(i=>i.w===cw))}</div>`;
+}
+document.getElementById('hrm').addEventListener('click',e=>{
+  if(e.target.id==='hrm'||e.target.closest('[data-hrx]')){document.getElementById('hrm').hidden=true;return}
+  if(e.target.closest('[data-legmore]')){legAll=!legAll;hrDraw();return}
+  const g=e.target.closest('[data-go]');if(g){document.getElementById('hrm').hidden=true;const i=BYID[g.dataset.go];week=i.w;view='sem';open=i.id;render();setTimeout(()=>{const r=document.querySelector(`.row[data-id="${i.id}"]`);if(r)r.scrollIntoView({block:'center'})},50)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('hrm').hidden)document.getElementById('hrm').hidden=true});
 document.getElementById('side').addEventListener('change',e=>{if(e.target.id==='stmMeta'){M.metaDia=(+e.target.value||4)*3600;mSave();sideClock()}});
 /* ---------- hora líquida: pausa quando ninguém está estudando ---------- */
 const IDLE=15*60*1000,ASK=2*60*1000;let lastAct=Date.now(),askT=0,askHidden=false;
