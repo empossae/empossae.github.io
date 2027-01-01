@@ -451,6 +451,11 @@ body.mopen{overflow:hidden}
 .qfsr{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:0 10px;margin-bottom:6px}
 .qfl{max-height:260px;overflow:auto}.qfo{display:flex;align-items:flex-start;gap:10px;padding:8px 8px;line-height:1.3;border-radius:7px;cursor:pointer;font-size:13.5px}.qfo:hover{background:var(--panel)}.qfo input{accent-color:#FFC531;width:16px;height:16px;flex:none;margin:1px 0 0}.qfo span{flex:1;min-width:0}.qfo small{color:var(--mute);font-size:11.5px}
 .qbff{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.qfclr{background:transparent;border:0;color:var(--mute);font-size:13.5px;cursor:pointer;padding:8px 12px}.qfgo{background:var(--y);color:#111;border:0;border-radius:10px;padding:10px 18px;font-weight:800;font-size:14px;cursor:pointer}
+.admtabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 12px;border-bottom:1px solid var(--line)}.admtabs button{border:1px solid var(--line);background:var(--panel);color:var(--mute);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.admtabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.admtabs small{font-size:11.5px;opacity:.75}.admtabs em{font-style:normal;background:#e5484d;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+.admpane{padding-top:12px}.admcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 16px 16px}
+.admc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 0 6px;min-width:0}.admc .lh{padding-top:12px}.admcw{grid-column:1/-1}.admc .adm{grid-template-columns:1fr}
+@media(max-width:900px){.admcs{grid-template-columns:1fr}}
 .entb{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 16px 10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13.5px;color:var(--mute)}.entb b{color:var(--ink)}.entb div{display:flex;gap:8px}
 .entb button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}.admr.entn{box-shadow:inset 3px 0 0 var(--y)}
 .qbmore{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0 8px;color:var(--mute);font-size:13px}
@@ -675,7 +680,7 @@ let ACS=[],admMsg='';
 const tsDate=v=>v&&v.toDate?v.toDate():null;
 const dBR=d=>d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear():'';
 const endOf=ds=>{const [y,m,d]=ds.split('-').map(Number);return firebase.firestore.Timestamp.fromDate(new Date(y,m-1,d,23,59,59))};
-let ENT=[],ENTerr='',entSeen=0,entFirst=true;
+let ENT=[],ENTerr='',entSeen=0,entFirst=true,ADMT='alunos';try{ADMT=sessionStorage.getItem('prf-admt')||'alunos'}catch(e){}
 try{entSeen=+localStorage.getItem('prf-ent-visto')||0}catch(e){}
 const entTs=e=>{const d=tsDate(e.ultimo);return d?d.getTime():0};
 function entNovas(){return ENT.filter(e=>entTs(e)>entSeen).length}
@@ -702,9 +707,13 @@ function entHtml(){const nv=entNovas(),em=new Set(ENT.map(e=>e.id));const me=(CT
   <div class="adml">${ENT.length?ENT.map(e=>`<div class="admr${entTs(e)>entSeen?' entn':''}"><div><b>${esc(e.nome||e.email)}</b><span>${esc(e.email)} · ${esc(e.disp||'')}</span><span>Última entrada: <b>${quando(e)}</b> · ${e.n||1} ${(e.n||1)===1?'vez':'vezes'}${e.primeiro?' · primeira: '+dBR(tsDate(e.primeiro)):''}</span></div><span class="rmsg ${cls(e.status)}">${esc(e.status==='liberado'?'Liberado':e.status==='sem acesso'?'Sem acesso (tentou entrar)':e.status==='bloqueado'?'Bloqueado':e.status==='vencido'?'Acesso vencido':e.status||'')}</span></div>`).join(''):'<div class="empty">Ninguém entrou ainda. Assim que um aluno fizer login, ele aparece aqui.</div>'}</div>
   ${nunca.length?`<div class="lh" style="border-top:1px solid var(--line)">Liberados que ainda não entraram<span>${nunca.length} aluno(s)</span></div><div class="adml">${nunca.map(a=>`<div class="admr"><div><b>${esc(a.id)}</b>${a.obs?`<span>${esc(a.obs)}</span>`:''}</div><span class="rmsg dn">Nunca entrou</span></div>`).join('')}</div>`:''}`}
 function admHtml(){
-  const ativos=ACS.filter(a=>admStatus(a)[0]==='up').length;
-  return entHtml()+`<div class="lh" style="border-top:1px solid var(--line)">Administração<span>${ACS.length} aluno(s) · ${ativos} com acesso ativo</span></div>
-  <form class="adm" id="admForm" autocomplete="off">
+  const ativos=ACS.filter(a=>admStatus(a)[0]==='up').length,nv=entNovas();
+  const tabs=[['alunos','Alunos',ACS.length],['ent','Quem está entrando',nv?`<em class="red">${nv}</em>`:''],['cont','Conteúdo',''],['plan','Cronogramas',(CTX.planos||[]).length+1],['ajs','Ajustes','']];
+  const T0=tabs.some(t=>t[0]===ADMT)?ADMT:'alunos';
+  const bar=`<div class="lh">Administração<span>${ACS.length} aluno(s) · ${ativos} com acesso ativo</span></div><div class="admtabs" role="tablist">${tabs.map(([k,l,n])=>`<button type="button" role="tab" data-admt="${k}" aria-selected="${k===T0}">${l}${n!==''?` <small>${n}</small>`:''}</button>`).join('')}</div>`;
+  return bar+'<div class="admpane">'+(T0==='ent'?entHtml():T0==='alunos'?admAlunos():T0==='cont'?admCont():T0==='plan'?admPlan():admAjs())+'</div>';
+}
+function admAlunos(){return `  <form class="adm" id="admForm" autocomplete="off">
    <label>E-mail Google do aluno<input name="em" type="email" required placeholder="nome do aluno no Gmail"></label>
    <label>Validade<select name="va"><option value="7">7 dias (teste grátis)</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="0">Sem prazo</option></select></label>
    <label>Cronograma<select name="pl"><option value="">Padrão (o principal)</option>${(CTX.planos||[]).map(p=>`<option value="${esc(p.k)}">${esc(p.nome)}</option>`).join('')}</select></label>
@@ -713,32 +722,35 @@ function admHtml(){
   </form>
   ${admMsg?`<div class="empty" style="padding:8px 16px;color:var(--r)">${esc(admMsg)}</div>`:''}
   <div class="adml">${ACS.length?ACS.map(a=>{const [c,s]=admStatus(a);return `<div class="admr" data-em="${esc(a.id)}"><div><b>${esc(a.id)}</b><span>Cronograma: ${esc(planoNome(a.plano))}</span>${a.obs?`<span>${esc(a.obs)}</span>`:''}</div><span class="rmsg ${c}">${esc(s)}</span><div class="admb"><button data-adm="r30">+30 dias</button><button data-adm="tog">${a.ativo===false?'Desbloquear':'Bloquear'}</button><button data-adm="del">Remover</button></div></div>`}).join(''):'<div class="empty">Nenhum aluno liberado ainda. Use o formulário acima depois de receber o pagamento.</div>'}</div>
-  <div class="lh" style="border-top:1px solid var(--line)">Conteúdo do cronograma<span>${ITEMS.filter(i=>!i.x).length} assuntos publicados</span></div>
+`}
+function admCont(){return `<div class="admcs">${'<div class="admc admcw">'+pdfAdmHtml().replace(' style="border-top:1px solid var(--line)"','').replace('>PDFs<','>PDFs (links do Google Drive)<')+'</div>'}<div class="admc">   <div class="lh">PDF de estudo<span>Escolha os PDFs de estudo (estudo-*.pdf). Cada PDF já traz a matéria e o assunto; o que for enviado substitui o anterior de mesmo nome.</span></div><div style="padding:0 4px 14px"><label class="bk" style="width:max-content">Publicar PDF de estudo (.pdf, pode escolher vários)<input type="file" id="admEsFile" multiple hidden></label></div>
+</div><div class="admc">  <div class="lh">Banco de questões<span>${QBidx?Object.keys(QBidx).length+' matéria(s): '+esc(Object.keys(QBidx).join(', ')||'nenhuma'):'—'}</span></div>
+  <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Escolha o arquivo de questões de uma matéria (.json). Se a matéria já existir, ela é substituída. As outras matérias não mudam. O histórico de respostas dos alunos é mantido.</span>
+   <label class="bk" style="width:max-content">Publicar questões (.json, pode escolher vários)<input type="file" id="admQbFile" accept=".json,application/json" multiple hidden></label></div>
+</div><div class="admc">  <div class="lh">Flashcards<span>${FCD.length} assunto(s) · ${FCD.reduce((n,d)=>n+d.cards.length,0)} cards · ${[...new Set(FCD.map(d=>d.m))].join(', ')||'nenhuma matéria'}</span></div>
+  <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Escolha o arquivo de flashcards de uma matéria (.json). Se a matéria já existir, ela é atualizada e o progresso dos alunos é mantido. As outras matérias não mudam.</span>
+   <label class="bk" style="width:max-content">Publicar flashcards (.json, pode escolher vários)<input type="file" id="admFcFile" accept=".json,application/json" multiple hidden></label></div>
+</div><div class="admc">  <div class="lh">Bizu<span>${BZ?Object.keys(BZ).length+' matéria(s)':'—'}</span></div>
+  <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Escolha o arquivo de Bizu de uma ou mais matérias (.json). A matéria enviada é substituída; as outras não mudam.</span>
+   <label class="bk" style="width:max-content">Publicar Bizu (.json e .pdf, pode escolher vários)<input type="file" id="admBzFile" multiple hidden></label></div>
+</div><div class="admc">  <div class="lh">Links das aulas<span>${Object.keys(LINKS).filter(k=>k[0]==='k').length} com link de aula · ${Object.keys(LINKS).filter(k=>k[0]==='q'&&k[1]===':').length} com link de questões · ${Object.keys(LINKS).filter(k=>/^q[1-4]:/.test(k)).length} cadernos de revisão</span></div>
+  <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Para colocar vários links de uma vez: baixe a planilha, cole o link de cada aula na coluna <b>Link da aula</b> e o das questões (TEC Concursos, QConcursos…) na coluna <b>Link das questões</b> (no Excel ou Google Planilhas), salve como <b>CSV</b> e importe. Também dá para colar o link direto em cada atividade, abrindo ela no cronograma.</span>
+   <button class="bk" type="button" id="admCsv" style="width:max-content">Baixar planilha dos assuntos</button>
+   <label class="bk" style="width:max-content">Importar planilha (CSV)<input type="file" id="admCsvFile" accept=".csv,text/csv" hidden></label></div>
+</div><div class="admc">  <div class="lh">Conteúdo do cronograma<span>${ITEMS.filter(i=>!i.x).length} assuntos publicados</span></div>
   <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Para trocar o conteúdo, escolha um novo arquivo conteudo-cronograma-prf.json. O progresso dos alunos é mantido.</span><label class="bk" style="width:max-content">Atualizar conteúdo<input type="file" id="admFile" accept=".json,application/json" hidden></label></div>
-  <div class="lh" style="border-top:1px solid var(--line)">Outros cronogramas<span>${(CTX.planos||[]).length} plano(s) além do padrão${CTX.plano?' · você está vendo: '+esc(planoNome(CTX.plano)):''}</span></div>
+</div></div>`}
+function admPlan(){return `  <div class="lh" style="border-top:1px solid var(--line)">Outros cronogramas<span>${(CTX.planos||[]).length} plano(s) além do padrão${CTX.plano?' · você está vendo: '+esc(planoNome(CTX.plano)):''}</span></div>
   <div class="adml">${(CTX.planos||[]).map(p=>`<div class="admr"><div><b>${esc(p.nome)}</b><span>${p.itens} atividades · código ${esc(p.k)}</span></div><span class="rmsg up">${ACS.filter(a=>a.plano===p.k).length} aluno(s)</span><div class="admb"><button data-cplk="${esc(p.k)}" type="button">Copiar link do aluno</button><button data-pv="${esc(p.k)}" type="button">Ver como aluno</button></div></div>`).join('')}${CTX.plano?`<div class="admr"><div><b>Padrão (o principal)</b></div><span></span><div class="admb"><button data-pv="" type="button">Voltar ao padrão</button></div></div>`:''}</div>
   <form class="adm" id="admPlano" autocomplete="off"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Para adicionar ou atualizar um cronograma, dê um nome e escolha o arquivo .json. Se o nome já existir, ele é atualizado e o progresso dos alunos é mantido.</span>
    <label>Nome do cronograma<input name="pn" type="text" required placeholder="Ex.: PRF do zero"></label>
    <label class="bk" style="width:max-content">Escolher arquivo e publicar<input type="file" id="admPlanoFile" accept=".json,application/json" hidden></label></form>
-  <div class="lh" style="border-top:1px solid var(--line)">Links das aulas<span>${Object.keys(LINKS).filter(k=>k[0]==='k').length} com link de aula · ${Object.keys(LINKS).filter(k=>k[0]==='q'&&k[1]===':').length} com link de questões · ${Object.keys(LINKS).filter(k=>/^q[1-4]:/.test(k)).length} cadernos de revisão</span></div>
-  <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Para colocar vários links de uma vez: baixe a planilha, cole o link de cada aula na coluna <b>Link da aula</b> e o das questões (TEC Concursos, QConcursos…) na coluna <b>Link das questões</b> (no Excel ou Google Planilhas), salve como <b>CSV</b> e importe. Também dá para colar o link direto em cada atividade, abrindo ela no cronograma.</span>
-   <button class="bk" type="button" id="admCsv" style="width:max-content">Baixar planilha dos assuntos</button>
-   <label class="bk" style="width:max-content">Importar planilha (CSV)<input type="file" id="admCsvFile" accept=".csv,text/csv" hidden></label></div>
-  <div class="lh" style="border-top:1px solid var(--line)">Flashcards<span>${FCD.length} assunto(s) · ${FCD.reduce((n,d)=>n+d.cards.length,0)} cards · ${[...new Set(FCD.map(d=>d.m))].join(', ')||'nenhuma matéria'}</span></div>
-  <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Escolha o arquivo de flashcards de uma matéria (.json). Se a matéria já existir, ela é atualizada e o progresso dos alunos é mantido. As outras matérias não mudam.</span>
-   <label class="bk" style="width:max-content">Publicar flashcards (.json, pode escolher vários)<input type="file" id="admFcFile" accept=".json,application/json" multiple hidden></label></div>
-  <div class="lh" style="border-top:1px solid var(--line)">Banco de questões<span>${QBidx?Object.keys(QBidx).length+' matéria(s): '+esc(Object.keys(QBidx).join(', ')||'nenhuma'):'—'}</span></div>
-  <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Escolha o arquivo de questões de uma matéria (.json). Se a matéria já existir, ela é substituída. As outras matérias não mudam. O histórico de respostas dos alunos é mantido.</span>
-   <label class="bk" style="width:max-content">Publicar questões (.json, pode escolher vários)<input type="file" id="admQbFile" accept=".json,application/json" multiple hidden></label></div>
-  <div class="lh" style="border-top:1px solid var(--line)">Bizu<span>${BZ?Object.keys(BZ).length+' matéria(s)':'—'}</span></div>
-  <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Escolha o arquivo de Bizu de uma ou mais matérias (.json). A matéria enviada é substituída; as outras não mudam.</span>
-   <label class="bk" style="width:max-content">Publicar Bizu (.json e .pdf, pode escolher vários)<input type="file" id="admBzFile" multiple hidden></label></div>
-   <div class="lh" style="border-top:1px solid var(--line)">PDF de estudo<span>Escolha os PDFs de estudo (estudo-*.pdf). Cada PDF já traz a matéria e o assunto; o que for enviado substitui o anterior de mesmo nome.</span></div><div style="padding:0 4px 14px"><label class="bk" style="width:max-content">Publicar PDF de estudo (.pdf, pode escolher vários)<input type="file" id="admEsFile" multiple hidden></label></div>
-  <div class="lh" style="border-top:1px solid var(--line)">Corrigir datas das revisões<span>só na sua conta</span></div>
+`}
+function admAjs(){return `  <div class="lh" style="border-top:1px solid var(--line)">Corrigir datas das revisões<span>só na sua conta</span></div>
   <div class="adm"><span style="font-size:14px;color:var(--mute);grid-column:1/-1">Atividades que você marcou como feitas <b>antes</b> desta data (por exemplo, em testes) passam a contar as revisões a partir dela. Assim, só aparecem em revisão no dia certo. Atividades que já tiveram revisão feita não mudam.</span>
    <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">Comecei a estudar de verdade em<input type="date" id="admFixDt" value="${addDays(today(),-2)}" max="${today()}" style="padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--bg,#111);color:var(--ink)"></label>
-   <button class="bk" id="admFixBtn" type="button" style="width:max-content;align-self:end">Corrigir minhas revisões</button></div>`;
-}
+   <button class="bk" id="admFixBtn" type="button" style="width:max-content;align-self:end">Corrigir minhas revisões</button></div>`}
+
 const planoNome=k=>{if(!k)return 'Padrão';const p=(CTX.planos||[]).find(x=>x.k===k);return p?p.nome:k};
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 async function publishPlano(nome,file){try{const j=JSON.parse(await file.text());if(!j||!Array.isArray(j.rows)||!Array.isArray(j.discs)||!j.rows.length)throw 0;const k=slug(nome);if(!k)throw 0;
@@ -1050,7 +1062,7 @@ function qzCard(k){let {z,it,mat,ass,G}=qzCtx();const q=z.qs[k];if(z.free){it=BY
   const opt=v=>`<button type="button" class="qcop${sel===v&&!done?' sel':''}${done&&v===q.g?' gab':''}${done&&v===r&&!ok?' wr':''}" data-q="sel" data-k="${k}" data-v="${v}"${done?' disabled':''}><span class="qcl">${v}</span><span>${esc(lab(v))}</span>${done&&v===q.g?'<i class="qck">✓</i>':''}</button>`;
   const tab=(t,l,c)=>`<button type="button" class="qctab${tb===t?' on':''}" data-q="tab" data-k="${k}" data-t="${t}">${l}${c?` <span class="qcbd">${c}</span>`:''}</button>`;
   let pane='';
-  if(tb==='com')pane=done?`<div class="qcpane"><b>Gabarito: ${gl}</b><p>${esc(q.c||'Sem comentário.')}</p>${q.nt?`<p class="nt">⚠ ${esc(q.nt)}</p>`:''}</div>`:`<div class="qcpane"><p class="mut">Responda a questão para ver o gabarito comentado.</p></div>`;
+  if(tb==='com')pane=done?`<div class="qcpane"><b>Gabarito: ${gl}</b><p>${esc(q.c||'Comentário em preparação. Confira o gabarito acima.')}</p>${q.nt?`<p class="nt">⚠ ${esc(q.nt)}</p>`:''}</div>`:`<div class="qcpane"><p class="mut">Responda a questão para ver o gabarito comentado.</p></div>`;
   else if(tb==='aula')pane=`<div class="qcpane">${aul?`<p>Aula deste assunto no curso:</p><a class="fsv qcaul" href="${esc(aul)}" target="_blank" rel="noopener">▶ Assistir à aula de ${esc(ass)} ↗</a>`:'<p class="mut">A aula deste assunto ainda não foi cadastrada.</p>'}</div>`;
   else if(tb==='est'){const a0=st0.n-st0.w;pane=`<div class="qcpane"><div class="qcst"><div><b>${st0.n}</b><span>vezes resolvida</span></div><div><b class="okc">${a0}</b><span>acertos</span></div><div><b class="erc">${st0.w}</b><span>erros</span></div><div><b>${st0.n?pct(a0,st0.n)+'%':'—'}</b><span>aproveitamento</span></div></div></div>`}
   return `<div class="qcard" id="qc-${k}">
@@ -1343,6 +1355,7 @@ document.getElementById('list').addEventListener('keydown',e=>{if(e.key==='Enter
 document.getElementById('list').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){const i=BYID[g.dataset.go];week=i.w;view='sem';open=i.id;render();setTimeout(()=>{const r=document.querySelector(`.row[data-id="${i.id}"]`);if(r)r.scrollIntoView({block:'center'})},50);return}
   if(view==='qb'&&qfClick(e))return;
+  const at=e.target.closest('[data-admt]');if(at){ADMT=at.dataset.admt;try{sessionStorage.setItem('prf-admt',ADMT)}catch(x){}renderList();return}
   const eb=e.target.closest('[data-ent]');if(eb){if(eb.dataset.ent==='visto'){entSeen=Date.now();try{localStorage.setItem('prf-ent-visto',entSeen)}catch(x){}renderSide();renderList()}else if(eb.dataset.ent==='notif'&&window.Notification)Notification.requestPermission().then(()=>renderList());return}
   const qg=e.target.closest('[data-qbgo]');if(qg){qzOpen(qg.dataset.qbgo);return}
   const ac=e.target.closest('[data-acc]>button');if(ac){const P=ac.parentElement;P.classList.toggle('open');if(P.dataset.qbm){if(P.classList.contains('open'))QBOPEN.add(P.dataset.qbm);else QBOPEN.delete(P.dataset.qbm)}return}
@@ -1366,7 +1379,7 @@ function renderListBase(){
     const t=today();const revToday=i=>{const h=st(i.id).rh;return h&&h.length&&h[h.length-1].d===t};const its=ITEMS.filter(i=>{const n=nextRev(i.id);return n&&n<=t||revToday(i)}).sort((a,b)=>{const x=nextRev(a.id),y=nextRev(b.id);return x<y?-1:x>y?1:b.s-a.s});
     const pr=prioList(its);const pend=its.filter(i=>!revToday(i));const mins=pend.reduce((s,i)=>s+RMIN[Math.min(st(i.id).rv||0,4)],0);
     L.innerHTML=`<div class="lh"><div>${swHtml()}<small class="lsub">${pend.length} pendente${pend.length===1?'':'s'} · cerca de ${hm(mins*60)}${its.length>pend.length?' · '+(its.length-pend.length)+' feita'+(its.length-pend.length===1?'':'s')+' hoje ✓':''}</small></div><span>Faça antes do cronograma. Abra o assunto, faça as questões e registre os acertos.</span></div>`+(pr.length?`<div class="lh lpr">Prioridade: ${pr.length} assunto${pr.length===1?'':'s'} abaixo de 60%<span>Aparecem aqui todo dia, mesmo fora da data da revisão, até você passar de 60% de acerto.</span></div>`+pr.map(i=>rowHtml(i,true)).join(''):'')+(its.length?(pr.length?'<div class="lh">Revisões programadas<span>7, 14, 30 e 60 dias</span></div>':'')+its.map(i=>rowHtml(i,true)).join(''):(pr.length?'':'<div class="empty">Nenhuma revisão para hoje. Elas aparecem 7, 14, 30 e 60 dias depois que você conclui um assunto.</div>'));
-  }else if(view==='adm'){L.innerHTML=admHtml()+pdfAdmHtml();
+  }else if(view==='adm'){L.innerHTML=admHtml();
   }else if(view==='alr'){L.innerHTML=alrHtml();
   }else if(view==='pdf'){L.innerHTML=pdfHtml();
   }else if(view==='bizu'){L.innerHTML=bizuHtml();
