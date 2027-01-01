@@ -447,9 +447,9 @@ body.mopen{overflow:hidden}
 .qfs{position:relative}.qfsb{width:100%;height:40px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--mute);padding:0 12px;font-size:13.5px;cursor:pointer;text-align:left}
 .qfsb span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qfsb b{background:var(--y);color:#111;border-radius:999px;font-size:11px;min-width:20px;height:20px;display:flex;align-items:center;justify-content:center;padding:0 6px}.qfsb i{font-style:normal;font-size:11px}
 .qfs.has .qfsb{border-color:var(--y);color:var(--ink)}.qfs.on .qfsb{border-color:var(--y)}
-.qfpop{position:absolute;left:0;right:0;top:44px;z-index:30;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.5);min-width:240px}
+.qfpop{position:absolute;left:0;right:0;top:44px;z-index:70;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.5);min-width:240px}
 .qfsr{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:0 10px;margin-bottom:6px}
-.qfl{max-height:260px;overflow:auto}.qfo{display:flex;align-items:center;gap:8px;padding:7px 6px;border-radius:7px;cursor:pointer;font-size:13.5px}.qfo:hover{background:var(--panel)}.qfo input{accent-color:#FFC531;width:16px;height:16px}.qfo span{flex:1}.qfo small{color:var(--mute);font-size:11.5px}
+.qfl{max-height:260px;overflow:auto}.qfo{display:flex;align-items:flex-start;gap:10px;padding:8px 8px;line-height:1.3;border-radius:7px;cursor:pointer;font-size:13.5px}.qfo:hover{background:var(--panel)}.qfo input{accent-color:#FFC531;width:16px;height:16px;flex:none;margin:1px 0 0}.qfo span{flex:1;min-width:0}.qfo small{color:var(--mute);font-size:11.5px}
 .qbff{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.qfclr{background:transparent;border:0;color:var(--mute);font-size:13.5px;cursor:pointer;padding:8px 12px}.qfgo{background:var(--y);color:#111;border:0;border-radius:10px;padding:10px 18px;font-weight:800;font-size:14px;cursor:pointer}
 .qbres{margin-top:12px;background:var(--panel);border:1px solid var(--y);border-radius:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.qbres b{font:700 26px "Barlow Condensed",sans-serif;color:var(--y)}
 .qbrc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.qbrc label{font-size:12.5px;color:var(--mute);display:flex;gap:6px;align-items:center}.qbrc select{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
@@ -1206,6 +1206,14 @@ function qfHtml(){const all=qbAll();const tot=all.length;let res=0,ac=0;for(cons
    <div class="qbff"><button type="button" class="qfclr" data-qf="clr">↺ Limpar</button><button type="button" class="qfgo" data-qf="apply">Aplicar filtros${nf?` (${nf})`:''}</button></div></div>
    ${QFA?`<div class="qbres"><div><b>${R.length.toLocaleString('pt-BR')}</b> ${R.length===1?'questão encontrada':'questões encontradas'}</div>${R.length?`<div class="qbrc"><label>Quantas <select data-qf="n">${[10,20,30,50,100].map(n=>`<option ${QF.n===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Ordem <select data-qf="ord"><option value="rec" ${QF.ord==='rec'?'selected':''}>Mais recentes</option><option value="rnd" ${QF.ord==='rnd'?'selected':''}>Aleatória</option><option value="nao" ${QF.ord==='nao'?'selected':''}>Não resolvidas primeiro</option></select></label><button type="button" class="qbgo" data-qf="solve">Resolver ${Math.min(QF.n,R.length)} ›</button></div>`:'<span class="mut">Tente tirar algum filtro.</span>'}</div>`:''}
 `}
+function qfPlace(){// lista do filtro fica por cima de tudo, sem ser cortada
+  const pop=document.querySelector('.qfpop');if(!pop)return;const bt=pop.parentElement.querySelector('.qfsb').getBoundingClientRect();
+  const vw=innerWidth,vh=innerHeight,w=Math.min(Math.max(bt.width,300),vw-16),left=Math.max(8,Math.min(bt.left,vw-w-8));
+  const below=vh-bt.bottom-12,above=bt.top-12,up=below<260&&above>below,room=Math.max(160,(up?above:below)-8);
+  pop.style.cssText=`position:fixed;left:${left}px;width:${w}px;${up?`bottom:${vh-bt.top+6}px;top:auto`:`top:${bt.bottom+6}px;bottom:auto`};right:auto`;
+  const l=pop.querySelector('.qfl');if(l)l.style.maxHeight=Math.min(340,room-(pop.querySelector('.qfsr')?52:12))+'px'}
+addEventListener('resize',()=>{if(QFopen)qfPlace()});
+addEventListener('scroll',()=>{if(QFopen)qfPlace()},{passive:true});
 function qfSolve(){const all=qbAll(),F=QFA||QF0();let R=all.filter(q=>qbMatch(q,F));if(!R.length)return;
   if(QF.ord==='rnd'){for(let i=R.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[R[i],R[j]]=[R[j],R[i]]}}
   else if(QF.ord==='nao')R.sort((a,b)=>(!!QR[a.id]-!!QR[b.id])||String(b.y||'').localeCompare(String(a.y||'')));
@@ -1215,7 +1223,7 @@ function qfSolve(){const all=qbAll(),F=QFA||QF0();let R=all.filter(q=>qbMatch(q,
 function qfClick(e){const b=e.target.closest('[data-qf]');
   if(!b){if(QFopen&&!e.target.closest('.qfpop')){QFopen=null;renderList()}return false}
   const a=b.dataset.qf;
-  if(a==='open'){QFopen=QFopen===b.dataset.k?null:b.dataset.k;renderList();const s=document.querySelector('.qfsr');if(s)s.focus();return true}
+  if(a==='open'){QFopen=QFopen===b.dataset.k?null:b.dataset.k;renderList();qfPlace();const s=document.querySelector('.qfsr');if(s)s.focus({preventScroll:true});return true}
   if(a==='ck'){const k=b.dataset.k,v=b.value,L=QF[k];const i=L.indexOf(v);if(b.checked&&i<0)L.push(v);if(!b.checked&&i>=0)L.splice(i,1);
     if(k==='mat')QF.ass=QF.ass.filter(x=>!QF.mat.length||QF.mat.includes(x.split('|')[0]));
     const sb=b.closest('.qfs').querySelector('.qfsb');let bd=sb.querySelector('b');if(L.length){if(!bd){bd=document.createElement('b');sb.insertBefore(bd,sb.querySelector('i'))}bd.textContent=L.length}else if(bd)bd.remove();b.closest('.qfs').classList.toggle('has',L.length>0);return true}
