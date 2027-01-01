@@ -1710,6 +1710,18 @@ function go(){
 body{background:#f4f5f7}
 .side{color-scheme:dark;--bg:#131619;--panel:#1d2126;--line:#30353c;--ink:#eceae4;--mute:#9a9fa8;--y:#f5c400;background:#0e1012!important;color:var(--ink)}
 .qbf,.qbk,.pcard,.hrs,.hrk button,.qcard{box-shadow:0 1px 3px rgba(16,24,40,.06)}
+/* cartão de questão compacto */
+.qcard{max-width:940px;margin:16px auto 0;padding:14px 16px 6px;border-radius:14px}
+.qchead{background:light-dark(#f3f4f6,#262a30);border:0;border-radius:10px;padding:8px 12px;gap:10px}
+.qcnum{min-width:24px;height:24px;font-size:12px;background:var(--panel)}.qccode{font-size:11.5px;background:light-dark(#e4e6ea,#33383f)}
+.qcpath{font-size:13px;color:var(--mute)}.qcpath b{color:var(--ink)}
+.qcmeta{padding:10px 2px 0;font-size:12.5px;gap:4px 16px}.qcmeta b{color:light-dark(#a87400,#f5c400);font-weight:700}
+.qcard .qzt,.qcard .qzx{margin-left:2px;margin-right:2px}.qcard .qzt{margin-top:12px;font-size:15.5px;line-height:1.55;font-weight:500}
+.qcops{padding:4px 0 0;gap:6px}.qcop{font-size:15px;padding:8px 12px;border-radius:10px}.qcop .qcl{width:26px;height:26px;font-size:13px}
+.qcact{padding:10px 0 4px!important}.qcresp{padding:8px 16px!important;font-size:13.5px!important}.qcmsg{font-size:13.5px}
+.qctabs{margin:6px 0 0}.qctab{font-size:13px;padding:10px 6px;font-weight:600}
+.qcpane{margin:0 0 10px;font-size:14px}
+#qzv.inl .qcard:first-child{margin-top:4px}
 :root[data-theme=dark]{color-scheme:dark;--bg:#131619;--panel:#202429;--line:#353a41;--ink:#eceae4;--mute:#9a9da4;--y:#f5c400}
 :root[data-theme=dark] body{background:linear-gradient(180deg,#0f1113 0%,#15181b 45%,#1a1d21 100%) fixed;background-color:#131619}
 .gate{color-scheme:dark;background:#06090f;color:var(--ink);overflow:hidden;place-items:center;padding:70px 16px max(28px,env(safe-area-inset-bottom))}
