@@ -451,6 +451,9 @@ body.mopen{overflow:hidden}
 .qfsr{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:0 10px;margin-bottom:6px}
 .qfl{max-height:260px;overflow:auto}.qfo{display:flex;align-items:flex-start;gap:10px;padding:8px 8px;line-height:1.3;border-radius:7px;cursor:pointer;font-size:13.5px}.qfo:hover{background:var(--panel)}.qfo input{accent-color:#FFC531;width:16px;height:16px;flex:none;margin:1px 0 0}.qfo span{flex:1;min-width:0}.qfo small{color:var(--mute);font-size:11.5px}
 .qbff{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.qfclr{background:transparent;border:0;color:var(--mute);font-size:13.5px;cursor:pointer;padding:8px 12px}.qfgo{background:var(--y);color:#111;border:0;border-radius:10px;padding:10px 18px;font-weight:800;font-size:14px;cursor:pointer}
+.qbmore{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0 8px;color:var(--mute);font-size:13px}
+#qzv.inl{position:static;inset:auto;z-index:auto;background:none;overflow:visible;margin-top:12px}#qzv.inl .qclist{display:flex;flex-direction:column;gap:12px}
+.qbrs{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.qbres .qbrs b{font:700 12.5px Barlow,sans-serif}.qbres .qbrs b.okc{color:#1f9d5c}.qbres .qbrs b.erc{color:#e5484d}
 .qbres{margin-top:12px;background:var(--panel);border:1px solid var(--y);border-radius:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.qbres b{font:700 26px "Barlow Condensed",sans-serif;color:var(--y)}
 .qbrc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.qbrc label{font-size:12.5px;color:var(--mute);display:flex;gap:6px;align-items:center}.qbrc select{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 @media(max-width:900px){.qbks{grid-template-columns:repeat(2,minmax(0,1fr))}.qbks .qbk:first-child{grid-column:1/-1}.qbfg{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -990,7 +993,7 @@ try{QR=JSON.parse(localStorage.getItem(LS+'-qr')||'{}')}catch(e){QR={}}
 const qrSave=()=>{try{localStorage.setItem(LS+'-qr',JSON.stringify(QR))}catch(e){}};
 const qslug=m=>'q-'+String(m).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 async function qbIdx(){if(QBidx)return QBidx;try{const s=await CTX.fs.collection('conteudo').doc('questoes').get();QBidx=s.exists?(s.data().idx||{}):{}}catch(e){QBidx={}}return QBidx}
-function qbMat(m){if(QB[m]!==undefined)return;if(QBload[m])return;QBload[m]=(async()=>{const ix=await qbIdx();let v=null;if(ix[m]){try{const L=Array.isArray(ix[m])?ix[m]:[ix[m]];const ss=await Promise.all(L.map(d=>CTX.fs.collection('conteudo').doc(d).get()));for(const s of ss){const j=s.exists?JSON.parse(s.data().json):null;if(j)(v=v||[]).push(...(j.decks||[]).map(d=>({a:d.a,src:(d.src||[d.a]).map(fcNorm),qs:d.qs||[]})))}}catch(e){v=null}}QB[m]=v;QBload[m]=null;if(open||(view==='qb'&&!QZ))renderList()})()}
+function qbMat(m){if(QB[m]!==undefined)return;if(QBload[m])return;QBload[m]=(async()=>{const ix=await qbIdx();let v=null;if(ix[m]){try{const L=Array.isArray(ix[m])?ix[m]:[ix[m]];const ss=await Promise.all(L.map(d=>CTX.fs.collection('conteudo').doc(d).get()));for(const s of ss){const j=s.exists?JSON.parse(s.data().json):null;if(j)(v=v||[]).push(...(j.decks||[]).map(d=>({a:d.a,src:(d.src||[d.a]).map(fcNorm),qs:d.qs||[]})))}}catch(e){v=null}}QB[m]=v;QBload[m]=null;if(open||(view==='qb'&&(!QZ||QZ.inline)))renderList()})()}
 const qbOf=i=>{if(!i||i.x)return null;const m=DISC[i.d];if(QB[m]===undefined){qbMat(m);return undefined}if(!QB[m])return null;const k=fcNorm(i.a),seen=new Set(),qs=[];for(const d of QB[m])if(d.src.includes(k))for(const q of d.qs)if(!seen.has(q.id)){seen.add(q.id);qs.push(q)}return qs.length?qs:null};
 const qzIsM=q=>Array.isArray(q.alt)&&q.alt.length>0;
 function qzMix(pri,N,all){const ceTot=all.filter(q=>!qzIsM(q)).length;if(!ceTot)return pri.slice(0,N);
@@ -1002,7 +1005,7 @@ function qzPick(all,stage){if(!stage){const nv=all.filter(q=>!QR[q.id]);return q
   const last=all.filter(q=>QR[q.id]&&QR[q.id].ok===false),rest=all.filter(q=>!last.includes(q)).sort((a,b)=>((QR[a.id]||{}).d||'').localeCompare((QR[b.id]||{}).d||'')||all.indexOf(a)-all.indexOf(b));return qzMix(last.concat(rest),Math.max(10,last.length),all)}
 const QZM=q=>{if(q.b)return{b:q.b,y:q.y||'',o:q.o||''};const m=/^(.+?) · (.+?) (\d{4})$/.exec(q.f||'');return m?{b:m[1],o:m[2],y:m[3]}:{b:'Inédita Empossaê',y:'',o:''}};
 const qzKey=(id,stg)=>LS+'-qz-'+id+'-'+stg;
-function qzStore(){if(!QZ)return;try{localStorage.setItem(qzKey(QZ.item,QZ.stg),JSON.stringify({ids:QZ.qs.map(q=>q.id),k:QZ.k,ans:QZ.ans,t0:QZ.t0}))}catch(e){}}
+function qzStore(){if(!QZ||QZ.inline)return;try{localStorage.setItem(qzKey(QZ.item,QZ.stg),JSON.stringify({ids:QZ.qs.map(q=>q.id),k:QZ.k,ans:QZ.ans,t0:QZ.t0}))}catch(e){}}
 function qzOpen(id){const it=ITEMS.find(z=>z.id===id),all=qbOf(it);if(!all)return;const x=st(id),rv=x.rv||0,isR=x.st===2&&x.dt&&rv<5&&nextRev(id)<=today(),stg=isR?Math.min(4,rv+1):0;
   let sv=null;try{sv=JSON.parse(localStorage.getItem(qzKey(id,stg))||'null')}catch(e){}
   let qs=null;if(sv&&Array.isArray(sv.ids)){const by={};all.forEach(q=>by[q.id]=q);qs=sv.ids.map(k=>by[k]).filter(Boolean);const nm=qs.filter(qzIsM).length;if(!qs.length||(stg!==4&&nm>Math.max(2,Math.round(Math.max(qs.length,10)*0.12))))qs=null}
@@ -1031,8 +1034,10 @@ function qzCard(k){let {z,it,mat,ass,G}=qzCtx();const q=z.qs[k];if(z.free){it=BY
     <div class="qctabs">${tab('com','💬 Gabarito comentado')}${tab('aula','▶ Aula')}${tab('est','📊 Estatísticas',st0.n)}</div>${pane}
   </div>`}
 function qzUpd(k){const c=document.getElementById('qc-'+k);if(c)c.outerHTML=qzCard(k);const s=document.getElementById('qzst');if(s)s.innerHTML=qzStat();const g=document.querySelector('#qzv .qzgrid');if(g)g.outerHTML=qzGrid()}
-function qzScroll(k){const v=document.getElementById('qzv'),c=document.getElementById('qc-'+k);if(!v)return;if(!c||!k){v.scrollTop=0;return}v.scrollTop=c.offsetTop-70}
+function qzScroll(k){const v=document.getElementById('qzv'),c=document.getElementById('qc-'+k);if(!v)return;if(QZ&&QZ.inline){if(c)c.scrollIntoView({block:'start',behavior:'smooth'});return}if(!c||!k){v.scrollTop=0;return}v.scrollTop=c.offsetTop-70}
 function qzRender(){let v=document.getElementById('qzv');if(!QZ){if(v)v.remove();return}
+  if(QZ.inline){if(!v)return;if(!v._l){v.addEventListener('click',qzClick);v._l=1}const z=QZ,n=z.qs.length,L=Math.min(z.lim,n);
+    v.innerHTML=`<div class="qclist">${z.qs.slice(0,L).map((q,k)=>qzCard(k)).join('')}</div>${L<n?`<div class="qbmore"><button type="button" class="fcl" data-q="more">Mostrar mais ${Math.min(20,n-L)} questões</button><span>${L} de ${n.toLocaleString('pt-BR')}</span></div>`:(n?`<div class="qbmore"><span>Fim da lista · ${n} ${n===1?'questão':'questões'}</span></div>`:'')}`;return}
   if(!v){v=document.createElement('div');v.id='qzv';document.body.appendChild(v);v.addEventListener('click',qzClick)}document.body.classList.add('qzon');
   const {z,it,mat,ass,pl}=qzCtx(),n=z.qs.length,{res,ac,er}=qzCount();
   const stl=z.free?'Banco de questões':z.stg?'Revisão R'+z.stg:'1ª vez';
@@ -1044,6 +1049,7 @@ function qzRender(){let v=document.getElementById('qzv');if(!QZ){if(v)v.remove()
    <div class="qclist">${z.qs.map((q,k)=>qzCard(k)).join('')}</div>
    <div class="qzfin"><p>Chegou ao fim do caderno.</p>${qzGrid()}<button class="fsv" type="button" data-q="end">Encerrar e ver resultado</button></div></div>`}
 function qzClick(e){const b=e.target.closest('[data-q]');if(!b||!QZ)return;const z=QZ,a=b.dataset.q,k=+b.dataset.k,q=z.qs[k];
+  if(a==='more'){const L=z.lim;z.lim+=20;const l=document.querySelector('#qzv .qclist');if(l){l.insertAdjacentHTML('beforeend',z.qs.slice(L,z.lim).map((q,j)=>qzCard(L+j)).join(''));const m=document.querySelector('#qzv .qbmore');const n=z.qs.length,LL=Math.min(z.lim,n);if(m)m.innerHTML=LL<n?`<button type="button" class="fcl" data-q="more">Mostrar mais ${Math.min(20,n-LL)} questões</button><span>${LL} de ${n.toLocaleString('pt-BR')}</span>`:`<span>Fim da lista · ${n} questões</span>`}return}
   if(a==='x'){qzStore();qzClose();renderList();return}
   if(a==='sel'){if(z.ans[q.id]!==undefined)return;z.sel[q.id]=b.dataset.v;qzUpd(k);return}
   if(a==='ans'){const sv=z.sel[q.id];if(z.ans[q.id]!==undefined||!sv)return;z.ans[q.id]=sv;const ok=sv===q.g,o=QR[q.id]||{n:0,w:0};o.n++;if(!ok)o.w++;o.ok=ok;o.d=today();QR[q.id]=o;qrSave();z.tab[q.id]='com';z.k=k;qzStore();qzUpd(k);return}
@@ -1204,7 +1210,7 @@ function qfHtml(){const all=qbAll();const tot=all.length;let res=0,ac=0;for(cons
     <div class="qft">${tabs.map(([k,l])=>`<button type="button" class="${QF.st===k?'on':''}" data-qf="st" data-v="${k}">${l}</button>`).join('')}</div></div>
    <div class="qbfg">${qfSel('mat','Matéria',mo)}${QF.mat.length?qfSel('ass','Assunto',ao,k=>k.split('|')[1]+(QF.mat.length===1?'':' · '+k.split('|')[0])):`<div class="qfs off"><button type="button" class="qfsb" disabled title="Escolha a matéria primeiro"><span>Assunto · escolha a matéria</span><i>▾</i></button></div>`}${qfSel('b','Banca',qfOpts(all,'b'))}${qfSel('y','Ano',qfOpts(all,'y'))}${qfSel('o','Órgão',qfOpts(all,'o'))}${has('cg')?qfSel('cg','Cargo',qfOpts(all,'cg')):''}${qfSel('tp','Tipo',qfOpts(all,'tp'),v=>v==='me'?'Múltipla escolha':'Certo ou errado')}</div>
    <div class="qbff"><button type="button" class="qfclr" data-qf="clr">↺ Limpar</button><button type="button" class="qfgo" data-qf="apply">Aplicar filtros${nf?` (${nf})`:''}</button></div></div>
-   ${QFA?`<div class="qbres"><div><b>${R.length.toLocaleString('pt-BR')}</b> ${R.length===1?'questão encontrada':'questões encontradas'}</div>${R.length?`<div class="qbrc"><label>Quantas <select data-qf="n">${[10,20,30,50,100].map(n=>`<option ${QF.n===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Ordem <select data-qf="ord"><option value="rec" ${QF.ord==='rec'?'selected':''}>Mais recentes</option><option value="rnd" ${QF.ord==='rnd'?'selected':''}>Aleatória</option><option value="nao" ${QF.ord==='nao'?'selected':''}>Não resolvidas primeiro</option></select></label><button type="button" class="qbgo" data-qf="solve">Resolver ${Math.min(QF.n,R.length)} ›</button></div>`:'<span class="mut">Tente tirar algum filtro.</span>'}</div>`:''}
+   ${QFA?`<div class="qbres"><div><b>${R.length.toLocaleString('pt-BR')}</b> ${R.length===1?'questão encontrada':'questões encontradas'}${QZ&&QZ.inline&&R.length?` <small class="qbrs" id="qzst">${qzStat()}</small>`:''}</div>${R.length?`<div class="qbrc"><label>Ordem <select data-qf="ord"><option value="rec" ${QF.ord==='rec'?'selected':''}>Mais recentes</option><option value="rnd" ${QF.ord==='rnd'?'selected':''}>Aleatória</option><option value="nao" ${QF.ord==='nao'?'selected':''}>Não resolvidas primeiro</option></select></label></div>`:'<span class="mut">Nenhuma questão com esses filtros. Tente tirar algum.</span>'}</div><div id="qzv" class="inl"></div>`:''}
 `}
 function qfPlace(){// lista do filtro fica por cima de tudo, sem ser cortada
   const pop=document.querySelector('.qfpop');if(!pop)return;const bt=pop.parentElement.querySelector('.qfsb').getBoundingClientRect();
@@ -1214,12 +1220,11 @@ function qfPlace(){// lista do filtro fica por cima de tudo, sem ser cortada
   const l=pop.querySelector('.qfl');if(l)l.style.maxHeight=Math.min(340,room-(pop.querySelector('.qfsr')?52:12))+'px'}
 addEventListener('resize',()=>{if(QFopen)qfPlace()});
 addEventListener('scroll',()=>{if(QFopen)qfPlace()},{passive:true});
-function qfSolve(){const all=qbAll(),F=QFA||QF0();let R=all.filter(q=>qbMatch(q,F));if(!R.length)return;
+function qfSolve(){const all=qbAll(),F=QFA||QF0();let R=all.filter(q=>qbMatch(q,F));if(!R.length){QZ=null;return}
   if(QF.ord==='rnd'){for(let i=R.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[R[i],R[j]]=[R[j],R[i]]}}
   else if(QF.ord==='nao')R.sort((a,b)=>(!!QR[a.id]-!!QR[b.id])||String(b.y||'').localeCompare(String(a.y||'')));
   else R.sort((a,b)=>String(b.y||'').localeCompare(String(a.y||'')));
-  const qs=R.slice(0,QF.n),ms=[...new Set(qs.map(q=>q._m))],as=[...new Set(qs.map(q=>q._a))];
-  QZ={free:{t:'Filtro do banco',mat:ms.length===1?ms[0]:ms.length+' matérias',ass:as.length===1?as[0]:as.length+' assuntos'},item:'free',stg:0,qs,k:0,ans:{},t0:Date.now(),sel:{},tab:{},end:false};qzStore();qzRender()}
+  const qs=R;QZ={free:{t:'Filtro do banco',mat:'',ass:''},inline:true,lim:20,item:'free',stg:0,qs,k:0,ans:{},t0:Date.now(),sel:{},tab:{},end:false}}
 function qfClick(e){const b=e.target.closest('[data-qf]');
   if(!b){if(QFopen&&!e.target.closest('.qfpop')){QFopen=null;renderList()}return false}
   const a=b.dataset.qf;
@@ -1227,12 +1232,12 @@ function qfClick(e){const b=e.target.closest('[data-qf]');
   if(a==='ck'){const k=b.dataset.k,v=b.value,L=QF[k];const i=L.indexOf(v);if(b.checked&&i<0)L.push(v);if(!b.checked&&i>=0)L.splice(i,1);
     if(k==='mat'){QF.ass=QF.ass.filter(x=>QF.mat.includes(x.split('|')[0]));const sc=document.querySelector('.qfl')?.scrollTop||0;renderList();qfPlace();const l=document.querySelector('.qfl');if(l)l.scrollTop=sc;return true}
     const sb=b.closest('.qfs').querySelector('.qfsb');let bd=sb.querySelector('b');if(L.length){if(!bd){bd=document.createElement('b');sb.insertBefore(bd,sb.querySelector('i'))}bd.textContent=L.length}else if(bd)bd.remove();b.closest('.qfs').classList.toggle('has',L.length>0);return true}
-  if(a==='st'){QF.st=b.dataset.v;QFA=JSON.parse(JSON.stringify(QF));renderList();return true}
-  if(a==='clr'){QF=QF0();QFA=null;QFopen=null;renderList();return true}
-  if(a==='apply'){QFopen=null;QFA=JSON.parse(JSON.stringify(QF));renderList();setTimeout(()=>{const r=document.querySelector('.qbres');if(r)r.scrollIntoView({block:'nearest',behavior:'smooth'})},30);return true}
+  if(a==='st'){QF.st=b.dataset.v;QFA=JSON.parse(JSON.stringify(QF));qfSolve();renderList();return true}
+  if(a==='clr'){QF=QF0();QFA=null;QFopen=null;if(QZ&&QZ.inline)QZ=null;renderList();return true}
+  if(a==='apply'){QFopen=null;QFA=JSON.parse(JSON.stringify(QF));qfSolve();renderList();setTimeout(()=>{const r=document.querySelector('.qbres');if(r)r.scrollIntoView({block:'start',behavior:'smooth'})},30);return true}
   if(a==='solve'){qfSolve();return true}
   return true}
-function qbHtml(){if(!QBIX){qbIdx().then(ix=>{QBIX=ix||{};if(view==='qb'&&!QZ)renderList()});return `<div class="lh">Banco de questões<span>Carregando…</span></div>`}
+function qbHtml(){if(!QBIX){qbIdx().then(ix=>{QBIX=ix||{};if(view==='qb'&&(!QZ||QZ.inline))renderList()});return `<div class="lh">Banco de questões<span>Carregando…</span></div>`}
   const mats=BASED.map((n,d)=>({n,d})).filter(o=>QBIX[o.n]);
   if(!mats.length)return `<div class="lh">Banco de questões<span>As questões das matérias vão aparecer aqui assim que forem publicadas.</span></div>`;
   mats.forEach(({n})=>qbMat(n));
@@ -1305,8 +1310,8 @@ document.getElementById('list').addEventListener('input',e=>{const t=e.target;
   if(t.dataset.qf==='q'){QF.q=t.value;return}
   if(t.dataset.qf==='sr'){const k=t.value.toLowerCase();t.closest('.qfpop').querySelectorAll('.qfo').forEach(o=>o.style.display=o.dataset.t.includes(k)?'':'none')}});
 document.getElementById('list').addEventListener('change',e=>{const t=e.target;
-  if(t.dataset.qf==='n'){QF.n=+t.value;renderList()}if(t.dataset.qf==='ord'){QF.ord=t.value}});
-document.getElementById('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.qf==='q'){e.preventDefault();QFA=JSON.parse(JSON.stringify(QF));renderList()}});
+  if(t.dataset.qf==='ord'){QF.ord=t.value;if(QFA){qfSolve();renderList()}}});
+document.getElementById('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.qf==='q'){e.preventDefault();QFA=JSON.parse(JSON.stringify(QF));qfSolve();renderList()}});
 document.getElementById('list').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){const i=BYID[g.dataset.go];week=i.w;view='sem';open=i.id;render();setTimeout(()=>{const r=document.querySelector(`.row[data-id="${i.id}"]`);if(r)r.scrollIntoView({block:'center'})},50);return}
   if(view==='qb'&&qfClick(e))return;
@@ -1322,7 +1327,7 @@ function revCount(){return ITEMS.filter(i=>{const r=nextRev(i.id);return r&&r<=t
 function swHtml(){const n=revCount();
   return `<div class="lsw"><button type="button" data-sw="sem" aria-pressed="${view==='sem'}">${esc(wName(week||curWeek()))}</button><button type="button" data-sw="rev" aria-pressed="${view==='rev'}">Revisões${n?`<em>${n}</em>`:''}</button></div>`}
 document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;view=b.dataset.sw;if(view==='sem'&&!week)week=curWeek();open=null;render()});
-function renderList(){renderListBase();mdlAppend()}
+function renderList(){if(QZ&&QZ.inline&&view!=='qb')QZ=null;if(view==='qb'&&QFA&&!QZ&&QBIX)qfSolve();renderListBase();mdlAppend();if(view==='qb'&&QZ&&QZ.inline)qzRender()}
 function renderListBase(){
   const L=document.getElementById('list');
   if(view==='sem'){
