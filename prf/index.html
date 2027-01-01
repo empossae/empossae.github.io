@@ -250,14 +250,19 @@ button{cursor:pointer}
 .hrm{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto}.hrm[hidden]{display:none}
 .hrb{width:min(760px,100%);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
 .hrh{display:flex;align-items:center;justify-content:space-between;gap:10px}.hrh h2{margin:0;font:700 26px "Barlow Condensed",sans-serif}.hrh button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
-.hrk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}.hrk div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.hrk small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}.hrk b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif;margin-top:2px}.hrk span{font-size:11.5px;color:var(--mute)}
-.hrk div.y{border-color:var(--y)}.hrk div.y b{color:var(--y)}
+.hrk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.hrk button{text-align:left;color:var(--ink);cursor:pointer;font:inherit;transition:transform .15s,border-color .15s;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.hrk small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}.hrk b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif;margin-top:2px}.hrk span{font-size:11.5px;color:var(--mute)}
+.hrk button.y{border-color:var(--y)}.hrk button.y b{color:var(--y)}.hrk button:hover{transform:translateY(-2px);border-color:var(--y)}.hrk em{display:block;font-style:normal;font-size:10.5px;color:var(--mute);margin-top:6px;opacity:.75}
+.hz{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .2s}.hz.on{opacity:1}
+.hzc{width:min(420px,100%);background:radial-gradient(circle at 80% 0%,#2a2f38,#121417 70%);border:2px solid #FFC531;border-radius:26px;padding:22px 24px 26px;color:#fff;transform:scale(.85);transition:transform .25s cubic-bezier(.2,.9,.3,1.2);text-align:center}.hz.on .hzc{transform:scale(1)}
+.hzt{display:flex;align-items:center;justify-content:space-between}.hzl{display:flex;align-items:center;gap:8px;font:700 20px Barlow,sans-serif}.hzl b{color:#FFC531}.hzt button{width:34px;height:34px;border-radius:10px;border:1px solid #3a3f47;background:transparent;color:#fff;font-size:20px;cursor:pointer}
+.hzc small{display:block;margin-top:26px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#FFC531;font-weight:700}.hzc strong{display:block;font:700 88px/1 "Barlow Condensed",sans-serif;margin-top:8px}.hzc p{margin:8px 0 0;color:#aab0ba;font-size:15px}
+.hzb{display:grid;gap:4px;height:90px;align-items:end;margin-top:22px}.hzb div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}.hzb i{width:100%;max-width:34px;background:#FFC531;border-radius:4px 4px 2px 2px}.hzb span{font-size:11px;color:#aab0ba}
 .hrs{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}.hrs h3{margin:0 0 10px;font-size:14px;display:flex;justify-content:space-between}.hrs h3 small{font-weight:400;color:var(--mute)}
 .hrmo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:120px}.hrmo div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:10.5px;color:var(--mute)}.hrmo i{width:100%;max-width:30px;background:var(--y);border-radius:5px 5px 2px 2px;min-height:2px}.hrmo div.cur span{color:var(--ink);font-weight:700}.hrmo em{font-style:normal;font-size:10px;color:var(--ink)}
 .hrt{width:100%;border-collapse:collapse;font-size:13px}.hrt th{text-align:left;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--mute);font-weight:600;padding:0 6px 8px}.hrt td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
 .hrt td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.hrt .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}.hrt .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;min-width:60px}.hrt .bar i{display:block;height:100%}
 .hrs .pciclo{border:0;padding:0;background:none}.hrs .pciclo>.ph{display:none}
-@media(max-width:700px){.hrk{grid-template-columns:repeat(2,minmax(0,1fr))}.hrk div:first-child{grid-column:1/-1}.hrt .hb{display:none}.hrb{padding:14px}}
+@media(max-width:700px){.hrk{grid-template-columns:repeat(3,minmax(0,1fr))}.hrk b{font-size:21px}.hrk span{font-size:10.5px}.hrt .hb{display:none}.hrb{padding:14px}}
 .stmn{font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stmn b{color:var(--ink);font-weight:600}
 .stmb{display:flex;gap:6px;margin-top:8px}.stmb button{flex:1;height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .stmb button svg{width:16px;height:16px}.stmb button[data-tm=play]{background:var(--y);border-color:var(--y);color:#111}
@@ -1122,6 +1127,7 @@ function renderSide(){
    ${CTX.isAdmin?`<hr><button data-nav="adm" ${cur('adm')}>${SI.adm}Administração</button>`:''}
   </nav>`;
   el.querySelectorAll('.snav button').forEach(b=>{if(!b.title)b.title=b.textContent.replace(/\d+$/,'').trim()});
+  try{sideClock()}catch(e){}
 }
 try{if(localStorage.getItem('prf-side-min'))document.body.classList.add('sc')}catch(e){}
 function sideOpen(o){document.getElementById('side').classList.toggle('open',o);document.getElementById('sdim').hidden=!o}
@@ -1426,13 +1432,26 @@ function tmClick(e){const b=e.target.closest('[data-tm]');if(!b||b.tagName==='SE
 document.getElementById('side').addEventListener('click',tmClick);document.getElementById('ftm').addEventListener('click',tmClick);
 /* ---------- minhas horas líquidas ---------- */
 function hrSum(f){let v=0;for(const [d,x] of Object.entries(M.days||{}))if(f(d))v+=x;if(T.run&&f(today()))v+=Math.max(0,elapsed()-T.fl);return v}
+let HZ={};
+function dLong(k){const [y,m,d]=k.split('-').map(Number);return d+' de '+['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][m-1]}
+function dShort(k){const [,m,d]=k.split('-');return d+'/'+m}
 function hrOpen(){document.getElementById('hrm').hidden=false;hrDraw()}
+function hzOpen(k){const z=HZ[k];if(!z)return;const mx=Math.max(1,...(z.bars||[]).map(b=>b[1]));
+  const bars=z.bars?`<div class="hzb" style="grid-template-columns:repeat(${z.bars.length},minmax(0,1fr))">${z.bars.map(([l,v])=>`<div><i style="height:${Math.max(3,v/mx*100).toFixed(1)}%"></i>${l?`<span>${l}</span>`:''}</div>`).join('')}</div>`:'';
+  const w=document.createElement('div');w.className='hz';w.innerHTML=`<div class="hzc" role="dialog" aria-label="${esc(z.l)}: ${hmTxt(z.v)}"><div class="hzt"><span class="hzl"><svg width="30" height="30" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="8" fill="#FFC531"/><path d="M21.5 9.5H11v13h10.5M11 16h8.5" fill="none" stroke="#0F1115" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Empossa<b>ê</b></span></span><button type="button" data-hzx aria-label="Fechar">×</button></div>
+   <small>Horas líquidas · ${esc(z.l)}</small><strong>${hmTxt(z.v)}</strong><p>${esc(z.sub)}</p>${bars}</div>`;
+  document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('on'));
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-hzx]')){w.classList.remove('on');setTimeout(()=>w.remove(),200)}})}
 function hrDraw(){
   const t=today(),[Y,Mo]=t.split('-'),ym=Y+'-'+Mo;const [y,m,d]=t.split('-').map(Number);const dow=(new Date(y,m-1,d).getDay()+6)%7,mon=addDays(t,-dow);
   const hoje=hrSum(k=>k===t),sem=hrSum(k=>k>=mon&&k<=t),mes=hrSum(k=>k.startsWith(ym)),ano=hrSum(k=>k.startsWith(Y)),tot=hrSum(()=>true);
   const nd=Object.keys(M.days||{}).filter(k=>M.days[k]>0).length||(hoje>0?1:0);
   const MES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-  const mv=MES.map((_,i)=>hrSum(k=>k.startsWith(Y+'-'+String(i+1).padStart(2,'0'))));const mx=Math.max(1,...mv);
+  const wv=[0,1,2,3,4,5,6].map(i=>{const dd=addDays(mon,i);return dd>t?0:hrSum(k=>k===dd)});const wmx=Math.max(1,...wv);
+  const ndm=Object.keys(M.days||{}).filter(k=>k.startsWith(ym)&&M.days[k]>0).length;
+  const MESL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const nDays=new Date(y,m,0).getDate(),dv=[...Array(nDays)].map((_,i)=>hrSum(k=>k===ym+'-'+String(i+1).padStart(2,'0')));
+  HZ={hoje:{l:'Hoje',v:hoje,sub:dLong(t)},sem:{l:'Esta semana',v:sem,sub:dShort(mon)+' a '+dShort(addDays(mon,6)),bars:wv.map((v,i)=>[['S','T','Q','Q','S','S','D'][i],v])},mes:{l:MESL[m-1]+' de '+Y,v:mes,sub:ndm+' '+(ndm===1?'dia estudado':'dias estudados'),bars:dv.map(v=>['',v])}};
   const hS=v=>{v=Math.round(v/60);const h=Math.floor(v/60),mm=v%60;return v?(h?h+'h'+(mm?String(mm).padStart(2,'0'):''):mm+'m'):''};
   const by={};for(const i of ITEMS){const x=st(i.id),sc=x.sec||0;const B=by[i.d]=by[i.d]||{s:0,n:0,e:0};B.n++;if(sc>0){B.s+=sc;B.e++}}
   let sm=0;for(const B of Object.values(by))sm+=B.s;const livre=Math.max(0,tot-sm);
@@ -1442,8 +1461,8 @@ function hrDraw(){
    +(livre>=60?`<tr><td><span class="dot" style="background:var(--mute)"></span>Estudo livre (sem assunto)</td><td class="hb"><div class="bar"><i style="width:${(livre/big*100).toFixed(1)}%;background:var(--mute)"></i></div></td><td class="n"><b>${hmTxt(livre)}</b></td><td class="n">${Math.round(livre/den*100)}%</td><td class="n">–</td></tr>`:'');
   const cw=curWeek();
   document.getElementById('hrb').innerHTML=`<div class="hrh"><h2 id="hrT">Minhas horas líquidas</h2><button type="button" data-hrx aria-label="Fechar">×</button></div>
-  <div class="hrk"><div class="y"><small>Hoje</small><b id="hrHoje">${hmTxt(hoje)}</b><span>${T.run?'contando agora':'líquidas'}</span></div><div><small>Semana</small><b>${hmTxt(sem)}</b><span>desde segunda</span></div><div><small>${MES[m-1]}</small><b>${hmTxt(mes)}</b><span>no mês</span></div><div><small>${Y}</small><b>${hmTxt(ano)}</b><span>no ano</span></div><div><small>Total</small><b>${hmTxt(tot)}</b><span>${nd} ${nd===1?'dia':'dias'} · média ${hmTxt(nd?tot/nd:0)}</span></div></div>
-  <div class="hrs"><h3>Horas por mês<small>${Y}</small></h3><div class="hrmo">${mv.map((v,i)=>`<div class="${i===m-1?'cur':''}"><em>${hS(v)}</em><i style="height:${(v/mx*100).toFixed(1)}%"></i><span>${MES[i]}</span></div>`).join('')}</div></div>
+  <div class="hrk"><button type="button" class="y" data-hz="hoje"><small>Hoje</small><b id="hrHoje">${hmTxt(hoje)}</b><span>${T.run?'contando agora':dLong(t)}</span><em>Toque para destacar</em></button><button type="button" data-hz="sem"><small>Semana</small><b>${hmTxt(sem)}</b><span>desde segunda</span><em>Toque para destacar</em></button><button type="button" data-hz="mes"><small>${MES[m-1]}</small><b>${hmTxt(mes)}</b><span>${ndm} ${ndm===1?'dia estudado':'dias estudados'}</span><em>Toque para destacar</em></button></div>
+  <div class="hrs"><h3>Esta semana<small>dia a dia</small></h3><div class="hrmo" style="grid-template-columns:repeat(7,minmax(0,1fr))">${wv.map((v,i)=>`<div class="${i===dow?'cur':''}"><em>${hS(v)}</em><i style="height:${(v/wmx*100).toFixed(1)}%"></i><span>${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'][i]}</span></div>`).join('')}</div></div>
   <div class="hrs"><h3>Horas por matéria<small>${rows.length} ${rows.length===1?'matéria estudada':'matérias estudadas'}</small></h3>
    ${tr?`<table class="hrt"><thead><tr><th>Matéria</th><th class="hb"></th><th style="text-align:right">Horas</th><th style="text-align:right">%</th><th style="text-align:right">Assuntos</th></tr></thead><tbody>${tr}</tbody></table>`:'<p style="color:var(--mute);margin:0">Dê play em um assunto para começar a contar.</p>'}</div>
   <div class="hrs"><h3>Ciclo da meta<small>${esc(wName(cw))}</small></h3>${cicloHtml(ITEMS.filter(i=>i.w===cw))}</div>`;
@@ -1451,8 +1470,9 @@ function hrDraw(){
 document.getElementById('hrm').addEventListener('click',e=>{
   if(e.target.id==='hrm'||e.target.closest('[data-hrx]')){document.getElementById('hrm').hidden=true;return}
   if(e.target.closest('[data-legmore]')){legAll=!legAll;hrDraw();return}
+  const hz=e.target.closest('[data-hz]');if(hz){hzOpen(hz.dataset.hz);return}
   const g=e.target.closest('[data-go]');if(g){document.getElementById('hrm').hidden=true;const i=BYID[g.dataset.go];week=i.w;view='sem';open=i.id;render();setTimeout(()=>{const r=document.querySelector(`.row[data-id="${i.id}"]`);if(r)r.scrollIntoView({block:'center'})},50)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('hrm').hidden)document.getElementById('hrm').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const z=document.querySelector('.hz');if(z){z.remove();return}if(!document.getElementById('hrm').hidden)document.getElementById('hrm').hidden=true});
 document.getElementById('side').addEventListener('change',e=>{if(e.target.id==='stmMeta'){M.metaDia=(+e.target.value||4)*3600;mSave();sideClock()}});
 /* ---------- hora líquida: pausa quando ninguém está estudando ---------- */
 const IDLE=15*60*1000,ASK=2*60*1000;let lastAct=Date.now(),askT=0,askHidden=false;
