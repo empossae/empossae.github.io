@@ -446,7 +446,7 @@ body.mopen{overflow:hidden}
 .qbfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .qfs{position:relative}.qfsb{width:100%;height:40px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--mute);padding:0 12px;font-size:13.5px;cursor:pointer;text-align:left}
 .qfsb span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qfsb b{background:var(--y);color:#111;border-radius:999px;font-size:11px;min-width:20px;height:20px;display:flex;align-items:center;justify-content:center;padding:0 6px}.qfsb i{font-style:normal;font-size:11px}
-.qfs.has .qfsb{border-color:var(--y);color:var(--ink)}.qfs.on .qfsb{border-color:var(--y)}
+.qfs.off .qfsb{opacity:.55;cursor:not-allowed;border-style:dashed}.qfs.has .qfsb{border-color:var(--y);color:var(--ink)}.qfs.on .qfsb{border-color:var(--y)}
 .qfpop{position:absolute;left:0;right:0;top:44px;z-index:70;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.5);min-width:240px}
 .qfsr{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:0 10px;margin-bottom:6px}
 .qfl{max-height:260px;overflow:auto}.qfo{display:flex;align-items:flex-start;gap:10px;padding:8px 8px;line-height:1.3;border-radius:7px;cursor:pointer;font-size:13.5px}.qfo:hover{background:var(--panel)}.qfo input{accent-color:#FFC531;width:16px;height:16px;flex:none;margin:1px 0 0}.qfo span{flex:1;min-width:0}.qfo small{color:var(--mute);font-size:11.5px}
@@ -1194,7 +1194,7 @@ function qfHtml(){const all=qbAll();const tot=all.length;let res=0,ac=0;for(cons
   const stats=`<div class="qbks">${card('Disponíveis',tot.toLocaleString('pt-BR'),SI.list||'')}${card('Resolvidas',res.toLocaleString('pt-BR'),'')}${card('Acertos',ac.toLocaleString('pt-BR'),'','ok')}${card('Erros',(res-ac).toLocaleString('pt-BR'),'','er')}${card('Aproveitamento',res?pct(ac,res)+'%':'—','','y')}</div>`;
   const mats=Object.keys(QBIX||{}).filter(m=>QB[m]).sort((a,b)=>DISC.indexOf(a)-DISC.indexOf(b));
   const mo=mats.map(m=>[m,all.filter(q=>q._m===m).length]);
-  const ao=[];{const c={};for(const q of all)if(!QF.mat.length||QF.mat.includes(q._m)){const k=q._m+'|'+q._a;c[k]=(c[k]||0)+1}for(const k of Object.keys(c))ao.push([k,c[k]])}
+  const ao=[];if(QF.mat.length){const c={};for(const q of all)if(QF.mat.includes(q._m)){const k=q._m+'|'+q._a;c[k]=(c[k]||0)+1}for(const k of Object.keys(c))ao.push([k,c[k]])}
   const has=k=>all.some(q=>q[k]);
   const tabs=[['all','Todas'],['res','Resolvidas'],['nao','Não resolvidas'],['ac','Acertei'],['er','Errei']];
   const F=QFA||QF0(),R=all.filter(q=>qbMatch(q,F));
@@ -1202,7 +1202,7 @@ function qfHtml(){const all=qbAll();const tot=all.length;let res=0,ac=0;for(cons
   return stats+`<div class="qbf"><div class="qbfh"><b>Minhas questões</b><span>Use os filtros para montar seu caderno</span></div>
    <div class="qbfr1"><label class="qfq">${SI.search||'⌕'}<input type="search" data-qf="q" value="${esc(QF.q)}" placeholder="Palavra-chave ou código da questão (ex.: QTDDACED)"></label>
     <div class="qft">${tabs.map(([k,l])=>`<button type="button" class="${QF.st===k?'on':''}" data-qf="st" data-v="${k}">${l}</button>`).join('')}</div></div>
-   <div class="qbfg">${qfSel('mat','Matéria',mo)}${qfSel('ass','Assunto',ao,k=>k.split('|')[1]+(QF.mat.length===1?'':' · '+k.split('|')[0]))}${qfSel('b','Banca',qfOpts(all,'b'))}${qfSel('y','Ano',qfOpts(all,'y'))}${qfSel('o','Órgão',qfOpts(all,'o'))}${has('cg')?qfSel('cg','Cargo',qfOpts(all,'cg')):''}${qfSel('tp','Tipo',qfOpts(all,'tp'),v=>v==='me'?'Múltipla escolha':'Certo ou errado')}</div>
+   <div class="qbfg">${qfSel('mat','Matéria',mo)}${QF.mat.length?qfSel('ass','Assunto',ao,k=>k.split('|')[1]+(QF.mat.length===1?'':' · '+k.split('|')[0])):`<div class="qfs off"><button type="button" class="qfsb" disabled title="Escolha a matéria primeiro"><span>Assunto · escolha a matéria</span><i>▾</i></button></div>`}${qfSel('b','Banca',qfOpts(all,'b'))}${qfSel('y','Ano',qfOpts(all,'y'))}${qfSel('o','Órgão',qfOpts(all,'o'))}${has('cg')?qfSel('cg','Cargo',qfOpts(all,'cg')):''}${qfSel('tp','Tipo',qfOpts(all,'tp'),v=>v==='me'?'Múltipla escolha':'Certo ou errado')}</div>
    <div class="qbff"><button type="button" class="qfclr" data-qf="clr">↺ Limpar</button><button type="button" class="qfgo" data-qf="apply">Aplicar filtros${nf?` (${nf})`:''}</button></div></div>
    ${QFA?`<div class="qbres"><div><b>${R.length.toLocaleString('pt-BR')}</b> ${R.length===1?'questão encontrada':'questões encontradas'}</div>${R.length?`<div class="qbrc"><label>Quantas <select data-qf="n">${[10,20,30,50,100].map(n=>`<option ${QF.n===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Ordem <select data-qf="ord"><option value="rec" ${QF.ord==='rec'?'selected':''}>Mais recentes</option><option value="rnd" ${QF.ord==='rnd'?'selected':''}>Aleatória</option><option value="nao" ${QF.ord==='nao'?'selected':''}>Não resolvidas primeiro</option></select></label><button type="button" class="qbgo" data-qf="solve">Resolver ${Math.min(QF.n,R.length)} ›</button></div>`:'<span class="mut">Tente tirar algum filtro.</span>'}</div>`:''}
 `}
@@ -1225,7 +1225,7 @@ function qfClick(e){const b=e.target.closest('[data-qf]');
   const a=b.dataset.qf;
   if(a==='open'){QFopen=QFopen===b.dataset.k?null:b.dataset.k;renderList();qfPlace();const s=document.querySelector('.qfsr');if(s)s.focus({preventScroll:true});return true}
   if(a==='ck'){const k=b.dataset.k,v=b.value,L=QF[k];const i=L.indexOf(v);if(b.checked&&i<0)L.push(v);if(!b.checked&&i>=0)L.splice(i,1);
-    if(k==='mat')QF.ass=QF.ass.filter(x=>!QF.mat.length||QF.mat.includes(x.split('|')[0]));
+    if(k==='mat'){QF.ass=QF.ass.filter(x=>QF.mat.includes(x.split('|')[0]));const sc=document.querySelector('.qfl')?.scrollTop||0;renderList();qfPlace();const l=document.querySelector('.qfl');if(l)l.scrollTop=sc;return true}
     const sb=b.closest('.qfs').querySelector('.qfsb');let bd=sb.querySelector('b');if(L.length){if(!bd){bd=document.createElement('b');sb.insertBefore(bd,sb.querySelector('i'))}bd.textContent=L.length}else if(bd)bd.remove();b.closest('.qfs').classList.toggle('has',L.length>0);return true}
   if(a==='st'){QF.st=b.dataset.v;QFA=JSON.parse(JSON.stringify(QF));renderList();return true}
   if(a==='clr'){QF=QF0();QFA=null;QFopen=null;renderList();return true}
