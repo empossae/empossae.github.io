@@ -347,7 +347,7 @@ body.qzon{overflow:hidden}#qzv{position:fixed;inset:0;z-index:300;background:var
 .qzn{font-size:17px;font-weight:800}.qzn span{font-size:13px;font-weight:500;color:var(--mute)}.okc{color:#3fbf73}.erc{color:#ff6b6b}
 .qzmat{font-size:12px;color:var(--mute);margin-top:3px}.qzmat b{color:var(--ink);font-weight:600}
 .qzar{display:flex;gap:6px;align-items:flex-start}.qzar button{width:38px;height:34px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:16px}.qzar button:disabled{opacity:.35;cursor:default}
-.qzsrc{font-size:13px;letter-spacing:.2px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--mute)}.qzsrc b{color:var(--ink)}.qzsrc b.ine{color:var(--y)}
+.qzsrc{font-size:13px;letter-spacing:.2px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--mute)}.qzsrc b{color:var(--ink)}.qzsrc b.ine{color:var(--y)}.qcmeta b.ine{color:#c2410c}.qcine{flex:none;font:800 11px/1 inherit;letter-spacing:.6px;text-transform:uppercase;color:#fff;background:#c2410c;border-radius:6px;padding:5px 8px;margin-left:2px}
 .qzt{font-size:19px;line-height:1.6;margin:18px 0}
 .qzops{display:flex;flex-direction:column;gap:8px}.qzop{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:17px;cursor:pointer}
 .qzop:hover:not(:disabled){border-color:var(--y)}.qzop.sel{border-color:var(--y);background:rgba(245,196,0,.08)}.qzop:disabled{cursor:default}
@@ -1050,14 +1050,16 @@ const qrSave=()=>{try{localStorage.setItem(LS+'-qr',JSON.stringify(QR))}catch(e)
 const qslug=m=>'q-'+String(m).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 async function qbIdx(){if(QBidx)return QBidx;try{const s=await CTX.fs.collection('conteudo').doc('questoes').get();QBidx=s.exists?(s.data().idx||{}):{}}catch(e){QBidx={}}return QBidx}
 function qbMat(m){if(QB[m]!==undefined)return;if(QBload[m])return;QBload[m]=(async()=>{const ix=await qbIdx();let v=null;if(ix[m]){try{const L=Array.isArray(ix[m])?ix[m]:[ix[m]];const ss=await Promise.all(L.map(d=>CTX.fs.collection('conteudo').doc(d).get()));for(const s of ss){const j=s.exists?JSON.parse(s.data().json):null;if(j)(v=v||[]).push(...(j.decks||[]).map(d=>({a:d.a,src:(d.src||[d.a]).map(fcNorm),qs:d.qs||[]})))}}catch(e){v=null}}QB[m]=v;QBload[m]=null;if(open||(view==='qb'&&(!QZ||QZ.inline)))renderList()})()}
-const qbOf=i=>{if(!i||i.x)return null;const m=DISC[i.d];if(QB[m]===undefined){qbMat(m);return undefined}if(!QB[m])return null;const k=fcNorm(i.a),seen=new Set(),qs=[];for(const d of QB[m])if(d.src.includes(k))for(const q of d.qs)if(!seen.has(q.id)){seen.add(q.id);qs.push(q)}return qs.length?qs:null};
+const qIne=q=>!!q.ine||!q.f;const QINE_MIN=30;
+const qbOf=i=>{if(!i||i.x)return null;const m=DISC[i.d];if(QB[m]===undefined){qbMat(m);return undefined}if(!QB[m])return null;const k=fcNorm(i.a),seen=new Set(),qs=[];for(const d of QB[m])if(d.src.includes(k))for(const q of d.qs)if(!seen.has(q.id)){seen.add(q.id);qs.push(q)}
+  const re=qs.filter(q=>!qIne(q)),ie=qs.filter(qIne);const out=re.length>=QINE_MIN?re:re.concat(ie);return out.length?out:null};
 const qzIsM=q=>Array.isArray(q.alt)&&q.alt.length>0;
 function qzMix(pri,N,all){const ceTot=all.filter(q=>!qzIsM(q)).length;if(!ceTot)return pri.slice(0,N);
   const cap=Math.min(Math.max(2,Math.round(N*0.12)),ceTot),mcs=pri.filter(qzIsM).slice(0,cap),nCE=N-mcs.length,ce=[],used=new Set();
   for(const q of pri)if(!qzIsM(q)&&ce.length<nCE){ce.push(q);used.add(q.id)}
   if(ce.length<nCE){const rest=all.filter(q=>!qzIsM(q)&&!used.has(q.id)).sort((a,b)=>(((QR[b.id]||{}).ok===false)-((QR[a.id]||{}).ok===false))||((QR[a.id]||{}).d||'').localeCompare((QR[b.id]||{}).d||''));for(const q of rest){if(ce.length>=nCE)break;ce.push(q)}}
   const m=mcs.slice(0,ce.length),out=ce.slice();for(let k=m.length-1;k>=0;k--)out.splice(Math.round((k+1)*ce.length/(m.length+1)),0,m[k]);return out}
-function qzPick(all,stage){if(!stage){const nv=all.filter(q=>!QR[q.id]);return qzMix(nv.concat(all.filter(q=>QR[q.id])),30,all)}const wr=all.filter(q=>QR[q.id]&&QR[q.id].w>0);if(stage===4)return wr.length?wr:all.slice();
+function qzPick(all,stage){if(!stage){const nv=all.filter(q=>!QR[q.id]),rs=all.filter(q=>QR[q.id]);return qzMix(nv.filter(q=>!qIne(q)).concat(nv.filter(qIne),rs.filter(q=>!qIne(q)),rs.filter(qIne)),30,all)}const wr=all.filter(q=>QR[q.id]&&QR[q.id].w>0);if(stage===4)return wr.length?wr:all.slice();
   const last=all.filter(q=>QR[q.id]&&QR[q.id].ok===false),rest=all.filter(q=>!last.includes(q)).sort((a,b)=>((QR[a.id]||{}).d||'').localeCompare((QR[b.id]||{}).d||'')||all.indexOf(a)-all.indexOf(b));return qzMix(last.concat(rest),Math.max(10,last.length),all)}
 const QZM=q=>{if(q.b)return{b:q.b,y:q.y||'',o:q.o||''};const m=/^(.+?) · (.+?) (\d{4})$/.exec(q.f||'');return m?{b:m[1],o:m[2],y:m[3]}:{b:'Inédita Empossaê',y:'',o:''}};
 const qzKey=(id,stg)=>LS+'-qz-'+id+'-'+stg;
@@ -1072,7 +1074,7 @@ function qzCtx(){const z=QZ;if(z.free)return{z,it:null,mat:z.free.mat,ass:z.free
 function qzCount(){const z=QZ,res=z.qs.filter(q=>z.ans[q.id]!==undefined).length,ac=z.qs.filter(q=>z.ans[q.id]===q.g).length;return{res,ac,er:res-ac}}
 function qzStat(){const {pl}=qzCtx(),{res,ac,er}=qzCount(),n=QZ.qs.length;return `${pl(res,'resolvida','resolvidas')} de ${n} · <b class="okc">${pl(ac,'acerto','acertos')}</b> · <b class="erc">${pl(er,'erro','erros')}</b>`}
 function qzGrid(){const z=QZ;return `<div class="qzgrid">${z.qs.map((q,k)=>{const r=z.ans[q.id];return `<button type="button" data-q="go" data-k="${k}" class="${r===undefined?'':r===q.g?'ok':'bad'}">${k+1}</button>`}).join('')}</div>`}
-function qzCard(k){let {z,it,mat,ass,G}=qzCtx();const q=z.qs[k];if(z.free){it=BYID[q._it]||null;mat=q._m||mat;ass=q._a||ass}const r=z.ans[q.id],done=r!==undefined,ok=r===q.g,M=QZM(q),sel=done?r:z.sel[q.id],ine=!q.f,aul=lk(it),st0=QR[q.id]||{n:0,w:0},tb=z.tab[q.id]||null;
+function qzCard(k){let {z,it,mat,ass,G}=qzCtx();const q=z.qs[k];if(z.free){it=BYID[q._it]||null;mat=q._m||mat;ass=q._a||ass}const r=z.ans[q.id],done=r!==undefined,ok=r===q.g,M=QZM(q),sel=done?r:z.sel[q.id],ine=!!q.ine||!q.f,aul=lk(it),st0=QR[q.id]||{n:0,w:0},tb=z.tab[q.id]||null;
   const code='Q'+String(q.id).slice(1,8).toUpperCase();
   const LT=['A','B','C','D','E'],keys=q.alt?LT.slice(0,q.alt.length):['C','E'],lab=v=>q.alt?q.alt[LT.indexOf(v)]:G[v],gl=q.alt?q.g:G[q.g];
   const opt=v=>`<button type="button" class="qcop${sel===v&&!done?' sel':''}${done&&v===q.g?' gab':''}${done&&v===r&&!ok?' wr':''}" data-q="sel" data-k="${k}" data-v="${v}"${done?' disabled':''}><span class="qcl">${v}</span><span>${esc(lab(v))}</span>${done&&v===q.g?'<i class="qck">✓</i>':''}</button>`;
@@ -1082,8 +1084,8 @@ function qzCard(k){let {z,it,mat,ass,G}=qzCtx();const q=z.qs[k];if(z.free){it=BY
   else if(tb==='aula')pane=`<div class="qcpane">${aul?`<p>Aula deste assunto no curso:</p><a class="fsv qcaul" href="${esc(aul)}" target="_blank" rel="noopener">▶ Assistir à aula de ${esc(ass)} ↗</a>`:'<p class="mut">A aula deste assunto ainda não foi cadastrada.</p>'}</div>`;
   else if(tb==='est'){const a0=st0.n-st0.w;pane=`<div class="qcpane"><div class="qcst"><div><b>${st0.n}</b><span>vezes resolvida</span></div><div><b class="okc">${a0}</b><span>acertos</span></div><div><b class="erc">${st0.w}</b><span>erros</span></div><div><b>${st0.n?pct(a0,st0.n)+'%':'—'}</b><span>aproveitamento</span></div></div></div>`}
   return `<div class="qcard" id="qc-${k}">
-    <div class="qchead"><span class="qcnum">${k+1}</span><span class="qccode">${code}</span><span class="qcpath">${esc(mat)} <i>›</i> <b>${esc(ass)}</b></span></div>
-    <div class="qcmeta">${ine?`<span>Banca: <b>Inédita Empossaê</b></span><span>Estilo: <b>${esc(BANCA)}</b></span>`:`<span>Ano: <b>${esc(M.y)}</b></span><span>Banca: <b>${/cebraspe/i.test(M.b)?'Cebraspe':esc(M.b)}</b></span><span>Órgão: <b>${esc(M.o)}</b></span><span>Prova: <b>${esc(q.pv||('Cebraspe - '+M.y+' - '+M.o))}</b></span>`}</div>
+    <div class="qchead"><span class="qcnum">${k+1}</span><span class="qccode">${code}</span>${ine?'<span class="qcine">Inédita · estilo Cebraspe</span>':''}<span class="qcpath">${esc(mat)} <i>›</i> <b>${esc(ass)}</b></span></div>
+    <div class="qcmeta">${ine?`<span>Questão: <b class="ine">INÉDITA</b></span><span>Autoria: <b>Empossaê</b></span><span>Estilo: <b>Cebraspe (certo ou errado)</b></span>`:`<span>Ano: <b>${esc(M.y)}</b></span><span>Banca: <b>${/cebraspe/i.test(M.b)?'Cebraspe':esc(M.b)}</b></span><span>Órgão: <b>${esc(M.o)}</b></span><span>Prova: <b>${esc(q.pv||('Cebraspe - '+M.y+' - '+M.o))}</b></span>`}</div>
     ${q.x?`<div class="qzx">${esc(q.x)}</div>`:''}<p class="qzt">${esc(q.t)}</p>
     <div class="qcops">${keys.map(opt).join('')}</div>
     <div class="qcact"><button class="qcresp" type="button" data-q="ans" data-k="${k}"${sel&&!done?'':' disabled'}>Responder</button>${done?`<span class="qcmsg ${ok?'ok':'bad'}">${ok?'✔ Parabéns! Você acertou 🎉':'✘ Você errou. Gabarito: '+gl}</span>`:''}</div>
@@ -1324,7 +1326,7 @@ function qfSolve(){const all=qbAll(),F=QFA||QF0();let R=all.filter(q=>qbMatch(q,
   if(QF.ord==='rnd'){for(let i=R.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[R[i],R[j]]=[R[j],R[i]]}}
   else if(QF.ord==='nao')R.sort((a,b)=>(!!QR[a.id]-!!QR[b.id])||String(b.y||'').localeCompare(String(a.y||'')));
   else R.sort((a,b)=>String(b.y||'').localeCompare(String(a.y||'')));
-  const qs=R;QZ={free:{t:'Filtro do banco',mat:'',ass:''},inline:true,lim:20,item:'free',stg:0,qs,k:0,ans:{},t0:Date.now(),sel:{},tab:{},end:false}}
+  const qs=R.filter(q=>!qIne(q)).concat(R.filter(qIne));QZ={free:{t:'Filtro do banco',mat:'',ass:''},inline:true,lim:20,item:'free',stg:0,qs,k:0,ans:{},t0:Date.now(),sel:{},tab:{},end:false}}
 function qfClick(e){const b=e.target.closest('[data-qf]');
   if(!b){if(QFopen&&!e.target.closest('.qfpop')){QFopen=null;renderList()}return false}
   const a=b.dataset.qf;
